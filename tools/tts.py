@@ -1,9 +1,20 @@
-"""Volta: озвучує уроки через edge-tts.
+"""Volta: озвучує уроки.
 
 Проходить по lessons/**/*.json і для кожної фрази, яку треба озвучити,
-створює audio/cards/<hash>.mp3, якщо такого файлу ще немає.
-Хеш береться від голосу, швидкості й тексту, тож однакові фрази
-озвучуються один раз і перевикористовуються.
+шукає готовий файл або озвучує його.
+
+Ідентифікатор фрази (card id) = sha1("<голос>|<темп>|<текст>")[:16], де голос
+це ключ із VOICES (f, m, uk), а темп це slow або normal. Плеєр знаходить файл
+через audio/index.json:
+
+    "<card id>": {"file": "<ім'я>.mp3", "voice": "...", "rate": "...", "fallback": false}
+
+Порядок спроб для кожної фрази:
+  1. основний голос edge-tts, кілька спроб;
+  2. ще одне коло наприкінці запуску для всього, що не вийшло;
+  3. запасний голос (FALLBACKS), файл позначається fallback: true.
+Наступні запуски знову пробують основний голос для фраз із fallback
+і замінюють запасний файл, щойно вийде.
 
 Запуск: python tools/tts.py [--samples]
 """
@@ -18,6 +29,7 @@ import edge_tts
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CARDS = ROOT / "audio" / "cards"
 SAMPLES = ROOT / "audio" / "samples"
+INDEX = ROOT / "audio" / "index.json"
 
 VOICES = {
     "f": "el-GR-AthinaNeural",
@@ -26,22 +38,36 @@ VOICES = {
 }
 RATES = {"slow": "-25%", "normal": "+0%"}
 
+# Запасні варіанти по черзі. ("edge", голос) або ("google", мова).
+FALLBACKS = {
+    "f": [("google", "el")],
+    "m": [("edge", "el-GR-AthinaNeural"), ("google", "el")],
+    "uk": [("edge", "uk-UA-OstapNeural"), ("google", "uk")],
+}
+WORD_VOICE = "m"  # слова читає Nestoras: звучить краще й стабільніший
 
-def card_id(voice: str, rate: str, text: str) -> str:
-    return hashlib.sha1(f"{voice}|{rate}|{text}".encode("utf-8")).hexdigest()[:16]
+
+def card_id(voice: str, speed: str, text: str) -> str:
+    return hashlib.sha1(f"{voice}|{speed}|{text}".encode("utf-8")).hexdigest()[:16]
+
+
+def file_id(engine: str, voice: str, speed: str, text: str) -> str:
+    """Ім'я файлу для запасного варіанта, щоб не плутати з основним."""
+    return hashlib.sha1(f"{engine}:{voice}|{speed}|{text}".encode("utf-8")).hexdigest()[:16]
 
 
 def jobs_for_lesson(lesson: dict):
-    """Повертає список (voice, rate, text) для всіх фраз уроку."""
+    """Повертає список (voice, speed, text) для всіх фраз уроку."""
     out = []
     for part in lesson.get("parts", []):
         if part.get("intro"):
             out.append(("uk", "normal", part["intro"]))
         if part["type"] == "words":
+            voice = part.get("voice", WORD_VOICE)
             for item in part["items"]:
                 out.append(("uk", "normal", item["uk"]))
-                out.append(("f", "slow", item["el"]))
-                out.append(("f", "normal", item["el"]))
+                out.append((voice, "slow", item["el"]))
+                out.append((voice, "normal", item["el"]))
         elif part["type"] == "dialogue":
             for speed in part.get("speeds", ["normal"]):
                 for line in part["lines"]:
@@ -49,41 +75,129 @@ def jobs_for_lesson(lesson: dict):
     return out
 
 
-FAILED = []
-
-
-async def save_with_retry(text: str, voice: str, rate: str, path: pathlib.Path, tries: int = 6) -> bool:
+async def edge_save(text: str, voice: str, speed: str, path: pathlib.Path, tries: int) -> bool:
     for attempt in range(1, tries + 1):
         try:
-            await edge_tts.Communicate(text, voice, rate=rate).save(str(path))
+            await edge_tts.Communicate(text, voice, rate=RATES[speed]).save(str(path))
             await asyncio.sleep(1)  # не засипати сервіс запитами
             return True
         except Exception as exc:  # мережа або сервіс
-            print(f"  спроба {attempt}/{tries} не вдалася ({voice}, {rate}): {type(exc).__name__}")
-            if path.exists():
-                path.unlink()
-            await asyncio.sleep(3 * attempt)
-    FAILED.append((voice, rate, text))
+            print(f"  {voice} {speed} спроба {attempt}/{tries}: {type(exc).__name__}")
+            path.unlink(missing_ok=True)
+            if attempt < tries:
+                await asyncio.sleep(3 * attempt)
     return False
 
 
-async def synth(voice_key: str, speed: str, text: str, path: pathlib.Path):
-    return await save_with_retry(text, VOICES[voice_key], RATES[speed], path)
+async def google_save(text: str, lang: str, speed: str, path: pathlib.Path, tries: int = 3) -> bool:
+    from gtts import gTTS  # Google Translate, без ключа; темп лише slow/normal
+
+    for attempt in range(1, tries + 1):
+        try:
+            await asyncio.to_thread(gTTS(text, lang=lang, slow=(speed == "slow")).save, str(path))
+            return True
+        except Exception as exc:
+            print(f"  google {lang} {speed} спроба {attempt}/{tries}: {type(exc).__name__}")
+            path.unlink(missing_ok=True)
+            await asyncio.sleep(5 * attempt)
+    return False
 
 
-async def build_lessons():
-    CARDS.mkdir(parents=True, exist_ok=True)
-    made = skipped = 0
+async def primary(voice: str, speed: str, text: str, tries: int) -> dict | None:
+    cid = card_id(voice, speed, text)
+    path = CARDS / f"{cid}.mp3"
+    if path.exists() or await edge_save(text, VOICES[voice], speed, path, tries):
+        return {"file": path.name, "voice": VOICES[voice], "rate": RATES[speed], "fallback": False}
+    return None
+
+
+async def fallback(voice: str, speed: str, text: str) -> dict | None:
+    for engine, name in FALLBACKS[voice]:
+        fid = file_id(engine, name, speed, text)
+        path = CARDS / f"{fid}.mp3"
+        if path.exists():
+            ok = True
+        elif engine == "edge":
+            ok = await edge_save(text, name, speed, path, tries=3)
+        else:
+            ok = await google_save(text, name, speed, path)
+        if ok:
+            rate = RATES[speed] if engine == "edge" else speed
+            return {"file": path.name, "voice": f"{engine}:{name}", "rate": rate, "fallback": True}
+    return None
+
+
+def load_index() -> dict:
+    if INDEX.exists():
+        return json.loads(INDEX.read_text("utf-8"))
+    return {}
+
+
+def save_index(index: dict):
+    INDEX.write_text(json.dumps(dict(sorted(index.items())), ensure_ascii=False, indent=1) + "\n", "utf-8")
+
+
+def all_jobs():
+    seen = {}
     for lesson_path in sorted((ROOT / "lessons").rglob("*.json")):
         lesson = json.loads(lesson_path.read_text("utf-8"))
-        for voice, speed, text in jobs_for_lesson(lesson):
-            path = CARDS / f"{card_id(voice, speed, text)}.mp3"
-            if path.exists():
-                skipped += 1
-                continue
-            if await synth(voice, speed, text, path):
-                made += 1
-    print(f"cards: {made} new, {skipped} already there")
+        for job in jobs_for_lesson(lesson):
+            seen[card_id(*job)] = job
+    return seen
+
+
+async def build_lessons() -> list:
+    CARDS.mkdir(parents=True, exist_ok=True)
+    index = load_index()
+    jobs = all_jobs()
+    stats = {"ready": 0, "new": 0, "upgraded": 0, "fallback": 0}
+
+    # 1. Основний голос: нові фрази й ті, що досі на запасному.
+    pending = []
+    for cid, (voice, speed, text) in jobs.items():
+        entry = index.get(cid)
+        if entry and not entry["fallback"]:
+            stats["ready"] += 1
+            continue
+        tries = 1 if entry else 3  # запасний файл уже є: лише одна спроба оновити
+        got = await primary(voice, speed, text, tries)
+        if got:
+            stats["upgraded" if entry else "new"] += 1
+            index[cid] = got
+        elif not entry:
+            pending.append(cid)
+
+    # 2. Ще одне коло: збої edge-tts часто короткочасні.
+    if pending:
+        print(f"друге коло для {len(pending)} фраз")
+        await asyncio.sleep(20)
+    failed = []
+    for cid in pending:
+        voice, speed, text = jobs[cid]
+        got = await primary(voice, speed, text, 3) or await fallback(voice, speed, text)
+        if got:
+            index[cid] = got
+            stats["fallback" if got["fallback"] else "new"] += 1
+            if got["fallback"]:
+                print(f"  запасний голос {got['voice']}: {text}")
+        else:
+            failed.append(jobs[cid])
+
+    # 3. Прибрати із каталогу записи, яких немає в жодному уроці, і осиротілі файли.
+    for cid in list(index):
+        if cid not in jobs:
+            del index[cid]
+    used = {e["file"] for e in index.values()}
+    for mp3 in CARDS.glob("*.mp3"):
+        if mp3.name not in used:
+            mp3.unlink()
+
+    save_index(index)
+    print("cards: " + ", ".join(f"{k} {v}" for k, v in stats.items()))
+    on_fallback = sum(e["fallback"] for e in index.values())
+    if on_fallback:
+        print(f"на запасному голосі зараз: {on_fallback}")
+    return failed
 
 
 async def build_samples():
@@ -97,20 +211,20 @@ async def build_samples():
     el_text = "Συγγνώμη, πού είναι η στάση; Θέλω ένα εισιτήριο για τη Λευκωσία."
     uk_text = "Зараз нові слова. Тема: транспорт і місто."
     for name in greek:
-        for speed, rate in RATES.items():
-            ok = await save_with_retry(el_text, name, rate, SAMPLES / f"{name}_{speed}.mp3")
+        for speed in RATES:
+            ok = await edge_save(el_text, name, speed, SAMPLES / f"{name}_{speed}.mp3", 4)
             print(f"{name} {speed}: {'ok' if ok else 'FAIL'}")
     for name in ukrainian:
-        ok = await save_with_retry(uk_text, name, "+0%", SAMPLES / f"{name}.mp3")
+        ok = await edge_save(uk_text, name, "normal", SAMPLES / f"{name}.mp3", 4)
         print(f"{name}: {'ok' if ok else 'FAIL'}")
 
 
 if __name__ == "__main__":
     if "--samples" in sys.argv and not any(SAMPLES.glob("*.mp3")):
         asyncio.run(build_samples())
-    asyncio.run(build_lessons())
-    if FAILED:
-        print(f"не озвучено: {len(FAILED)}")
-        for voice, rate, text in FAILED:
-            print("  -", voice, rate, text)
+    failed = asyncio.run(build_lessons())
+    if failed:
+        print(f"не озвучено зовсім: {len(failed)}")
+        for voice, speed, text in failed:
+            print("  -", voice, speed, text)
         sys.exit(1)
