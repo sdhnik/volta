@@ -52,10 +52,11 @@ def jobs_for_lesson(lesson: dict):
 FAILED = []
 
 
-async def save_with_retry(text: str, voice: str, rate: str, path: pathlib.Path, tries: int = 4) -> bool:
+async def save_with_retry(text: str, voice: str, rate: str, path: pathlib.Path, tries: int = 6) -> bool:
     for attempt in range(1, tries + 1):
         try:
             await edge_tts.Communicate(text, voice, rate=rate).save(str(path))
+            await asyncio.sleep(1)  # не засипати сервіс запитами
             return True
         except Exception as exc:  # мережа або сервіс
             print(f"  спроба {attempt}/{tries} не вдалася ({voice}, {rate}): {type(exc).__name__}")
@@ -105,7 +106,7 @@ async def build_samples():
 
 
 if __name__ == "__main__":
-    if "--samples" in sys.argv:
+    if "--samples" in sys.argv and not any(SAMPLES.glob("*.mp3")):
         asyncio.run(build_samples())
     asyncio.run(build_lessons())
     if FAILED:
