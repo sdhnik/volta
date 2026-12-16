@@ -18,6 +18,9 @@
 | `audio/samples/` | зразки голосів для вибору |
 | `tools/tts.py` | озвучка |
 | `tools/compare_voices.py` | зразки для порівняння голосів (`audio/compare/`) |
-| `site/` | PWA (з'явиться на етапі 3) |
+| `audio/ui/` | службові звуки плеєра: тік, дзвіночок, тиша для пауз (`tools/ui_sounds.py`) |
+| `site/` | PWA на Preact: `npm run build` збирає `site/dist` разом з даними, Action `pages.yml` публікує на Pages |
+
+Сайт: https://sdhnik.github.io/volta/ (пробний урок: `?date=sample`, інший день: `?date=2026-12-21`).
 
 Архітектура й рішення: документ «Volta — архітектура» в Claude.

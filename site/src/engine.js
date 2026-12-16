@@ -1,0 +1,428 @@
+// Плеєр Volta: один <audio>, що грає сегменти плейлиста по черзі (див. timeline.js).
+// Паузи теж звучать (тиша з файлу), тож на заблокованому екрані звук не переривається,
+// а Media Session показує керування й ловить кнопки навушників.
+
+import { playableUrl } from './offline.js';
+import { getRate, setRate, updateWalk } from './store.js';
+
+const LT_BACK = 15; // «назад» в уроці LT відмотує стільки секунд
+const ITEM_GRACE = 1.5; // «назад» на самому початку слова стосується попереднього
+
+class Engine {
+  constructor() {
+    this.audio = new Audio();
+    this.audio.preload = 'auto';
+    this.session = null; // { date, slot, lesson, parts }
+    this.pi = 0;
+    this.si = 0;
+    this.playing = false;
+    this.error = null;
+    this.token = 0;
+    this.url = null;
+    this.listeners = new Set();
+    this.lastTick = 0;
+    this.lastSave = 0;
+
+    const a = this.audio;
+    a.addEventListener('ended', () => this.advance());
+    a.addEventListener('timeupdate', () => this.onTime());
+    a.addEventListener('play', () => this.setPlaying(true));
+    a.addEventListener('pause', () => {
+      if (!a.ended) this.setPlaying(false);
+    });
+    a.addEventListener('error', () => this.onError());
+    a.addEventListener('loadedmetadata', () => {
+      const seg = this.seg;
+      if (seg?.role === 'lt' && isFinite(a.duration)) this.fixDuration(seg, a.duration);
+    });
+    this.setupMediaSession();
+  }
+
+  // ---- стан ----
+  get part() {
+    return this.session?.parts[this.pi];
+  }
+  get seg() {
+    return this.part?.segs[this.si];
+  }
+  get partPos() {
+    const s = this.seg;
+    return s ? s.start + Math.min(this.audio.currentTime || 0, s.dur) : 0;
+  }
+  get item() {
+    return this.seg?.item ?? -1;
+  }
+  get rate() {
+    return getRate(this.part?.type || 'words');
+  }
+
+  subscribe(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+  emit() {
+    this.listeners.forEach((l) => l());
+  }
+
+  // ---- завантаження ----
+  load(session, startPart = null) {
+    const same = this.session && this.session.date === session.date && this.session.slot === session.slot;
+    if (same && startPart === null) {
+      this.session = { ...session, parts: session.parts };
+      this.emit();
+      return;
+    }
+    this.session = session;
+    const pos = session.walk?.position;
+    if (startPart !== null) this.startAt(startPart, 0, 0, false);
+    else if (pos && pos.part < session.parts.length && !session.walk?.finished) this.startAt(pos.part, pos.seg, pos.t, false);
+    else this.startAt(0, 0, 0, false);
+  }
+
+  startAt(pi, si, offset, autoplay) {
+    // частини без звуку пропускаємо
+    while (pi < this.session.parts.length && !this.session.parts[pi].segs.length) pi++;
+    if (pi >= this.session.parts.length) return this.finish();
+    this.pi = pi;
+    this.si = Math.min(si, this.part.segs.length - 1);
+    this.error = null;
+    this.done = false;
+    if (this.si === 0 && offset === 0 && autoplay) this.markPart('partial');
+    return this.playSeg(offset, autoplay);
+  }
+
+  async playSeg(offset = 0, autoplay = true) {
+    const token = ++this.token;
+    const seg = this.seg;
+    if (!seg?.src) {
+      this.error = seg?.role === 'lt' ? 'Урок LT недоступний: немає звʼязку з сервером LT' : 'Немає файлу';
+      this.emit();
+      if (autoplay) setTimeout(() => token === this.token && this.nextPart(false), 2500);
+      return;
+    }
+    const url = await playableUrl(seg.src);
+    if (token !== this.token) {
+      if (url?.startsWith('blob:')) URL.revokeObjectURL(url);
+      return;
+    }
+    const old = this.url;
+    this.url = url;
+    const a = this.audio;
+    const r = seg.kind === 'cue' ? 1 : this.rate;
+    a.defaultPlaybackRate = r;
+    a.src = url;
+    a.playbackRate = r;
+    if (offset > 0) {
+      const seek = () => {
+        a.currentTime = offset;
+      };
+      if (a.readyState >= 1) seek();
+      else a.addEventListener('loadedmetadata', seek, { once: true });
+    }
+    if (old?.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(old), 1000);
+    this.updateMetadata();
+    this.savePosition();
+    this.emit();
+    if (autoplay) {
+      try {
+        await a.play();
+      } catch (e) {
+        if (e.name !== 'AbortError') console.warn(e);
+      }
+    }
+  }
+
+  advance() {
+    if (!this.session) return;
+    if (this.si + 1 < this.part.segs.length) {
+      this.si++;
+      this.playSeg();
+    } else {
+      this.markPart('done');
+      if (this.pi + 1 < this.session.parts.length) this.startAt(this.pi + 1, 0, 0, true);
+      else this.finish();
+    }
+  }
+
+  finish() {
+    this.audio.pause();
+    this.setPlaying(false);
+    this.markFinished();
+    this.pi = Math.max(0, this.session.parts.length - 1);
+    this.si = Math.max(0, (this.part?.segs.length || 1) - 1);
+    this.done = true;
+    this.emit();
+  }
+
+  // ---- керування ----
+  play() {
+    if (!this.session) return;
+    if (this.done) {
+      this.done = false;
+      return this.startAt(0, 0, 0, true);
+    }
+    if (!this.audio.src || this.error) return this.playSeg(this.audio.currentTime || 0);
+    this.audio.play().catch((e) => console.warn(e));
+  }
+  pause() {
+    this.audio.pause();
+    this.savePosition(true);
+  }
+  toggle() {
+    this.playing ? this.pause() : this.play();
+  }
+
+  seekPart(pos) {
+    const p = this.part;
+    if (!p) return;
+    pos = Math.max(0, Math.min(pos, p.dur - 0.1));
+    const si = p.segs.findIndex((s) => pos >= s.start && pos < s.start + s.dur);
+    this.si = si < 0 ? p.segs.length - 1 : si;
+    this.playSeg(pos - this.seg.start, this.playing);
+  }
+  seekBy(delta) {
+    this.seekPart(this.partPos + delta);
+  }
+
+  gotoPart(pi) {
+    if (pi !== this.pi && this.part && !this.isPartDone(this.pi)) this.markPart('skipped');
+    this.done = false;
+    this.startAt(pi, 0, 0, true);
+  }
+
+  gotoItem(item, pi = this.pi) {
+    if (pi !== this.pi) this.pi = pi;
+    const si = this.part.segs.findIndex((s) => s.item === item);
+    if (si < 0) return;
+    this.si = si;
+    this.done = false;
+    this.playSeg(0, true);
+  }
+
+  // «Назад» на навушниках і кнопка «Важко»: повтор + позначка «важко».
+  replayHard() {
+    const p = this.part;
+    const seg = this.seg;
+    if (!p || !seg) return;
+    if (seg.role === 'lt') {
+      this.markHard({ t: Math.round(this.partPos) });
+      return this.seekBy(-LT_BACK);
+    }
+    let item = seg.item;
+    if (item >= 0) {
+      const first = p.segs.findIndex((s) => s.item === item);
+      const inItem = this.partPos - p.segs[first].start;
+      if (inItem < ITEM_GRACE && item > 0) item--;
+    } else {
+      // інтро частини: повтор з початку частини
+      this.si = 0;
+      return this.playSeg(0, true);
+    }
+    // для діалогу повторюємо репліку в тому ж проході (повільно чи нормально)
+    const pass = seg.pass;
+    let si = p.segs.findIndex((s) => s.item === item && (pass === undefined || s.pass === pass));
+    if (si < 0) si = p.segs.findIndex((s) => s.item === item);
+    // тік перед словом не повторюємо
+    if (p.segs[si]?.kind === 'cue') si++;
+    this.markHard({ item });
+    this.si = si;
+    this.playSeg(0, true);
+  }
+
+  nextPart(markSkipped = true) {
+    if (!this.session) return;
+    if (markSkipped && !this.isPartDone(this.pi)) this.markPart('skipped');
+    if (this.pi + 1 < this.session.parts.length) this.startAt(this.pi + 1, 0, 0, true);
+    else this.finish();
+  }
+
+  cycleRate() {
+    const steps = [0.8, 0.9, 1, 1.1, 1.2];
+    const next = steps[(steps.indexOf(this.rate) + 1) % steps.length] || 1;
+    setRate(this.part?.type || 'words', next);
+    if (this.seg?.kind !== 'cue') this.audio.playbackRate = next;
+    this.audio.defaultPlaybackRate = next;
+    this.emit();
+  }
+
+  // ---- події ----
+  setPlaying(v) {
+    this.playing = v;
+    const s = this.session;
+    if (v && s && !s.walk?.started) {
+      s.walk = updateWalk(s.date, s.slot, (w) => {
+        w.started = new Date().toISOString();
+        w.lesson = s.lesson.title;
+      });
+      if (this.si === 0) this.markPart('partial');
+    }
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = v ? 'playing' : 'paused';
+    this.emit();
+  }
+
+  onTime() {
+    const now = performance.now();
+    if (now - this.lastTick > 250) {
+      // скільки реально прослухано в частині
+      if (this.playing && this.lastTick && this.part) {
+        this.heard = (this.heard || 0) + Math.min(1, (now - this.lastTick) / 1000);
+      }
+      this.lastTick = now;
+      this.updatePosition();
+      this.emit();
+    }
+    if (now - this.lastSave > 5000) this.savePosition(true);
+  }
+
+  onError() {
+    const seg = this.seg;
+    console.warn('помилка відтворення', seg?.src, this.audio.error);
+    if (!seg) return;
+    if (seg.role === 'lt') {
+      this.error = 'Урок LT не грає: перевір інтернет';
+      this.emit();
+      return;
+    }
+    // зламаний файл фрази не повинен зупиняти прогулянку
+    setTimeout(() => this.advance(), 300);
+  }
+
+  fixDuration(seg, real) {
+    const p = this.part;
+    const delta = real - seg.dur;
+    if (Math.abs(delta) < 0.5) return;
+    seg.dur = real;
+    let t = 0;
+    for (const s of p.segs) {
+      s.start = t;
+      t += s.dur;
+    }
+    p.dur = t;
+    this.emit();
+  }
+
+  // ---- прогрес ----
+  isPartDone(pi) {
+    const p = this.session?.parts[pi];
+    return p && this.session.walk?.parts?.[p.id]?.status === 'done';
+  }
+
+  markPart(status) {
+    const s = this.session;
+    const p = this.part;
+    if (!s || !p) return;
+    const heard = Math.round(this.heard || 0);
+    this.heard = 0;
+    s.walk = updateWalk(s.date, s.slot, (w) => {
+      const prev = w.parts[p.id] || {};
+      if (prev.status === 'done' && status !== 'done') return;
+      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard };
+    });
+  }
+
+  markFinished() {
+    const s = this.session;
+    if (!s) return;
+    s.walk = updateWalk(s.date, s.slot, (w) => {
+      w.finished ||= new Date().toISOString();
+      delete w.position;
+    });
+  }
+
+  markHard({ item, t }) {
+    const s = this.session;
+    const p = this.part;
+    const src = item >= 0 ? (p.items || p.lines || [])[item] : null;
+    s.walk = updateWalk(s.date, s.slot, (w) => {
+      const same = w.hard.find((h) => h.part === p.id && h.item === item && item !== undefined);
+      if (same) same.count = (same.count || 1) + 1;
+      else
+        w.hard.push({
+          part: p.id,
+          ...(item !== undefined ? { item, el: src?.el, uk: src?.uk } : { t }),
+          at: new Date().toISOString(),
+        });
+    });
+    this.flash = Date.now();
+    this.emit();
+  }
+
+  isHard(item, pi = this.pi) {
+    const p = this.session?.parts[pi];
+    return !!this.session?.walk?.hard?.some((h) => h.part === p?.id && h.item === item);
+  }
+
+  savePosition(withHeard = false) {
+    const s = this.session;
+    if (!s || this.done) return;
+    this.lastSave = performance.now();
+    const p = this.part;
+    s.walk = updateWalk(s.date, s.slot, (w) => {
+      if (w.finished) return;
+      w.position = { part: this.pi, seg: this.si, t: Math.round(this.audio.currentTime || 0) };
+      if (withHeard && p && this.heard) {
+        const prev = w.parts[p.id] || { status: 'partial' };
+        w.parts[p.id] = { ...prev, heard: (prev.heard || 0) + Math.round(this.heard) };
+        this.heard = 0;
+      }
+    });
+  }
+
+  // ---- Media Session: екран блокування й навушники ----
+  setupMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+    const ms = navigator.mediaSession;
+    const on = (a, f) => {
+      try {
+        ms.setActionHandler(a, f);
+      } catch {}
+    };
+    on('play', () => this.play());
+    on('pause', () => this.pause());
+    on('previoustrack', () => this.replayHard());
+    on('nexttrack', () => this.nextPart());
+    on('seekto', (d) => this.seekPart(d.seekTime));
+  }
+
+  nowText() {
+    const p = this.part;
+    const seg = this.seg;
+    if (!p) return '';
+    if (seg?.item >= 0) {
+      const it = (p.items || p.lines || [])[seg.item];
+      if (it) return p.type === 'dialogue' ? it.el : `${it.uk} → ${it.el}`;
+    }
+    return p.title;
+  }
+
+  updateMetadata() {
+    if (!('mediaSession' in navigator) || !this.session) return;
+    const title = this.nowText();
+    if (title === this.lastMetaTitle) return;
+    this.lastMetaTitle = title;
+    const slot = this.session.slot === 'am' ? 'Ранок' : 'Вечір';
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title,
+      artist: `Volta · ${slot} · ${this.part.title}`,
+      album: this.session.lesson.title,
+      artwork: [
+        { src: new URL('./icons/icon-192.png', location.href).href, sizes: '192x192', type: 'image/png' },
+        { src: new URL('./icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' },
+      ],
+    });
+  }
+
+  updatePosition() {
+    if (!('mediaSession' in navigator) || !this.part) return;
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: Math.max(this.part.dur, this.partPos + 0.1),
+        position: this.partPos,
+        playbackRate: this.audio.playbackRate || 1,
+      });
+    } catch {}
+  }
+}
+
+export const engine = new Engine();
+window.voltaEngine = engine; // для перевірки з консолі

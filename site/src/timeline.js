@@ -1,0 +1,124 @@
+// Перетворює урок (lessons/<дата>/<am|pm>.json) на послідовність звуків для плеєра.
+//
+// Сегмент: { kind: 'clip'|'gap'|'cue', src, dur, part, item, role, text }
+//   clip  фраза з audio/cards або урок LT
+//   gap   пауза з тиші audio/ui/silence-*.mp3 (тиша теж звук, тож телефон не спить)
+//   cue   службовий звук: tick між словами, chime між частинами
+// item = номер слова чи репліки в частині, щоб «назад» повторював саме його.
+
+import { cardId, ltAudioUrl, WORD_VOICE } from './data.js';
+
+export const UI = {
+  tick: { src: './audio/ui/tick.mp3', dur: 0.24 },
+  chime: { src: './audio/ui/chime.mp3', dur: 1.51 },
+};
+const SILENCE = [5, 2, 1, 0.5];
+const SILENCE_DUR = { 5: 5.06, 2: 2.06, 1: 1.06, 0.5: 0.55 };
+
+// Паузи (секунди)
+export const PAUSE = {
+  answer: 5, // на відповідь уголос після української підказки
+  slowToNormal: 1,
+  afterWord: 2, // повторити за диктором
+  afterIntro: 1,
+  dialogueLine: 1,
+  betweenSpeeds: 2,
+};
+
+export const ALL_UI_URLS = [UI.tick.src, UI.chime.src, ...SILENCE.map((s) => `./audio/ui/silence-${s}.mp3`)];
+
+function gaps(sec, base) {
+  const out = [];
+  let left = sec;
+  for (const s of SILENCE) {
+    while (left >= s - 0.01) {
+      out.push({ ...base, kind: 'gap', src: `./audio/ui/silence-${s}.mp3`, dur: SILENCE_DUR[s] });
+      left -= s;
+    }
+  }
+  return out;
+}
+
+async function clip(audioIndex, voice, speed, text, base) {
+  const id = await cardId(voice, speed, text);
+  const e = audioIndex[id];
+  if (!e) {
+    console.warn('немає озвучки', voice, speed, text);
+    return [];
+  }
+  return [{ ...base, kind: 'clip', src: `./audio/cards/${e.file}`, dur: e.duration || 2, voice, speed, text }];
+}
+
+export async function buildPart(part, pi, audioIndex, lt) {
+  const segs = [];
+  const base = { part: pi, item: -1 };
+  if (pi > 0) segs.push({ ...base, kind: 'cue', role: 'chime', ...UI.chime });
+  if (part.intro) {
+    segs.push(...(await clip(audioIndex, 'uk', 'normal', part.intro, { ...base, role: 'intro' })));
+    segs.push(...gaps(PAUSE.afterIntro, base));
+  }
+
+  if (part.type === 'words' || part.type === 'review') {
+    const voice = part.voice || WORD_VOICE;
+    for (const [i, it] of (part.items || []).entries()) {
+      const b = { part: pi, item: i };
+      if (i > 0) segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
+      segs.push(...(await clip(audioIndex, 'uk', 'normal', it.uk, { ...b, role: 'uk' })));
+      segs.push(...gaps(part.pause ?? PAUSE.answer, { ...b, role: 'answer' }));
+      segs.push(...(await clip(audioIndex, voice, 'slow', it.el, { ...b, role: 'el' })));
+      segs.push(...gaps(PAUSE.slowToNormal, b));
+      segs.push(...(await clip(audioIndex, voice, 'normal', it.el, { ...b, role: 'el' })));
+      segs.push(...gaps(PAUSE.afterWord, b));
+    }
+  } else if (part.type === 'dialogue') {
+    const speeds = part.speeds || ['normal'];
+    for (const [si, speed] of speeds.entries()) {
+      if (si > 0) segs.push(...gaps(PAUSE.betweenSpeeds, base));
+      for (const [i, line] of (part.lines || []).entries()) {
+        const b = { part: pi, item: i, pass: si };
+        if (i > 0 || si > 0) segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
+        segs.push(...(await clip(audioIndex, line.voice || 'f', speed, line.el, { ...b, role: 'el' })));
+        segs.push(...gaps(PAUSE.dialogueLine, b));
+      }
+    }
+  } else if (part.type === 'lt') {
+    const n = part.lt?.lesson;
+    const info = lt?.lessons?.find((l) => l.n === n);
+    let src = null;
+    try {
+      src = await ltAudioUrl(lt, n);
+    } catch (e) {
+      console.warn('LT недоступний', e);
+    }
+    segs.push({ ...base, kind: 'clip', role: 'lt', src, dur: info?.duration || 480, external: true });
+  } else {
+    console.warn('невідомий тип частини', part.type);
+  }
+  return segs;
+}
+
+export async function buildPlaylist(lesson, audioIndex, lt) {
+  const parts = [];
+  for (const [pi, part] of lesson.parts.entries()) {
+    const segs = await buildPart(part, pi, audioIndex, lt);
+    let t = 0;
+    for (const s of segs) {
+      s.start = t;
+      t += s.dur;
+    }
+    parts.push({ ...part, index: pi, segs, dur: t });
+  }
+  return parts;
+}
+
+export function partItemsCount(part) {
+  if (part.type === 'words' || part.type === 'review') return part.items?.length || 0;
+  if (part.type === 'dialogue') return part.lines?.length || 0;
+  return 0;
+}
+
+export function urlsOf(parts) {
+  const set = new Set(ALL_UI_URLS);
+  for (const p of parts) for (const s of p.segs) if (s.src) set.add(s.src);
+  return [...set];
+}

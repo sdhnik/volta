@@ -7,7 +7,10 @@
 це ключ із VOICES (f, m, uk), а темп це slow або normal. Плеєр знаходить файл
 через audio/index.json:
 
-    "<card id>": {"file": "<ім'я>.mp3", "voice": "...", "rate": "...", "fallback": false}
+    "<card id>": {"file": "<ім'я>.mp3", "voice": "...", "rate": "...", "fallback": false,
+                  "duration": 1.23}
+
+duration (секунди) потрібна плеєру для смужки прогресу, перемотки й хвилин.
 
 Порядок спроб для кожної фрази:
   1. основний голос edge-tts, кілька спроб;
@@ -127,6 +130,12 @@ async def fallback(voice: str, speed: str, text: str) -> dict | None:
     return None
 
 
+def duration(path: pathlib.Path) -> float:
+    from mutagen.mp3 import MP3
+
+    return round(MP3(str(path)).info.length, 2)
+
+
 def load_index() -> dict:
     if INDEX.exists():
         return json.loads(INDEX.read_text("utf-8"))
@@ -191,6 +200,11 @@ async def build_lessons() -> list:
     for mp3 in CARDS.glob("*.mp3"):
         if mp3.name not in used:
             mp3.unlink()
+
+    # 4. Тривалість кожного файлу для плеєра.
+    for entry in index.values():
+        if "duration" not in entry:
+            entry["duration"] = duration(CARDS / entry["file"])
 
     save_index(index)
     print("cards: " + ", ".join(f"{k} {v}" for k, v in stats.items()))
