@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { engine } from './engine.js';
 import { fmtTime, gender } from './data.js';
-import { currentPart, PartRow, SLOT } from './today.jsx';
+import { currentPart, isActive, PartRow, SLOT } from './today.jsx';
 import { Back, Bulb, Down, Flag, Headphones, ListIcon, NextIcon, Pause, Play, Speaker, Check } from './icons.jsx';
 
 const VOICE = { f: 'Жінка', m: 'Чоловік' };
@@ -139,7 +139,7 @@ function Sheet({ s, close, lt }) {
         </div>
         {s.parts.map((p) => (
           <div key={p.id} style={{ borderRadius: '18px', boxShadow: p.index === cur ? '0 0 0 2px #FFC700' : 'none' }}>
-            <PartRow s={s} p={p} cur={cur} lt={lt} onClick={() => { engine.gotoPart(p.index); close(); }} />
+            <PartRow s={s} p={p} cur={cur} lt={lt} onClick={() => { if (isActive(s, p)) engine.toggle(); else engine.gotoPart(p.index); close(); }} />
           </div>
         ))}
         <span class="small" style="text-align:center;margin-top:4px">Тап на частину — перейти до неї</span>

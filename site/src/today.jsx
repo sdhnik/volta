@@ -185,6 +185,10 @@ function hardLine(s) {
   return `Пройдено · важких: ${n}`;
 }
 
+// частина, що зараз у плеєрі (грає чи на паузі)
+export const isActive = (s, p) =>
+  engine.session?.date === s.date && engine.session?.slot === s.slot && engine.pi === p.index && !engine.done;
+
 export function PartRow({ s, p, cur, onClick, lt }) {
   const st = partStatus(s.walk, p);
   const isCur = p.index === cur;
@@ -195,7 +199,7 @@ export function PartRow({ s, p, cur, onClick, lt }) {
     <button class={`row${p.bonus ? ' bonus' : ''}`} onClick={onClick}>
       <span class="n">{p.bonus ? '' : p.index + 1}</span>
       {isCur ? (
-        <span class="ic y"><Play size={16} /></span>
+        <span class="ic y">{isActive(s, p) && engine.playing ? <Pause size={16} color="#111111" /> : <Play size={16} />}</span>
       ) : st === 'done' ? (
         <span class="ic done"><Check size={17} width={2.6} /></span>
       ) : (
@@ -269,7 +273,7 @@ export function Today({ day, dl, open }) {
           <section class="parts" aria-label="Частини плейлиста">
             <h2>{focus === 'am' ? 'Що в ранку' : 'Що у вечорі'}</h2>
             {s.parts.map((p) => (
-              <PartRow key={p.id} s={s} p={p} cur={currentPart(s)} lt={day.lt} onClick={() => open(focus, p.index)} />
+              <PartRow key={p.id} s={s} p={p} cur={currentPart(s)} lt={day.lt} onClick={() => (isActive(s, p) ? engine.toggle() : open(focus, p.index))} />
             ))}
           </section>
         )}
