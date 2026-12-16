@@ -32,12 +32,12 @@ a { color: var(--yellow); }
 .pill.missed { color: #6A6A6A; border-color: #2A2A2A; }
 
 /* жовта картка прогулянки */
-.hero { position: relative; background: var(--yellow); color: var(--ink); border-radius: 26px; padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 16px; }
+.hero { min-height: 200px; position: relative; background: var(--yellow); color: var(--ink); border-radius: 26px; padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 16px; }
 .hero-top { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
 .hero-top b { font-weight: 800; }
 .hero-title { font-size: 28px; line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; padding-right: 96px; }
 .stars { display: flex; gap: 10px; flex-wrap: wrap; padding-right: 90px; }
-.hero-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; font-weight: 500; }
+.hero-meta { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; font-weight: 500; }
 .hero-meta b { font-weight: 800; }
 .play-big { position: absolute; right: -14px; top: 40px; width: 116px; height: 116px; border-radius: 50%; border: 10px solid var(--bg); background: var(--text); display: flex; align-items: center; justify-content: center; }
 .play-big:active { transform: scale(0.96); }
