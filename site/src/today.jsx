@@ -1,8 +1,8 @@
 import { engine } from './engine.js';
 import { fmtMin, fmtTime, isoDate } from './data.js';
-import { getTimes, getWalk, minutesOf, partStatus } from './store.js';
+import { getTimes, getWalk, isOff, minutesOf, partStatus, setOff } from './store.js';
 import { needsCheck } from './check.jsx';
-import { getGh, pending, syncNow, syncState, tokenDaysLeft } from './sync.js';
+import { getGh, pending, syncNow, syncSoon, syncState, tokenDaysLeft } from './sync.js';
 import { Bars, CheckList, Lock, Check, Chevron, Home, Logo, MapIcon, Moon, Pause, Play, Star, Sun, typeIcon } from './icons.jsx';
 
 const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
@@ -44,11 +44,12 @@ export function Week({ date }) {
         day.setDate(monday.getDate() + i);
         const iso = isoDate(day);
         const both = getWalk(iso, 'am')?.finished && getWalk(iso, 'pm')?.finished;
-        const cls = iso === todayIso ? 'today' : both ? 'done' : iso < todayIso ? 'missed' : '';
+        const off = isOff(iso);
+        const cls = iso === todayIso ? 'today' : both ? 'done' : off ? 'off' : iso < todayIso ? 'missed' : '';
         return (
           <span class={`pill ${cls}`} key={name}>
             {both && <Check size={14} color={iso === todayIso ? '#111111' : '#FFFFFF'} />}
-            {name}
+            {off ? <s>{name}</s> : name}
           </span>
         );
       })}
@@ -88,7 +89,10 @@ export function partSubtitle(p, lt) {
     const words = (p.items || []).slice(0, 2).map((i) => i.el.replace(/^(ο|η|το|οι|τα) /, ''));
     return `${p.items?.length || 0} слів: ${words.join(', ')}…`;
   }
+  if (p.type === 'dialogue' && p.shadow) return 'Повторюй кожну репліку вголос';
   if (p.type === 'dialogue') return (p.speeds || ['normal']).length > 1 ? 'Повільно → у звичайному темпі' : 'Діалог';
+  if (p.type === 'questions') return `${p.items?.length || 0} запитань, відповідай уголос`;
+  if (p.type === 'podcast') return p.podcast?.source === 'wondergreek4u' ? 'WonderGreek4U · російською' : 'Super Easy Greek · грецькою';
   if (p.type === 'lt') {
     const n = p.lt?.lesson;
     return lt?.lessons?.find((l) => l.n === n)?.topic || `Урок ${n} з ${lt?.lessons?.length || 120}`;
@@ -272,7 +276,9 @@ export function Today({ day, dl, open }) {
   if (needsCheck(am) && !pm?.walk?.started) focus = 'am';
   if (needsCheck(pm)) focus = 'pm';
   if (engine.playing && engine.session?.date === day.date) focus = engine.session.slot;
-  const s = focus && day.sessions[focus];
+  const off = !day.date.startsWith('_') && !weekend && isOff(day.date);
+  const s = !off && focus && day.sessions[focus];
+  const canOff = !weekend && !day.date.startsWith('_') && !am?.walk?.started && !pm?.walk?.started;
 
   return (
     <>
@@ -287,7 +293,8 @@ export function Today({ day, dl, open }) {
           </div>
         )}
         {!s && weekend && <Weekend date={day.date} />}
-        {!s && !weekend && (
+        {off && <DayOff date={day.date} />}
+        {!s && !weekend && !off && (
           <div class="notice">
             <b>Плейлистів на сьогодні ще немає</b>
             <span>Claude складає їх о 3:00 і 13:00. Пробний урок: <a href="?date=sample">відкрити</a>.</span>
@@ -304,9 +311,24 @@ export function Today({ day, dl, open }) {
             ))}
           </section>
         )}
+        {s && canOff && (
+          <button class="btn ghost" onClick={() => { setOff(day.date, true); syncSoon(); }}>Сьогодні вихідний</button>
+        )}
       </div>
       <Nav tab="today" />
     </>
+  );
+}
+
+// Вихідний: прогулянок немає, програма продовжиться з наступного робочого дня
+function DayOff({ date }) {
+  return (
+    <section class="hero" style="gap:16px;min-height:0">
+      <span style="font-size:16px;font-weight:600">Сьогодні вихідний</span>
+      <span class="hero-title" style="padding-right:0">Прогулянок немає.<br />Відпочивай.</span>
+      <span style="font-size:16px;font-weight:500">Програма просто зсунеться: цей день продовжиться з наступного робочого.</span>
+      <button class="btn" style="background:#111111;color:#FFFFFF !important" onClick={() => { setOff(date, false); syncSoon(); }}>Скасувати вихідний</button>
+    </section>
   );
 }
 

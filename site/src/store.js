@@ -52,12 +52,30 @@ export function allWalks() {
   const out = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    const m = k && k.match(/^volta\.walk\.(.+)-(am|pm)$/);
+    const m = k && k.match(/^volta\.walk\.(.+)-(am|pm|off)$/);
     if (!m) continue;
     const walk = getWalk(m[1], m[2]);
     if (walk) out.push({ key: `${m[1]}-${m[2]}`, date: m[1], slot: m[2], walk });
   }
   return out.sort((a, b) => (a.key < b.key ? -1 : 1));
+}
+
+// Вихідний: прогулянок у цей день немає, програма зсувається (progress/<дата>-off.json)
+export const isOff = (date) => !!getWalk(date, 'off')?.off;
+export function setOff(date, on) {
+  return updateWalk(date, 'off', (w) => {
+    w.off = on;
+    w.started ||= new Date().toISOString(); // щоб запис пішов у синхронізацію
+    w.changed = new Date().toISOString();
+  });
+}
+
+// Дата екзамену (налаштування); за замовчуванням з program.json
+export const getExam = (program) => localStorage.getItem('volta.exam') || program?.exam || '2027-05-11';
+export function setExam(date) {
+  if (date) localStorage.setItem('volta.exam', date);
+  else localStorage.removeItem('volta.exam');
+  listeners.forEach((l) => l());
 }
 
 // Час виходу на прогулянку (налаштування)

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { cacheStats, clearAll } from './offline.js';
 import { Nav } from './today.jsx';
-import { Back, Book, Check, Clock, Lock, Walk } from './icons.jsx';
-import { getTimes, setTimes } from './store.js';
+import { Back, Book, Check, Clock, Flag, Lock, Walk } from './icons.jsx';
+import { getExam, getTimes, setExam, setTimes } from './store.js';
 import { forgetToken, getGh, onSync, pending, syncNow, syncState, tokenDaysLeft, verifyToken } from './sync.js';
 
 const BUILD = typeof __BUILD__ !== 'undefined' ? __BUILD__ : 'dev';
@@ -116,6 +116,17 @@ export function Settings({ day, reload }) {
             {timeRow('am', 'Вихід з дому')}
             {timeRow('pm', 'Вихід з офісу', true)}
           </div>
+        </section>
+        <section class="sec">
+          <h2>Екзамен</h2>
+          <div class="list">
+            <label class="li" style="border-bottom:0">
+              <span class="ic2" style="width:32px;height:32px"><Flag size={16} /></span>
+              <span class="lbl2">Дата екзамену А2</span>
+              <input class="val" type="date" value={getExam(day.program)} onChange={(e) => setExam(e.currentTarget.value && e.currentTarget.value !== day.program?.exam ? e.currentTarget.value : null)} />
+            </label>
+          </div>
+          <span class="small" style="margin:0 4px">Від дати рахуються тижні до екзамену й відсоток програми. За замовчуванням 11 травня 2027, реєстрація з 1 лютого по 14 березня.</span>
         </section>
         <SyncSection />
         <section class="sec">

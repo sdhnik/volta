@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'preact/hooks';
-import { isoDate, loadAudioIndex, loadLesson, loadLessonIndex, loadLT, loadProgram } from './data.js';
+import { isoDate, loadAudioIndex, loadCards, loadLesson, loadLessonIndex, loadLT, loadProgram } from './data.js';
 import { buildPlaylist, urlsOf } from './timeline.js';
 import { cleanup, persistStorage, prefetch } from './offline.js';
 import { getWalk, onWalkChange } from './store.js';
 import { engine } from './engine.js';
 import { Today } from './today.jsx';
 import { Player } from './player.jsx';
-import { Settings, Soon } from './other.jsx';
+import { Settings } from './other.jsx';
+import { Program } from './program.jsx';
 import { CheckScreen } from './check.jsx';
 import { Progress } from './progress.jsx';
 import { onSync, syncNow } from './sync.js';
+import { Logo } from './icons.jsx';
 
 // ?date=2026-12-21 або ?date=sample: відкрити інший день (для перевірки)
 function currentDate() {
@@ -49,7 +51,7 @@ async function findLesson(date, slot, index) {
 }
 
 async function loadDay(date) {
-  const [index, audioIndex, lt, program] = await Promise.all([loadLessonIndex(), loadAudioIndex(), loadLT(), loadProgram()]);
+  const [index, audioIndex, lt, program, cards] = await Promise.all([loadLessonIndex(), loadAudioIndex(), loadLT(), loadProgram(), loadCards()]);
   const sessions = {};
   for (const slot of ['am', 'pm']) {
     const found = await findLesson(date, slot, index);
@@ -58,10 +60,23 @@ async function loadDay(date) {
     // прогрес пишемо на сьогоднішню дату, навіть якщо плейлист запасний
     sessions[slot] = { date, slot, lt, lesson: found.lesson, parts, fallback: found.fallback, sourceDate: found.date, walk: getWalk(date, slot) };
   }
-  return { date, sessions, lt, program, built: index.built };
+  return { date, sessions, lt, program, cards, built: index.built };
 }
 
 let loadedDate = null;
+
+// Лого посередині, навколо обертається жовте півколо (стилі в index.html)
+export function Loader() {
+  return (
+    <div class="loader" role="status" aria-label="Завантажую Volta">
+      <svg class="loader-ring" width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
+        <circle cx="66" cy="66" r="62" fill="none" stroke="#2A2A2A" stroke-width="4" />
+        <path d="M66 4a62 62 0 0 1 0 124" fill="none" stroke="#FFC700" stroke-width="4" stroke-linecap="round" />
+      </svg>
+      <span class="loader-logo"><Logo size={46} /></span>
+    </div>
+  );
+}
 
 export function App() {
   const hash = useHash();
@@ -113,7 +128,7 @@ export function App() {
   }, []);
 
   if (error) return <div class="app"><div class="center">Не вдалося відкрити Volta<br />{error}</div></div>;
-  if (!day) return <div class="app"><div class="center">Завантажую…</div></div>;
+  if (!day) return <Loader />;
 
   // свіжий стан прогулянок
   for (const s of Object.values(day.sessions)) s.walk = getWalk(s.date, s.slot);
@@ -138,8 +153,8 @@ export function App() {
     screen = <Player session={day.sessions[route[1]]} dl={dl} />;
   } else if (route[0] === 'settings') screen = <Settings day={day} reload={reload} />;
   else if (route[0] === 'check' && day.sessions[route[1]]) screen = <CheckScreen key={route[1]} s={day.sessions[route[1]]} />;
-  else if (route[0] === 'progress') screen = <Progress date={day.date} />;
-  else if (route[0] === 'program') screen = <Soon tab="program" title="Програма" stage="5" />;
+  else if (route[0] === 'progress') screen = <Progress date={day.date} program={day.program} cards={day.cards} />;
+  else if (route[0] === 'program') screen = <Program program={day.program} date={day.date} />;
   else screen = <Today day={day} dl={dl} open={open} />;
 
   return <div class="app">{screen}</div>;

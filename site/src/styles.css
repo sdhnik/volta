@@ -29,6 +29,7 @@ a { color: var(--yellow); }
 .pill { justify-content: center; min-height: 44px; border-radius: 999px; border: 1.5px solid var(--line); padding: 0 6px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--dim); }
 .pill.done { color: var(--text); font-weight: 700; }
 .pill.today { background: var(--text); color: var(--ink); border-color: var(--text); font-weight: 800; }
+.pill.off { color: #6A6A6A; border-style: dashed; }
 .pill.missed { color: #6A6A6A; border-color: #2A2A2A; }
 
 /* жовта картка прогулянки */
@@ -198,3 +199,35 @@ input.val { color-scheme: dark; min-height: 32px; }
 .bars i.none { background: var(--line); }
 .hardrow { background: var(--card); border-radius: 18px; padding: 10px; display: flex; align-items: center; gap: 12px; }
 .hardrow .f { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--text); display: flex; align-items: center; justify-content: center; }
+
+/* Програма */
+.stage-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.stage-pills span { min-height: 44px; border-radius: 999px; border: 1.5px solid var(--line); padding: 0 14px; display: flex; align-items: center; font-size: 12px; font-weight: 600; color: var(--dim); }
+.stage-pills span.on { background: var(--text); border-color: var(--text); color: var(--ink); font-weight: 800; }
+.wk { background: var(--yellow); color: var(--ink); border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+.wk-chip { background: var(--ink); color: var(--text); border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700; }
+.wk-title { font-size: 28px; line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; }
+.wk-sub { font-size: 12px; font-weight: 600; color: #3A3000; }
+.wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wk-grid > div { background: var(--ink); color: var(--text); border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.wk-grid > div b { font-size: 16px; font-weight: 800; }
+.wk-grid > div span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.wk-grid > div.wide { grid-column: 1 / -1; flex-direction: row; align-items: flex-start; gap: 10px; padding: 12px 14px; }
+.rm { background: var(--card); border-radius: 22px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 14px; }
+.rm-area { position: relative; }
+.rm-grid { position: absolute; top: 24px; bottom: 24px; width: 1px; background: var(--line); }
+.rm-m { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 12px; font-weight: 600; color: var(--muted); }
+.rm-bar { position: absolute; height: 36px; min-width: 36px; border-radius: 999px; display: flex; align-items: center; gap: 8px; padding: 0 4px; overflow: hidden; white-space: nowrap; }
+.rm-bar .rm-ic { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; }
+.rm-bar .rm-l { font-size: 12px; font-weight: 800; }
+.rm-bar.cur { background: var(--yellow); color: var(--ink); }
+.rm-bar.past { background: var(--text); color: var(--ink); }
+.rm-bar.next { background: #9E9E9E; color: var(--ink); }
+.rm-bar.lt { overflow: visible; background: rgba(255,255,255,0.22); background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.22) 0 6px, transparent 6px 12px); color: var(--text); }
+.rm-side { position: absolute; height: 36px; display: flex; align-items: center; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.rm-now { position: absolute; top: 22px; bottom: 22px; width: 2px; margin-left: -1px; background: var(--text); border-radius: 2px; }
+.rm-tag { position: absolute; top: 0; background: var(--text); color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.row .ic.dash { background: transparent; border: 1.5px dashed var(--line); }
+.gate { border: 1.5px dashed var(--line); border-radius: 18px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+.exam-ic { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; }
+.due { flex: none; display: flex; align-items: center; gap: 6px; background: var(--card2); border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 700; }

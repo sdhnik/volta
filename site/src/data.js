@@ -30,6 +30,7 @@ export const loadLessonIndex = () =>
 export const loadAudioIndex = () => json('./audio/index.json', { cache: 'no-cache' }).catch(() => ({}));
 export const loadLT = () => json('./sources/lt-greek.json').catch(() => null);
 export const loadProgram = () => json('./program.json', { cache: 'no-cache' }).catch(() => null);
+export const loadCards = () => json('./state/cards.json', { cache: 'no-cache' }).catch(() => null);
 
 // Ідентифікатор фрази, як у tools/tts.py: sha1("<голос>|<темп>|<текст>")[:16]
 const idCache = new Map();

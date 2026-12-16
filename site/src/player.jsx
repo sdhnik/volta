@@ -5,6 +5,7 @@ import { currentPart, isActive, PartRow, SLOT } from './today.jsx';
 import { Back, Bulb, Down, Flag, Headphones, ListIcon, NextIcon, Pause, Play, Speaker, Check } from './icons.jsx';
 
 const VOICE = { f: 'Жінка', m: 'Чоловік' };
+const PODCAST = { wondergreek4u: 'WonderGreek4U', 'super-easy-greek': 'Super Easy Greek' };
 const LT_TIP = 'Коли викладач ставить запитання, відповідай уголос до того, як відповість студент.';
 
 function Stage({ part, seg, lt }) {
@@ -23,6 +24,19 @@ function Stage({ part, seg, lt }) {
       </div>
     );
   }
+  if (part.type === 'podcast') {
+    const e = part.podcast || {};
+    return (
+      <div class="stage lt">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <span class="lbl">{PODCAST[e.source] || 'Подкаст'}{e.n ? ` · епізод ${e.n}` : ''}</span>
+          <span class="ttl">{part.title}</span>
+          {part.subtitle && <span style="font-size:16px;font-weight:700">{part.subtitle}</span>}
+        </div>
+        {part.tip && <div class="tip"><span style="flex:none;display:flex"><Bulb size={20} color="#FFC700" /></span><span>{part.tip}</span></div>}
+      </div>
+    );
+  }
   if (item < 0) {
     return (
       <div class="stage">
@@ -37,7 +51,7 @@ function Stage({ part, seg, lt }) {
     const slow = (part.speeds || [])[seg.pass] === 'slow';
     return (
       <div class="stage">
-        <span class="lbl">{VOICE[line.voice || 'f']} · {slow ? 'повільно' : 'у звичайному темпі'}</span>
+        <span class="lbl">{part.shadow && seg.role === 'answer' ? 'Повтори вголос' : `${VOICE[line.voice || 'f']} · ${slow ? 'повільно' : 'у звичайному темпі'}`}</span>
         <span class="el say" lang="el">{line.el}</span>
         <span class="lbl" style="font-size:16px;color:#FFFFFF">{line.uk}</span>
       </div>
@@ -45,6 +59,20 @@ function Stage({ part, seg, lt }) {
   }
   const it = (part.items || [])[item];
   if (!it) return <div class="stage" />;
+  if (part.type === 'questions') {
+    // відповідь показуємо, коли звучить зразок: спершу відповідай сам
+    const shown = seg.role === 'el' || (seg.kind === 'gap' && seg.role !== 'answer');
+    return (
+      <div class="stage">
+        <span class="lbl">Відповідай уголос</span>
+        <span class="el say" lang="el" style="color:#FFFFFF">{it.el}</span>
+        <span class="lbl" style="font-size:16px">{it.uk}</span>
+        <Down size={20} color="#6A6A6A" />
+        <span class={`el${shown ? '' : ' hidden'}`} lang="el" style="font-size:20px">{shown ? it.answer : '…'}</span>
+        <span class="lbl" style={{ visibility: shown ? 'visible' : 'hidden' }}>{it.answer_uk || ' '}</span>
+      </div>
+    );
+  }
   // грецьку показуємо, коли вона звучить: спершу спробуй згадати сам
   const segs = part.segs.filter((s) => s.item === item);
   const revealed = segs.findIndex((s) => s.role === 'el') <= segs.indexOf(seg) && seg.role !== 'uk' && seg.role !== 'answer' && seg.role !== 'tick';
@@ -78,7 +106,7 @@ function Bar({ part }) {
 }
 
 function TextList({ part, seg }) {
-  const lines = part.type === 'dialogue' ? part.lines : part.items || [];
+  const lines = part.type === 'dialogue' ? part.lines : part.type === 'questions' ? (part.items || []).map((q) => ({ el: q.el, uk: q.answer })) : part.items || [];
   const cur = seg?.item ?? -1;
   return (
     <>
@@ -126,6 +154,26 @@ function AboutLT({ part, lt, dl }) {
   );
 }
 
+function AboutPodcast({ part }) {
+  const e = part.podcast || {};
+  return (
+    <>
+      <div class="text-head" style="justify-content:flex-start;gap:10px">
+        <span class="ic" style="flex:none;width:36px;height:36px;border-radius:50%;background:#2A2A2A;display:flex;align-items:center;justify-content:center"><Headphones size={17} /></span>
+        <h2>Про епізод</h2>
+      </div>
+      <div class="box">
+        <span style="font-size:16px;font-weight:700">{e.title || part.title}</span>
+        {part.why && <span class="small">{part.why}</span>}
+      </div>
+      <div class="small" style="display:flex;align-items:center;gap:8px;margin:0 4px">
+        <Check size={14} color="#B5B5B5" />
+        Аудіо з сервера подкасту, у Volta лише посилання
+      </div>
+    </>
+  );
+}
+
 function Sheet({ s, close, lt }) {
   const cur = currentPart(s);
   const total = s.parts.filter((p) => !p.bonus).reduce((t, p) => t + p.dur, 0);
@@ -157,8 +205,8 @@ export function Player({ session: s, dl }) {
   const next = s.parts[engine.pi + 1];
   const lt = s.lt;
   const itemsTotal = part.type === 'dialogue' ? part.lines.length : part.items?.length;
-  const chip = part.type === 'lt' ? 'Language Transfer' : seg?.item >= 0 && itemsTotal ? `${part.title} · ${seg.item + 1} з ${itemsTotal}` : part.title;
-  const hardNow = part.type !== 'lt' && seg?.item >= 0 && engine.isHard(seg.item);
+  const chip = part.type === 'lt' ? 'Language Transfer' : part.type === 'podcast' ? PODCAST[part.podcast?.source] || 'Подкаст' : seg?.item >= 0 && itemsTotal ? `${part.title} · ${seg.item + 1} з ${itemsTotal}` : part.title;
+  const hardNow = part.type !== 'lt' && part.type !== 'podcast' && seg?.item >= 0 && engine.isHard(seg.item);
   const flashing = engine.flash && Date.now() - engine.flash < 1500;
   const finished = engine.done;
 
@@ -184,7 +232,7 @@ export function Player({ session: s, dl }) {
           {finished ? (
             <div class="stage">
               <span class="el say" style="color:#FFFFFF">Готово!</span>
-              <span class="lbl">Плейлист дограв. Перевірка після прогулянки зʼявиться на етапі 4.</span>
+              <span class="lbl">Плейлист дограв. Перевірка чекає на головному екрані.</span>
             </div>
           ) : (
             <Stage part={part} seg={seg} lt={lt} />
@@ -203,7 +251,7 @@ export function Player({ session: s, dl }) {
         </section>
       </div>
       <section class="text" aria-label="Текст частини">
-        {part.type === 'lt' ? <AboutLT part={part} lt={lt} dl={dl} /> : <TextList part={part} seg={seg} />}
+        {part.type === 'lt' ? <AboutLT part={part} lt={lt} dl={dl} /> : part.type === 'podcast' ? <AboutPodcast part={part} /> : <TextList part={part} seg={seg} />}
         {next && (
           <button class="next-row sticky" onClick={() => setSheet(true)}>
             <span class="num">{next.bonus ? '+' : next.index + 1}</span>

@@ -109,6 +109,7 @@ export function pending() {
 const LISTS = { words: 'items', review: 'items', dialogue: 'lines' };
 
 export function buildProgress(date, slot, w, lesson) {
+  if (slot === 'off') return { date, slot, off: !!w.off, changed: w.changed || null, app: BUILD, saved: new Date().toISOString() };
   const parts = [];
   const items = [];
   for (const p of lesson?.parts || []) {
@@ -119,6 +120,7 @@ export function buildProgress(date, slot, w, lesson) {
       type: p.type,
       ...(p.bonus ? { bonus: true } : {}),
       ...(p.lt ? { lt: p.lt.lesson } : {}),
+      ...(p.podcast ? { podcast: `${p.podcast.source}:${p.podcast.n}` } : {}),
       status: st?.status || 'none',
       heard: st?.heard || 0,
       // у LT «назад» позначає момент уроку (секунди)
@@ -173,7 +175,7 @@ function httpError(r) {
 async function pushOne({ key, date, slot }, token, keepalive) {
   const w = getWalk(date, slot);
   const rev = w.rev || 0;
-  const lesson = await loadLesson(w.source || date, slot);
+  const lesson = slot === 'off' ? null : await loadLesson(w.source || date, slot);
   const body = buildProgress(date, slot, w, lesson);
   const path = `progress/${key}.json`;
   const rec = getRec(key);
@@ -184,7 +186,7 @@ async function pushOne({ key, date, slot }, token, keepalive) {
       method: 'PUT',
       keepalive,
       body: JSON.stringify({
-        message: `progress: ${date} ${slot}`,
+        message: slot === 'off' ? `progress: ${date} ${w.off ? 'вихідний' : 'не вихідний'}` : `progress: ${date} ${slot}`,
         content: b64(JSON.stringify(body, null, 1) + '\n'),
         branch: 'main',
         ...(sha ? { sha } : {}),

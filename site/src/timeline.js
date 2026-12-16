@@ -23,6 +23,8 @@ export const PAUSE = {
   afterIntro: 1,
   dialogueLine: 1,
   betweenSpeeds: 2,
+  question: 8, // на відповідь уголос після запитання
+  afterAnswer: 2, // повторити зразок відповіді
 };
 
 export const ALL_UI_URLS = [UI.tick.src, UI.chime.src, ...SILENCE.map((s) => `./audio/ui/silence-${s}.mp3`)];
@@ -77,10 +79,26 @@ export async function buildPart(part, pi, audioIndex, lt) {
       for (const [i, line] of (part.lines || []).entries()) {
         const b = { part: pi, item: i, pass: si };
         if (i > 0 || si > 0) segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
-        segs.push(...(await clip(audioIndex, line.voice || 'f', speed, line.el, { ...b, role: 'el' })));
-        segs.push(...gaps(PAUSE.dialogueLine, b));
+        const c = await clip(audioIndex, line.voice || 'f', speed, line.el, { ...b, role: 'el' });
+        segs.push(...c);
+        // шедоуінг: пауза, щоб повторити репліку вголос (її тривалість + 1 с)
+        if (part.shadow) segs.push(...gaps(Math.ceil(c[0]?.dur || 2) + 1, { ...b, role: 'answer' }));
+        else segs.push(...gaps(PAUSE.dialogueLine, b));
       }
     }
+  } else if (part.type === 'questions') {
+    // запитання (чоловічий голос, повільно) → пауза на відповідь → зразок відповіді (жіночий голос)
+    for (const [i, it] of (part.items || []).entries()) {
+      const b = { part: pi, item: i };
+      if (i > 0) segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
+      segs.push(...(await clip(audioIndex, 'm', 'slow', it.el, { ...b, role: 'q' })));
+      segs.push(...gaps(part.pause ?? PAUSE.question, { ...b, role: 'answer' }));
+      segs.push(...(await clip(audioIndex, 'f', 'normal', it.answer, { ...b, role: 'el' })));
+      segs.push(...gaps(PAUSE.afterAnswer, b));
+    }
+  } else if (part.type === 'podcast') {
+    const e = part.podcast || {};
+    segs.push({ ...base, kind: 'clip', role: 'podcast', src: e.url || null, dur: e.duration || 300, external: true, gain: e.gain || 1 });
   } else if (part.type === 'lt') {
     const n = part.lt?.lesson;
     const info = lt?.lessons?.find((l) => l.n === n);
@@ -114,6 +132,7 @@ export async function buildPlaylist(lesson, audioIndex, lt) {
 export function partItemsCount(part) {
   if (part.type === 'words' || part.type === 'review') return part.items?.length || 0;
   if (part.type === 'dialogue') return part.lines?.length || 0;
+  if (part.type === 'questions') return part.items?.length || 0;
   return 0;
 }
 

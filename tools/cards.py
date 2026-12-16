@@ -1,0 +1,145 @@
+"""Volta: перераховує картки повторення з усього прогресу.
+
+Читає progress/<дата>-<am|pm>.json (файли з "_" на початку пробні, -off.json — вихідні)
+і пише state/cards.json. Ключ картки — грецький текст (el).
+
+Правила (program.json → pace):
+  * картка з'являється, коли слово чи репліку вперше почуто;
+  * «важко» («назад» у дорозі або позначка в перевірці) повертає рівень 0 і повтор на завтра;
+  * почуте без «важко» піднімає рівень на 1 (не частіше разу на день), якщо повтор уже настав
+    або рівень 0; наступний повтор через intervals[рівень-1] днів: 1-2-4-8-16;
+  * рівень 6 = вивчено: контрольний повтор через 32 дні;
+  * пропущене не змінює нічого: картка лишається на свою дату.
+
+Темп нових слів: старт words_per_day.start; після кожного завершеного тижня програми
+частка «важко» < hard_low додає step, > hard_high знімає step, у межах min…max.
+
+Запуск:
+  python tools/cards.py              перерахувати state/cards.json
+  python tools/cards.py --due ДАТА   показати картки на повторення на дату (для вечірнього плейлиста)
+"""
+import datetime as dt
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PROGRESS = ROOT / "progress"
+OUT = ROOT / "state" / "cards.json"
+PROGRAM = json.loads((ROOT / "program.json").read_text("utf-8"))
+PACE = PROGRAM["pace"]
+INTERVALS = PACE["intervals"]  # [1, 2, 4, 8, 16, 32]
+LEARNED = len(INTERVALS)  # рівень 6
+
+
+def day(s: str) -> dt.date:
+    return dt.date.fromisoformat(s)
+
+
+def plus(s: str, n: int) -> str:
+    return (day(s) + dt.timedelta(days=n)).isoformat()
+
+
+def load_progress():
+    files = []
+    for p in sorted(PROGRESS.glob("*.json")):
+        if p.name.startswith("_") or p.stem.endswith("-off"):
+            continue
+        data = json.loads(p.read_text("utf-8"))
+        files.append(data)
+    # ранок раніше за вечір
+    files.sort(key=lambda d: (d.get("date", ""), 0 if d.get("slot") == "am" else 1))
+    return files
+
+
+def off_days():
+    out = set()
+    for p in PROGRESS.glob("*-off.json"):
+        data = json.loads(p.read_text("utf-8"))
+        if data.get("off"):
+            out.add(data["date"])
+    return out
+
+
+def build():
+    cards = {}
+    by_week = {}  # тиждень програми → [усього, важко]
+    start = day(PROGRAM["start"])
+    for prog in load_progress():
+        date = prog["date"]
+        kinds = {p["id"]: p["type"] for p in prog.get("parts", [])}
+        for it in prog.get("items", []):
+            el = it.get("el")
+            if not el:
+                continue
+            hard = bool(it.get("back")) or it.get("check") == "hard"
+            c = cards.get(el)
+            if c is None:
+                kind = "phrase" if kinds.get(it.get("part")) == "dialogue" else "word"
+                c = cards[el] = {"uk": it.get("uk", ""), "kind": kind, "added": date, "level": 0, "due": date, "seen": 0, "hard": 0}
+            c["seen"] += 1
+            if hard:
+                c["hard"] += 1
+                c["level"] = 0
+                c["due"] = plus(date, 1)
+                c.pop("learned", None)
+            elif c.get("last") != date and (c["due"] <= date or c["level"] == 0):
+                c["level"] = min(c["level"] + 1, LEARNED)
+                c["due"] = plus(date, INTERVALS[c["level"] - 1])
+                if c["level"] == LEARNED:
+                    c["learned"] = True
+            c["last"] = date
+            w = (day(date) - start).days // 7 + 1
+            stat = by_week.setdefault(w, [0, 0])
+            stat[0] += 1
+            stat[1] += hard
+
+    # темп нових слів за завершеними тижнями
+    wp = PACE["words_per_day"]
+    words = wp["start"]
+    today = dt.date.today()
+    current_week = (today - start).days // 7 + 1
+    history = []
+    for w in sorted(by_week):
+        if w >= current_week:
+            continue
+        total, hard = by_week[w]
+        share = hard / total if total else 0
+        if share < wp["hard_low"]:
+            words = min(wp["max"], words + wp["step"])
+        elif share > wp["hard_high"]:
+            words = max(wp["min"], words - wp["step"])
+        history.append({"week": w, "items": total, "hard_share": round(share, 2), "words_per_day": words})
+
+    return {
+        "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "fields": {
+            "level": "0–6; 6 = вивчено",
+            "due": "дата наступного повторення",
+            "kind": "word — слово, phrase — репліка діалогу",
+        },
+        "pace": {"words_per_day": words, "weeks": history},
+        "off": sorted(off_days()),
+        "cards": dict(sorted(cards.items(), key=lambda kv: (kv[1]["added"], kv[0]))),
+    }
+
+
+def due(state: dict, date: str, limit: int):
+    """Картки на повторення: спершу прострочені й важкі, потім за рівнем."""
+    rows = [(el, c) for el, c in state["cards"].items() if c["due"] <= date and not c.get("learned")]
+    rows += [(el, c) for el, c in state["cards"].items() if c.get("learned") and c["due"] <= date]
+    rows.sort(key=lambda r: (r[1]["level"], r[1]["due"], -r[1]["hard"]))
+    return rows[:limit]
+
+
+if __name__ == "__main__":
+    state = build()
+    if "--due" in sys.argv:
+        date = sys.argv[sys.argv.index("--due") + 1]
+        for el, c in due(state, date, PACE["evening_review_max"]):
+            print(f"{c['due']}  р{c['level']}  {el}  —  {c['uk']}")
+        sys.exit(0)
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    active = sum(1 for c in state["cards"].values() if not c.get("learned"))
+    print(f"карток: {len(state['cards'])}, у повтореннях: {active}, слів на день: {state['pace']['words_per_day']}")

@@ -43,7 +43,7 @@ class Engine {
     });
     a.addEventListener('loadedmetadata', () => {
       const seg = this.seg;
-      if (seg?.role === 'lt' && isFinite(a.duration)) this.fixDuration(seg, a.duration);
+      if (seg?.external && isFinite(a.duration)) this.fixDuration(seg, a.duration);
     });
     this.setupMediaSession();
   }
@@ -100,7 +100,7 @@ class Engine {
   applyGain() {
     if (!this.gain) return;
     if (this.ctx.state === 'suspended') this.ctx.resume();
-    this.gain.gain.value = this.seg?.role === 'lt' ? LT_GAIN : 1;
+    this.gain.gain.value = this.seg?.role === 'lt' ? LT_GAIN : this.seg?.gain || 1;
   }
 
   // ---- завантаження ----
@@ -138,7 +138,7 @@ class Engine {
     const seg = this.seg;
     if (!seg?.src) {
       this.loading = false;
-      this.error = seg?.role === 'lt' ? 'Урок LT недоступний: немає звʼязку з сервером LT' : 'Немає файлу';
+      this.error = seg?.role === 'lt' ? 'Урок LT недоступний: немає звʼязку з сервером LT' : seg?.external ? 'Епізод недоступний' : 'Немає файлу';
       this.emit();
       if (autoplay) setTimeout(() => token === this.token && this.nextPart(false), 2500);
       return;
@@ -259,6 +259,8 @@ class Engine {
       this.markHard({ t: Math.round(this.partPos) });
       return this.seekBy(-LT_BACK);
     }
+    // у подкасті «назад» лише відмотує
+    if (seg.external) return this.seekBy(-LT_BACK);
     let item = seg.item;
     if (item >= 0) {
       const first = p.segs.findIndex((s) => s.item === item);
@@ -330,8 +332,8 @@ class Engine {
     const seg = this.seg;
     console.warn('помилка відтворення', seg?.src, this.audio.error);
     if (!seg) return;
-    if (seg.role === 'lt') {
-      this.error = 'Урок LT не грає: перевір інтернет';
+    if (seg.external) {
+      this.error = seg.role === 'lt' ? 'Урок LT не грає: перевір інтернет' : 'Епізод не грає: перевір інтернет';
       this.emit();
       return;
     }
