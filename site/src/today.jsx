@@ -103,12 +103,13 @@ function Hero({ s, dl, open }) {
   const main = mainParts(s);
   const bonus = s.parts.filter((p) => p.bonus);
   const cur = currentPart(s);
-  const playingThis = engine.playing && engine.session?.slot === s.slot && engine.session?.date === s.date;
+  const loaded = engine.session?.slot === s.slot && engine.session?.date === s.date;
+  const playingThis = engine.playing && loaded;
   const done = main.filter((p) => partStatus(s.walk, p) === 'done').length;
   const status = s.walk?.finished ? 'пройдено' : s.fallback ? 'запасне' : dlLabel(dl);
   return (
     <section aria-label={`${name}: плейлист`} style="display:flex;flex-direction:column;gap:12px">
-      <div class="hero">
+      <div class="hero" onClick={() => (location.hash = `#/play/${s.slot}`)} style="cursor:pointer">
         <span class="hero-top">
           <Icon size={18} color="#111111" />
           <span><b>{name} · {time}</b>{status && ` · ${status}`}</span>
@@ -123,8 +124,12 @@ function Hero({ s, dl, open }) {
           <span><b>{main.length}</b> {main.length === 1 ? 'частина' : main.length < 5 ? 'частини' : 'частин'}</span>
           <span><b>{fmtMin(sum(main))}</b> хв{bonus.length ? ` + бонус ${fmtMin(sum(bonus))}` : ''}</span>
         </div>
-        <button class="play-big" aria-label={playingThis ? 'Відкрити плеєр' : `Слухати: ${name.toLowerCase()}`}
-          onClick={() => (playingThis ? (location.hash = `#/play/${s.slot}`) : open(s.slot))}>
+        <button class="play-big" aria-label={playingThis ? 'Пауза' : `Слухати: ${name.toLowerCase()}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (loaded && !engine.done) engine.toggle();
+            else open(s.slot, null, true);
+          }}>
           {playingThis ? <Pause size={38} color="#111111" /> : <Play size={38} />}
         </button>
       </div>

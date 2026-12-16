@@ -106,12 +106,13 @@ export function App() {
   for (const s of Object.values(day.sessions)) s.walk = getWalk(s.date, s.slot);
 
   const route = hash.replace(/^#\/?/, '').split('/');
-  const open = (slot, partIndex = null) => {
+  // stay = лишитися на «Сьогодні» (кнопка Play на картці лише вмикає звук)
+  const open = (slot, partIndex = null, stay = false) => {
     const s = day.sessions[slot];
     if (!s) return;
     engine.load(s, partIndex);
     if (partIndex !== null || !engine.playing) engine.play();
-    location.hash = `#/play/${slot}`;
+    if (!stay) location.hash = `#/play/${slot}`;
   };
 
   let screen;
