@@ -110,8 +110,12 @@ export function App() {
   const open = (slot, partIndex = null, stay = false) => {
     const s = day.sessions[slot];
     if (!s) return;
-    engine.load(s, partIndex);
-    if (partIndex !== null || !engine.playing) engine.play();
+    engine.setupGain(); // у межах дотику користувача
+    if (partIndex !== null) engine.load(s, partIndex, true);
+    else {
+      engine.load(s);
+      if (!engine.playing) engine.play();
+    }
     if (!stay) location.hash = `#/play/${slot}`;
   };
 

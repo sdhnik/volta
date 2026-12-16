@@ -36,6 +36,10 @@ class Engine {
       if (!a.ended) this.setPlaying(false);
     });
     a.addEventListener('error', () => this.onError());
+    // нове джерело зупиняє елемент без події pause
+    a.addEventListener('emptied', () => {
+      if (!this.wantPlay && this.playing) this.setPlaying(false);
+    });
     a.addEventListener('loadedmetadata', () => {
       const seg = this.seg;
       if (seg?.role === 'lt' && isFinite(a.duration)) this.fixDuration(seg, a.duration);
@@ -99,7 +103,7 @@ class Engine {
   }
 
   // ---- завантаження ----
-  load(session, startPart = null) {
+  load(session, startPart = null, autoplay = false) {
     const same = this.session && this.session.date === session.date && this.session.slot === session.slot;
     if (same && startPart === null) {
       this.session = { ...session, parts: session.parts };
@@ -108,7 +112,7 @@ class Engine {
     }
     this.session = session;
     const pos = session.walk?.position;
-    if (startPart !== null) this.startAt(startPart, 0, 0, false);
+    if (startPart !== null) this.startAt(startPart, 0, 0, autoplay);
     else if (pos && pos.part < session.parts.length && !session.walk?.finished) this.startAt(pos.part, pos.seg, pos.t, false);
     else this.startAt(0, 0, 0, false);
   }
@@ -127,14 +131,19 @@ class Engine {
 
   async playSeg(offset = 0, autoplay = true) {
     const token = ++this.token;
+    // поки файл готується, play() лише запамʼятовує бажання грати (wantPlay)
+    this.loading = true;
+    this.wantPlay = autoplay;
     const seg = this.seg;
     if (!seg?.src) {
+      this.loading = false;
       this.error = seg?.role === 'lt' ? 'Урок LT недоступний: немає звʼязку з сервером LT' : 'Немає файлу';
       this.emit();
       if (autoplay) setTimeout(() => token === this.token && this.nextPart(false), 2500);
       return;
     }
     const url = await playableUrl(seg.src);
+    if (token === this.token) this.loading = false;
     if (token !== this.token) {
       if (url?.startsWith('blob:')) URL.revokeObjectURL(url);
       return;
@@ -158,7 +167,7 @@ class Engine {
     this.updateMetadata();
     this.savePosition();
     this.emit();
-    if (autoplay) {
+    if (this.wantPlay) {
       try {
         await a.play();
       } catch (e) {
@@ -193,6 +202,10 @@ class Engine {
   play() {
     if (!this.session) return;
     this.setupGain();
+    if (this.loading) {
+      this.wantPlay = true;
+      return;
+    }
     if (this.done) {
       this.done = false;
       return this.startAt(0, 0, 0, true);
@@ -201,6 +214,7 @@ class Engine {
     this.audio.play().catch((e) => console.warn(e));
   }
   pause() {
+    this.wantPlay = false;
     this.audio.pause();
     this.savePosition(true);
   }
