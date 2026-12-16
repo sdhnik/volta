@@ -20,7 +20,7 @@ jobs:
           python-version: "3.11"
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install edge-tts piper-tts==1.2.0
+          pip install edge-tts piper-tts==1.2.0 gTTS
           base=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/el/el_GR/rapunzelina/low
           curl -sSLo /tmp/el.onnx $base/el_GR-rapunzelina-low.onnx
           curl -sSLo /tmp/el.onnx.json $base/el_GR-rapunzelina-low.onnx.json

@@ -1,7 +1,8 @@
 """Volta: зразки для порівняння голосів (етап 2).
 
 Озвучує однаковий набір слів і фразу трьома голосами:
-Athina і Nestoras (edge-tts) та офлайн-голос Piper el_GR-rapunzelina-low.
+Athina і Nestoras (edge-tts) офлайн-голос Piper el_GR-rapunzelina-low
+і жіночий голос Google Translate (gTTS).
 Результат: audio/compare/<голос>_<темп>.mp3
 
 Запуск: python tools/compare_voices.py <шлях до piper .onnx>
@@ -56,6 +57,10 @@ async def main():
             ok &= await edge(name, speed)
     for speed in RATES:
         ok &= piper(sys.argv[1], speed)
+    from gtts import gTTS  # Google Translate, жіночий голос, без ключа
+    for speed in RATES:
+        gTTS(TEXT, lang="el", slow=(speed == "slow")).save(str(OUT / f"google_{speed}.mp3"))
+        print(f"google {speed}: ok")
     sys.exit(0 if ok else 1)
 
 
