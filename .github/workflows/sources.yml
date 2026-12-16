@@ -1,0 +1,43 @@
+name: Списки подкастів
+
+# Оновлює sources/<id>.json для подкастів-джерел (лише посилання на аудіо).
+# Хмарна сесія Claude не дістає до Apple, тому список будує Action.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/podcasts.py"
+      - ".github/workflows/sources.yml"
+  schedule:
+    - cron: "0 1 * * 1" # щопонеділка, нові епізоди
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sources
+  cancel-in-progress: false
+
+jobs:
+  podcasts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Оновити списки епізодів
+        run: python tools/podcasts.py
+      - name: Закомітити
+        run: |
+          git config user.name "volta-bot"
+          git config user.email "volta-bot@users.noreply.github.com"
+          git add sources
+          if git diff --cached --quiet; then
+            echo "Без змін"
+          else
+            git commit -m "Джерела: оновлені списки подкастів"
+            git pull --rebase -q
+            git push
+          fi
