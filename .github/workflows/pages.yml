@@ -15,7 +15,7 @@ on:
       - "program.json"
       - ".github/workflows/pages.yml"
   workflow_run:
-    workflows: ["Озвучка уроків"]
+    workflows: ["Озвучка уроків", "Списки подкастів"]
     types: [completed]
   workflow_dispatch:
 
