@@ -1,0 +1,35 @@
+name: Зразки для порівняння голосів
+
+on:
+  push:
+    paths:
+      - "tools/compare_voices.py"
+      - ".github/workflows/compare-voices.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install edge-tts piper-tts==1.2.0
+          base=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/el/el_GR/rapunzelina/low
+          curl -sSLo /tmp/el.onnx $base/el_GR-rapunzelina-low.onnx
+          curl -sSLo /tmp/el.onnx.json $base/el_GR-rapunzelina-low.onnx.json
+      - name: Озвучити зразки
+        run: python tools/compare_voices.py /tmp/el.onnx
+      - name: Закомітити
+        if: always()
+        run: |
+          git config user.name "volta-bot"
+          git config user.email "volta-bot@users.noreply.github.com"
+          git add audio/compare
+          git diff --cached --quiet || { git commit -m "Зразки для порівняння голосів"; git pull --rebase -q; git push; }
