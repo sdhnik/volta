@@ -205,7 +205,7 @@ export function Player({ session: s, dl }) {
       <section class="text" aria-label="Текст частини">
         {part.type === 'lt' ? <AboutLT part={part} lt={lt} dl={dl} /> : <TextList part={part} seg={seg} />}
         {next && (
-          <button class="next-row" onClick={() => setSheet(true)}>
+          <button class="next-row sticky" onClick={() => setSheet(true)}>
             <span class="num">{next.bonus ? '+' : next.index + 1}</span>
             <span style="flex:1;display:flex;flex-direction:column;gap:1px;min-width:0">
               <span class="sub">Далі</span>

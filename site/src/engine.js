@@ -7,11 +7,16 @@ import { getRate, setRate, updateWalk } from './store.js';
 
 const LT_BACK = 15; // «назад» в уроці LT відмотує стільки секунд
 const ITEM_GRACE = 1.5; // «назад» на самому початку слова стосується попереднього
+// LT записаний значно тихіше за озвучку Volta (RMS −35 дБ проти −23 дБ), тож підсилюємо його,
+// а лімітер не дає звуку хрипіти на піках.
+const LT_GAIN = 3.2;
 
 class Engine {
   constructor() {
     this.audio = new Audio();
     this.audio.preload = 'auto';
+    this.audio.crossOrigin = 'anonymous'; // інакше Web Audio не отримає звук з сервера LT
+    this.gain = null;
     this.session = null; // { date, slot, lesson, parts }
     this.pi = 0;
     this.si = 0;
@@ -64,6 +69,35 @@ class Engine {
     this.listeners.forEach((l) => l());
   }
 
+  // Підсилення гучності через Web Audio. Створюється на першому Play (потрібен дотик користувача).
+  setupGain() {
+    if (this.gain || this.gainFailed) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new Ctx();
+      const src = ctx.createMediaElementSource(this.audio);
+      const gain = ctx.createGain();
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -3;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.1;
+      src.connect(gain).connect(limiter).connect(ctx.destination);
+      this.ctx = ctx;
+      this.gain = gain;
+      this.applyGain();
+    } catch (e) {
+      this.gainFailed = true;
+      console.warn('підсилення недоступне', e);
+    }
+  }
+  applyGain() {
+    if (!this.gain) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.gain.gain.value = this.seg?.role === 'lt' ? LT_GAIN : 1;
+  }
+
   // ---- завантаження ----
   load(session, startPart = null) {
     const same = this.session && this.session.date === session.date && this.session.slot === session.slot;
@@ -112,6 +146,7 @@ class Engine {
     a.defaultPlaybackRate = r;
     a.src = url;
     a.playbackRate = r;
+    this.applyGain();
     if (offset > 0) {
       const seek = () => {
         a.currentTime = offset;
@@ -157,6 +192,7 @@ class Engine {
   // ---- керування ----
   play() {
     if (!this.session) return;
+    this.setupGain();
     if (this.done) {
       this.done = false;
       return this.startAt(0, 0, 0, true);
