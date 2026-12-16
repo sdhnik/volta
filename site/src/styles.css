@@ -26,7 +26,7 @@ a { color: var(--yellow); }
 
 /* тиждень */
 .week { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.pill { justify-content: center; min-height: 44px; border-radius: 999px; border: 1.5px solid var(--line); padding: 0 14px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--dim); }
+.pill { justify-content: center; min-height: 44px; border-radius: 999px; border: 1.5px solid var(--line); padding: 0 6px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--dim); }
 .pill.done { color: var(--text); font-weight: 700; }
 .pill.today { background: var(--text); color: var(--ink); border-color: var(--text); font-weight: 800; }
 .pill.missed { color: #6A6A6A; border-color: #2A2A2A; }
