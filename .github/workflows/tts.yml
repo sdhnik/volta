@@ -25,12 +25,16 @@ jobs:
           python-version: "3.12"
       - run: pip install edge-tts
       - name: Озвучити нові фрази й зразки голосів
-        run: python tools/tts.py --samples
-      - name: Закомітити аудіо
+        run: |
+          mkdir -p logs
+          set -o pipefail
+          python tools/tts.py --samples 2>&1 | tee logs/tts.log
+      - name: Закомітити аудіо й лог
+        if: always()
         run: |
           git config user.name "volta-bot"
           git config user.email "volta-bot@users.noreply.github.com"
-          git add audio
+          git add audio logs
           if git diff --cached --quiet; then
             echo "Нового аудіо немає"
           else
