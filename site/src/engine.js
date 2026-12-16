@@ -138,7 +138,7 @@ class Engine {
     const seg = this.seg;
     if (!seg?.src) {
       this.loading = false;
-      this.error = seg?.role === 'lt' ? 'Урок LT недоступний: немає звʼязку з сервером LT' : seg?.external ? 'Епізод недоступний' : 'Немає файлу';
+      this.error = seg?.role === 'lt' ? 'Урок LT недоступний: немає звʼязку з сервером LT' : seg?.role === 'media' ? 'Трек недоступний: потрібен інтернет і токен з доступом до volta-media' : seg?.external ? 'Епізод недоступний' : 'Немає файлу';
       this.emit();
       if (autoplay) setTimeout(() => token === this.token && this.nextPart(false), 2500);
       return;
@@ -370,7 +370,7 @@ class Engine {
     s.walk = updateWalk(s.date, s.slot, (w) => {
       const prev = w.parts[p.id] || {};
       if (prev.status === 'done' && status !== 'done') return;
-      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, ...(p.lt ? { lt: p.lt.lesson } : {}) };
+      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, ...(p.lt ? { lt: p.lt.lesson } : {}), ...(p.media ? { media: p.media.src } : {}) };
     });
   }
 

@@ -1,7 +1,25 @@
 // Офлайн-кеш аудіо. Файли лежать у Cache Storage, а плеєр грає їх через blob: URL,
 // тож перемотування працює й без мережі (service worker аудіо не чіпає).
 
+import { getGh } from './sync.js';
+
 const AUDIO_CACHE = 'volta-audio-v1';
+
+// Чуже аудіо (NeoHel, SpeakASAP, 50LANGUAGES) лежить у приватному репо volta-media.
+// Телефон бере файл через GitHub API своїм токеном (Contents: Read на volta-media).
+export const MEDIA_API = 'https://api.github.com/repos/sdhnik/volta-media/contents/';
+export const mediaUrl = (src) => (src ? MEDIA_API + src.split('/').map(encodeURIComponent).join('/') : null);
+const isMedia = (url) => url.startsWith(MEDIA_API);
+
+async function fetchAudio(url) {
+  if (!isMedia(url)) return fetch(url, { mode: 'cors' });
+  const { token } = getGh();
+  if (!token) throw new Error('немає токена для volta-media');
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.raw' } });
+  if (!r.ok) return r;
+  // GitHub віддає application/octet-stream: позначаємо як mp3, щоб плеєр не вагався
+  return new Response(await r.blob().then((b) => new Blob([b], { type: 'audio/mpeg' })), { status: 200, headers: { 'Content-Type': 'audio/mpeg' } });
+}
 
 const abs = (url) => new URL(url, location.href).href;
 
@@ -22,7 +40,7 @@ export async function prefetch(urls, onProgress) {
       const url = queue.shift();
       if (!(await c.match(url))) {
         try {
-          const r = await fetch(url, { mode: 'cors' });
+          const r = await fetchAudio(url);
           if (!r.ok) throw new Error(r.status);
           await c.put(url, r);
         } catch (e) {
@@ -65,8 +83,16 @@ export async function playableUrl(url) {
     if (hit) {
       return URL.createObjectURL(await hit.blob());
     }
+    // файл з volta-media без токена не зіграє: тягнемо його сам і кладемо в кеш
+    if (isMedia(abs(url))) {
+      const r = await fetchAudio(abs(url));
+      if (!r.ok) throw new Error(`volta-media ${r.status}`);
+      await c.put(abs(url), r.clone());
+      return URL.createObjectURL(await r.blob());
+    }
   } catch (e) {
     console.warn(e);
+    if (isMedia(abs(url))) return null;
   }
   return url;
 }

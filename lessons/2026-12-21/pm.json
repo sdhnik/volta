@@ -2,21 +2,12 @@
  "date": "2026-12-21",
  "slot": "pm",
  "title": "Про себе: повторення",
- "hint": "Μένω στη Λευκωσία",
+ "hint": "είμαι · Μένω στη Λευκωσία",
  "week": 1,
  "draft": false,
  "parts": [
   {
    "id": "p1",
-   "type": "lt",
-   "title": "Language Transfer · урок 4",
-   "lt": {
-    "course": "greek",
-    "lesson": 4
-   }
-  },
-  {
-   "id": "p2",
    "type": "review",
    "title": "Повторення слів",
    "intro": "Повторення. Чуєш українською, кажеш грецькою.",
@@ -64,7 +55,7 @@
    ]
   },
   {
-   "id": "p3",
+   "id": "p2",
    "type": "dialogue",
    "shadow": true,
    "title": "Шедоуінг: знайомство",
@@ -101,7 +92,77 @@
    ]
   },
   {
+   "id": "p31",
+   "type": "media",
+   "title": "NeoHel A2 · трек 1",
+   "intro": "Аудіювання NeoHel. Слухай, що зрозумієш. Не зупиняйся на незнайомих словах.",
+   "media": {
+    "source": "neohel",
+    "n": 1,
+    "title": "1",
+    "src": "neohel-a2/cd/1.mp3",
+    "duration": 127.5
+   },
+   "subtitle": "Аудіювання грецькою"
+  },
+  {
+   "id": "p32",
+   "type": "media",
+   "title": "NeoHel A2 · трек 2",
+   "intro": null,
+   "media": {
+    "source": "neohel",
+    "n": 2,
+    "title": "2",
+    "src": "neohel-a2/cd/2.mp3",
+    "duration": 47.3
+   },
+   "subtitle": "Аудіювання грецькою"
+  },
+  {
+   "id": "p33",
+   "type": "media",
+   "title": "NeoHel A2 · трек 3",
+   "intro": null,
+   "media": {
+    "source": "neohel",
+    "n": 3,
+    "title": "3",
+    "src": "neohel-a2/cd/3.mp3",
+    "duration": 61.7
+   },
+   "subtitle": "Аудіювання грецькою"
+  },
+  {
+   "id": "p34",
+   "type": "media",
+   "title": "NeoHel A2 · трек 4",
+   "intro": null,
+   "media": {
+    "source": "neohel",
+    "n": 4,
+    "title": "4",
+    "src": "neohel-a2/cd/4.mp3",
+    "duration": 80.8
+   },
+   "subtitle": "Аудіювання грецькою"
+  },
+  {
    "id": "p4",
+   "type": "media",
+   "title": "Речення: знайомство",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "media": {
+    "source": "50languages",
+    "n": 3,
+    "title": "Знайомство",
+    "src": "50languages/uk-el/UKEL003.mp3",
+    "duration": 194.7
+   },
+   "subtitle": "50LANGUAGES · українська → грецька"
+  },
+  {
+   "id": "p6",
    "type": "questions",
    "title": "Запитання",
    "intro": "Запитання. Відповідай уголос, потім послухай зразок.",
@@ -125,10 +186,10 @@
      "answer_uk": "Трохи. Я вчу грецьку."
     },
     {
-     "el": "Θέλεις καφέ;",
-     "uk": "Хочеш кави?",
-     "answer": "Ναι, παρακαλώ.",
-     "answer_uk": "Так, будь ласка."
+     "el": "Είσαι στο γραφείο;",
+     "uk": "Ти в офісі?",
+     "answer": "Όχι, είμαι στο σπίτι.",
+     "answer_uk": "Ні, я вдома."
     }
    ]
   }

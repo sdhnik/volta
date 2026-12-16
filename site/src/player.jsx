@@ -5,7 +5,8 @@ import { currentPart, isActive, PartRow, SLOT } from './today.jsx';
 import { Back, Bulb, Down, Flag, Headphones, ListIcon, NextIcon, Pause, Play, Speaker, Check } from './icons.jsx';
 
 const VOICE = { f: 'Жінка', m: 'Чоловік' };
-const PODCAST = { wondergreek4u: 'WonderGreek4U', 'super-easy-greek': 'Super Easy Greek' };
+const PODCAST = { wondergreek4u: 'WonderGreek4U', 'super-easy-greek': 'Super Easy Greek', speakasap: 'SpeakASAP', '50languages': '50LANGUAGES', neohel: 'NeoHel A2', deltos: 'Πες το Ελληνικά' };
+const srcName = (part) => PODCAST[(part.podcast || part.media)?.source] || (part.type === 'media' ? 'Аудіо' : 'Подкаст');
 const LT_TIP = 'Коли викладач ставить запитання, відповідай уголос до того, як відповість студент.';
 
 function Stage({ part, seg, lt }) {
@@ -24,12 +25,12 @@ function Stage({ part, seg, lt }) {
       </div>
     );
   }
-  if (part.type === 'podcast') {
-    const e = part.podcast || {};
+  if (part.type === 'podcast' || part.type === 'media') {
+    const e = part.podcast || part.media || {};
     return (
       <div class="stage lt">
         <div style="display:flex;flex-direction:column;gap:4px">
-          <span class="lbl">{PODCAST[e.source] || 'Подкаст'}{e.n ? ` · епізод ${e.n}` : ''}</span>
+          <span class="lbl">{srcName(part)}{e.n ? ` · ${part.type === 'media' ? 'трек' : 'епізод'} ${e.n}` : ''}</span>
           <span class="ttl">{part.title}</span>
           {part.subtitle && <span style="font-size:16px;font-weight:700">{part.subtitle}</span>}
         </div>
@@ -54,6 +55,16 @@ function Stage({ part, seg, lt }) {
         <span class="lbl">{part.shadow && seg.role === 'answer' ? 'Повтори вголос' : `${VOICE[line.voice || 'f']} · ${slow ? 'повільно' : 'у звичайному темпі'}`}</span>
         <span class="el say" lang="el">{line.el}</span>
         <span class="lbl" style="font-size:16px;color:#FFFFFF">{line.uk}</span>
+      </div>
+    );
+  }
+  if (part.type === 'explain') {
+    const line = part.lines[item];
+    return (
+      <div class="stage">
+        <span class="lbl">Пояснення</span>
+        {line.el && <span class="el say" lang="el">{line.el}</span>}
+        <span class="lbl" style="font-size:16px;color:#FFFFFF;max-width:300px">{line.uk}</span>
       </div>
     );
   }
@@ -106,7 +117,7 @@ function Bar({ part }) {
 }
 
 function TextList({ part, seg }) {
-  const lines = part.type === 'dialogue' ? part.lines : part.type === 'questions' ? (part.items || []).map((q) => ({ el: q.el, uk: q.answer })) : part.items || [];
+  const lines = part.type === 'dialogue' ? part.lines : part.type === 'explain' ? part.lines.map((l) => ({ el: l.el || '', uk: l.uk || '' })) : part.type === 'questions' ? (part.items || []).map((q) => ({ el: q.el, uk: q.answer })) : part.items || [];
   const cur = seg?.item ?? -1;
   return (
     <>
@@ -136,7 +147,7 @@ function AboutLT({ part, lt, dl }) {
       <div class="box">
         <div class="r"><span>Курс Complete Greek</span><span>{n} / {total}</span></div>
         <div class="bar2"><div style={{ width: `${(100 * n) / total}%` }} /></div>
-        <span class="small">Етап «База» закінчується, коли пройдено всі {total}</span>
+        <span class="small">LT у програмі лише для кількох тем: перед уроком іде пояснення українською</span>
       </div>
       {part.review?.length > 0 && (
         <div class="box">
@@ -155,7 +166,7 @@ function AboutLT({ part, lt, dl }) {
 }
 
 function AboutPodcast({ part }) {
-  const e = part.podcast || {};
+  const e = part.podcast || part.media || {};
   return (
     <>
       <div class="text-head" style="justify-content:flex-start;gap:10px">
@@ -168,7 +179,7 @@ function AboutPodcast({ part }) {
       </div>
       <div class="small" style="display:flex;align-items:center;gap:8px;margin:0 4px">
         <Check size={14} color="#B5B5B5" />
-        Аудіо з сервера подкасту, у Volta лише посилання
+        {part.type === 'media' ? 'Аудіо з приватного сховища volta-media, на телефоні лише на сьогодні' : 'Аудіо з сервера подкасту, у Volta лише посилання'}
       </div>
     </>
   );
@@ -205,8 +216,8 @@ export function Player({ session: s, dl }) {
   const next = s.parts[engine.pi + 1];
   const lt = s.lt;
   const itemsTotal = part.type === 'dialogue' ? part.lines.length : part.items?.length;
-  const chip = part.type === 'lt' ? 'Language Transfer' : part.type === 'podcast' ? PODCAST[part.podcast?.source] || 'Подкаст' : seg?.item >= 0 && itemsTotal ? `${part.title} · ${seg.item + 1} з ${itemsTotal}` : part.title;
-  const hardNow = part.type !== 'lt' && part.type !== 'podcast' && seg?.item >= 0 && engine.isHard(seg.item);
+  const chip = part.type === 'lt' ? 'Language Transfer' : part.type === 'podcast' || part.type === 'media' ? srcName(part) : seg?.item >= 0 && itemsTotal ? `${part.title} · ${seg.item + 1} з ${itemsTotal}` : part.title;
+  const hardNow = !['lt', 'podcast', 'media'].includes(part.type) && seg?.item >= 0 && engine.isHard(seg.item);
   const flashing = engine.flash && Date.now() - engine.flash < 1500;
   const finished = engine.done;
 
@@ -251,7 +262,7 @@ export function Player({ session: s, dl }) {
         </section>
       </div>
       <section class="text" aria-label="Текст частини">
-        {part.type === 'lt' ? <AboutLT part={part} lt={lt} dl={dl} /> : part.type === 'podcast' ? <AboutPodcast part={part} /> : <TextList part={part} seg={seg} />}
+        {part.type === 'lt' ? <AboutLT part={part} lt={lt} dl={dl} /> : part.type === 'podcast' || part.type === 'media' ? <AboutPodcast part={part} /> : <TextList part={part} seg={seg} />}
         {next && (
           <button class="next-row sticky" onClick={() => setSheet(true)}>
             <span class="num">{next.bonus ? '+' : next.index + 1}</span>

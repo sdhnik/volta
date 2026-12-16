@@ -9,13 +9,14 @@ import { Book, Chat, Check, Chevron, Flag, Headphones, Logo, MapIcon, Play, Walk
 const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
 const MONTHS_SHORT = ['Січ', 'Лют', 'Бер', 'Кві', 'Тра', 'Чер', 'Лип', 'Сер', 'Вер', 'Жов', 'Лис', 'Гру'];
 
-// Уроки LT і нові слова з плейлистів дня
-function ltOf(lessons) {
+// Уроки граматики (SpeakASAP) і нові слова з плейлистів дня
+function grammarOf(lessons) {
   const n = [];
-  for (const l of lessons) for (const p of l?.parts || []) if (p.type === 'lt' && p.lt?.lesson) n.push(p.lt.lesson);
+  for (const l of lessons) for (const p of l?.parts || []) if (p.media?.source === 'speakasap') n.push(p.media.n);
   return n.sort((a, b) => a - b);
 }
-const range = (n) => (!n.length ? '' : n[0] === n.at(-1) ? `LT ${n[0]}` : `LT ${n[0]}–${n.at(-1)}`);
+const range = (n) => (!n.length ? '' : n[0] === n.at(-1) ? `SpeakASAP ${n[0]}` : `SpeakASAP ${n[0]}–${n.at(-1)}`);
+const NEOHEL_TOTAL = 330;
 const newWords = (lessons) =>
   lessons.reduce((t, l) => t + (l?.parts || []).filter((p) => p.type === 'words').reduce((u, p) => u + (p.items?.length || 0), 0), 0);
 
@@ -34,14 +35,15 @@ function useWeekLessons(dates) {
   return data;
 }
 
-function ltDone() {
+// Скільки треків NeoHel A2 дослухано
+export function neohelDone() {
   const set = new Set();
-  for (const { walk } of allWalks()) for (const p of Object.values(walk.parts || {})) if (p.lt && p.status === 'done') set.add(p.lt);
+  for (const { walk } of allWalks()) for (const p of Object.values(walk.parts || {})) if (p.media?.startsWith('neohel') && p.status === 'done') set.add(p.media);
   return set.size;
 }
 
 // Роадмап: смуги етапів на шкалі від старту до екзамену, «ти тут» — сьогодні
-function Roadmap({ program, today, pct, lt }) {
+function Roadmap({ program, today, pct, nh }) {
   const start = dayOf(program.start);
   const end = dayOf(getExam(program));
   const span = end - start;
@@ -74,7 +76,7 @@ function Roadmap({ program, today, pct, lt }) {
       <div class="rm-area" style={{ height: `${30 + 4 * 40 + 28}px` }}>
         {months.map((m) => <span key={m.iso} class="rm-grid" style={{ left: `${x(m.iso)}%` }} aria-hidden="true" />)}
         {bar(base, 0, curStage === 'base' ? 'cur' : 'past', 'База', <Book size={15} />)}
-        {bar({ left: base.left, width: (base.width * Math.min(lt, 120)) / 120 || 1 }, 1, 'lt', `LT · ${lt} / 120`, <Headphones size={15} />)}
+        {bar({ left: base.left, width: ((stages[1].left + stages[1].width - base.left) * Math.min(nh, NEOHEL_TOTAL)) / NEOHEL_TOTAL || 1 }, 1, 'lt', `NeoHel · ${nh} / ${NEOHEL_TOTAL}`, <Headphones size={15} />)}
         {stages.slice(1).map((s, i) => bar(s, i + 2, curStage === s.id ? 'cur' : stages.findIndex((t) => t.id === curStage) > i + 1 ? 'past' : 'next', s.name, (() => { const I = Icon[s.id]; return <I size={15} />; })()))}
         <span class="rm-now" style={{ left: `${now}%` }} aria-hidden="true" />
         <span class="rm-tag" style={{ left: `${Math.min(now, 70)}%` }}>ти тут · {pct}%</span>
@@ -105,7 +107,7 @@ export function Program({ program, date }) {
   const all = dates.flatMap((d) => lessons[d] || []);
   const work = dates.filter((d) => !holiday(program, d) && !isOff(d));
   const doneDays = work.filter((d) => getWalk(d, 'am')?.finished && getWalk(d, 'pm')?.finished).length;
-  const lt = range(ltOf(all));
+  const gram = range(grammarOf(all));
   const words = newWords(all);
   const pct = programPercent(program);
   const next = program.weeks.filter((w) => w.n > n && w.stage === stage?.id).slice(0, 4);
@@ -136,7 +138,7 @@ export function Program({ program, date }) {
             {wk?.focus?.length > 0 && <span class="wk-sub">{wk.focus.join(', ')}</span>}
           </div>
           <div class="wk-grid">
-            <div><Headphones size={16} color="#FFC700" /><b>{lt || '—'}</b><span>уроки тижня</span></div>
+            <div><Headphones size={16} color="#FFC700" /><b>{gram || '—'}</b><span>граматика тижня</span></div>
             <div><Chat size={16} color="#FFC700" /><b>{words ? `${words} слів` : '—'}</b><span>нових</span></div>
             {wk?.grammar && (
               <div class="wide">
@@ -146,7 +148,7 @@ export function Program({ program, date }) {
             )}
           </div>
         </section>
-        <Roadmap program={program} today={real} pct={pct} lt={ltDone()} />
+        <Roadmap program={program} today={real} pct={pct} nh={neohelDone()} />
         <section class="chk-sec" aria-label="Цей тиждень">
           <div class="chk-h"><span class="ic2"><MapIcon size={17} /></span><h2>Цей тиждень</h2></div>
           {dates.map((d, i) => {
@@ -155,9 +157,8 @@ export function Program({ program, date }) {
             const off = isOff(d);
             const both = getWalk(d, 'am')?.finished && getWalk(d, 'pm')?.finished;
             const today = d === real;
-            const ltn = range(ltOf([am, pm]));
             const title = hol || (off ? 'Вихідний' : am?.title || (d < real ? '—' : 'Ще не складено'));
-            const sub = hol ? 'Свято, прогулянок немає' : off ? 'Програма зсунулась на день' : [am?.hint, ltn].filter(Boolean).join(' · ');
+            const sub = hol ? 'Свято, прогулянок немає' : off ? 'Програма зсунулась на день' : am?.hint || '';
             return (
               <a key={d} class={`row${today ? ' now' : ''}`} href={am ? `?date=${d}` : undefined} style="text-decoration:none">
                 <span style={`width:22px;flex:none;font-size:12px;font-weight:700;color:${today ? '#FFFFFF' : '#B5B5B5'}`}>{DAYS[i]}</span>

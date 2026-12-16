@@ -7,6 +7,7 @@
 // item = номер слова чи репліки в частині, щоб «назад» повторював саме його.
 
 import { cardId, ltAudioUrl, WORD_VOICE } from './data.js';
+import { mediaUrl } from './offline.js';
 
 export const UI = {
   tick: { src: './audio/ui/tick.mp3', dur: 0.24 },
@@ -96,6 +97,22 @@ export async function buildPart(part, pi, audioIndex, lt) {
       segs.push(...(await clip(audioIndex, 'f', 'normal', it.answer, { ...b, role: 'el' })));
       segs.push(...gaps(PAUSE.afterAnswer, b));
     }
+  } else if (part.type === 'explain') {
+    // пояснення: українські рядки читає Поліна, грецькі приклади Несторас повільно, потім звичайно
+    for (const [i, line] of (part.lines || []).entries()) {
+      const b = { part: pi, item: i };
+      if (line.uk) segs.push(...(await clip(audioIndex, 'uk', 'normal', line.uk, { ...b, role: 'uk' })));
+      if (line.el) {
+        if (line.uk) segs.push(...gaps(0.5, b));
+        segs.push(...(await clip(audioIndex, 'm', 'slow', line.el, { ...b, role: 'el' })));
+        segs.push(...gaps(1, b));
+        segs.push(...(await clip(audioIndex, 'm', 'normal', line.el, { ...b, role: 'el' })));
+      }
+      segs.push(...gaps(1, b));
+    }
+  } else if (part.type === 'media') {
+    const m = part.media || {};
+    segs.push({ ...base, kind: 'clip', role: 'media', src: mediaUrl(m.src), dur: m.duration || 300, external: true, gain: m.gain || 1 });
   } else if (part.type === 'podcast') {
     const e = part.podcast || {};
     segs.push({ ...base, kind: 'clip', role: 'podcast', src: e.url || null, dur: e.duration || 300, external: true, gain: e.gain || 1 });
@@ -133,6 +150,7 @@ export function partItemsCount(part) {
   if (part.type === 'words' || part.type === 'review') return part.items?.length || 0;
   if (part.type === 'dialogue') return part.lines?.length || 0;
   if (part.type === 'questions') return part.items?.length || 0;
+  if (part.type === 'explain') return part.lines?.length || 0;
   return 0;
 }
 

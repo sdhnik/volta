@@ -48,7 +48,7 @@ export const Plus = (p) => <S {...p}><path d="M12 5v14M5 12h14" /></S>;
 
 export const typeIcon = (part) => {
   if (part.bonus) return Plus;
-  return { lt: Headphones, words: Book, dialogue: Chat, review: Repeat, questions: Mic, podcast: Headphones }[part.type] || Headphones;
+  return { lt: Headphones, words: Book, dialogue: Chat, review: Repeat, questions: Mic, podcast: Headphones, media: Headphones, explain: Bulb }[part.type] || Headphones;
 };
 
 export const Logo = ({ size = 30 }) => (

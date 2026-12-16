@@ -2,21 +2,12 @@
  "date": "2026-12-22",
  "slot": "pm",
  "title": "Як справи?: повторення",
- "hint": "Τι κάνεις;",
+ "hint": "έχω, κάνω · Τι κάνεις;",
  "week": 1,
  "draft": false,
  "parts": [
   {
    "id": "p1",
-   "type": "lt",
-   "title": "Language Transfer · урок 8",
-   "lt": {
-    "course": "greek",
-    "lesson": 8
-   }
-  },
-  {
-   "id": "p2",
    "type": "review",
    "title": "Повторення слів",
    "intro": "Повторення. Чуєш українською, кажеш грецькою.",
@@ -104,7 +95,7 @@
    ]
   },
   {
-   "id": "p3",
+   "id": "p2",
    "type": "dialogue",
    "shadow": true,
    "title": "Шедоуінг: дорогою на роботу",
@@ -146,7 +137,77 @@
    ]
   },
   {
+   "id": "p31",
+   "type": "media",
+   "title": "NeoHel A2 · трек 5",
+   "intro": "Аудіювання NeoHel. Слухай, що зрозумієш. Не зупиняйся на незнайомих словах.",
+   "media": {
+    "source": "neohel",
+    "n": 5,
+    "title": "5",
+    "src": "neohel-a2/cd/5.mp3",
+    "duration": 39.4
+   },
+   "subtitle": "Аудіювання грецькою"
+  },
+  {
+   "id": "p32",
+   "type": "media",
+   "title": "NeoHel A2 · трек 6",
+   "intro": null,
+   "media": {
+    "source": "neohel",
+    "n": 6,
+    "title": "6",
+    "src": "neohel-a2/cd/6.mp3",
+    "duration": 137.0
+   },
+   "subtitle": "Аудіювання грецькою"
+  },
+  {
+   "id": "p33",
+   "type": "media",
+   "title": "NeoHel A2 · трек 7",
+   "intro": null,
+   "media": {
+    "source": "neohel",
+    "n": 7,
+    "title": "7",
+    "src": "neohel-a2/cd/7.mp3",
+    "duration": 66.5
+   },
+   "subtitle": "Аудіювання грецькою"
+  },
+  {
+   "id": "p34",
+   "type": "media",
+   "title": "NeoHel A2 · трек 8",
+   "intro": null,
+   "media": {
+    "source": "neohel",
+    "n": 8,
+    "title": "8",
+    "src": "neohel-a2/cd/8.mp3",
+    "duration": 41.1
+   },
+   "subtitle": "Аудіювання грецькою"
+  },
+  {
    "id": "p4",
+   "type": "media",
+   "title": "Речення: коротка розмова 1",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "media": {
+    "source": "50languages",
+    "n": 20,
+    "title": "Коротка розмова 1",
+    "src": "50languages/uk-el/UKEL020.mp3",
+    "duration": 190.1
+   },
+   "subtitle": "50LANGUAGES · українська → грецька"
+  },
+  {
+   "id": "p6",
    "type": "questions",
    "title": "Запитання",
    "intro": "Запитання. Відповідай уголос, потім послухай зразок.",
@@ -164,16 +225,16 @@
      "answer_uk": "Бо я живу на Кіпрі."
     },
     {
-     "el": "Πού είναι η δουλειά σου;",
-     "uk": "Де твоя робота?",
-     "answer": "Η δουλειά μου είναι στη Λευκωσία.",
-     "answer_uk": "Моя робота в Нікосії."
+     "el": "Έχεις αυτοκίνητο;",
+     "uk": "У тебе є машина?",
+     "answer": "Όχι, δεν έχω.",
+     "answer_uk": "Ні, немає."
     },
     {
-     "el": "Είσαι καλά;",
-     "uk": "У тебе все добре?",
-     "answer": "Ναι, είμαι πολύ καλά.",
-     "answer_uk": "Так, у мене все дуже добре."
+     "el": "Τι κάνεις το βράδυ;",
+     "uk": "Що ти робиш увечері?",
+     "answer": "Πάω σπίτι.",
+     "answer_uk": "Іду додому."
     }
    ]
   }

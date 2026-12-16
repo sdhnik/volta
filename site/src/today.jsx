@@ -92,6 +92,8 @@ export function partSubtitle(p, lt) {
   if (p.type === 'dialogue' && p.shadow) return 'Повторюй кожну репліку вголос';
   if (p.type === 'dialogue') return (p.speeds || ['normal']).length > 1 ? 'Повільно → у звичайному темпі' : 'Діалог';
   if (p.type === 'questions') return `${p.items?.length || 0} запитань, відповідай уголос`;
+  if (p.type === 'explain') return 'Пояснення українською';
+  if (p.type === 'media') return p.media?.title || '';
   if (p.type === 'podcast') return p.podcast?.source === 'wondergreek4u' ? 'WonderGreek4U · російською' : 'Super Easy Greek · грецькою';
   if (p.type === 'lt') {
     const n = p.lt?.lesson;

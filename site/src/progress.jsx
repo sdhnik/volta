@@ -67,7 +67,7 @@ export function Progress({ date, program, cards }) {
   const perDay = week.map((iso) => thisWeek.filter((x) => x.date === iso).reduce((t, x) => t + heardOf(x.walk), 0) / 60);
   const weekSec = thisWeek.reduce((t, x) => t + heardOf(x.walk), 0);
   const lt = new Set();
-  for (const { walk } of walks) for (const p of Object.values(walk.parts || {})) if (p.lt && p.status === 'done') lt.add(p.lt);
+  for (const { walk } of walks) for (const p of Object.values(walk.parts || {})) if (p.media?.startsWith('neohel') && p.status === 'done') lt.add(p.media);
   const since = new Date(d);
   since.setDate(d.getDate() - 14);
   const hard = hardList(walks.filter((x) => x.date >= isoDate(since)));
@@ -110,7 +110,7 @@ export function Progress({ date, program, cards }) {
         <section class="tiles" aria-label="Цифри">
           {tile(Walk, `${finished} / ${week.filter((d) => !holiday(program, d) && !isOff(d)).length * 2}`, 'прогулянок цього тижня')}
           {tile(Chat, cs.active, cs.next ? `слів у повтореннях · далі ${dueLabel(cs.next, real)}` : 'слів у повтореннях')}
-          {tile(Headphones, `${lt.size} / 120`, 'уроків Language Transfer')}
+          {tile(Headphones, `${lt.size} / 330`, 'треків NeoHel A2')}
           {tile(Clock, fmtDur(weekSec), 'слухав цього тижня')}
         </section>
         <section class="chart" aria-label="Хвилини за днями">

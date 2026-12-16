@@ -75,6 +75,13 @@ def jobs_for_lesson(lesson: dict):
             for speed in part.get("speeds", ["normal"]):
                 for line in part["lines"]:
                     out.append((line.get("voice", "f"), speed, line["el"]))
+        elif part["type"] == "explain":
+            for line in part["lines"]:
+                if line.get("uk"):
+                    out.append(("uk", "normal", line["uk"]))
+                if line.get("el"):
+                    out.append(("m", "slow", line["el"]))
+                    out.append(("m", "normal", line["el"]))
         elif part["type"] == "questions":
             # запитання читає Nestoras повільно, зразок відповіді Athina
             for item in part["items"]:
