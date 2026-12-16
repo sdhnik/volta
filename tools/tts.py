@@ -49,9 +49,25 @@ def jobs_for_lesson(lesson: dict):
     return out
 
 
+FAILED = []
+
+
+async def save_with_retry(text: str, voice: str, rate: str, path: pathlib.Path, tries: int = 4) -> bool:
+    for attempt in range(1, tries + 1):
+        try:
+            await edge_tts.Communicate(text, voice, rate=rate).save(str(path))
+            return True
+        except Exception as exc:  # мережа або сервіс
+            print(f"  спроба {attempt}/{tries} не вдалася ({voice}, {rate}): {type(exc).__name__}")
+            if path.exists():
+                path.unlink()
+            await asyncio.sleep(3 * attempt)
+    FAILED.append((voice, rate, text))
+    return False
+
+
 async def synth(voice_key: str, speed: str, text: str, path: pathlib.Path):
-    communicate = edge_tts.Communicate(text, VOICES[voice_key], rate=RATES[speed])
-    await communicate.save(str(path))
+    return await save_with_retry(text, VOICES[voice_key], RATES[speed], path)
 
 
 async def build_lessons():
@@ -64,8 +80,8 @@ async def build_lessons():
             if path.exists():
                 skipped += 1
                 continue
-            await synth(voice, speed, text, path)
-            made += 1
+            if await synth(voice, speed, text, path):
+                made += 1
     print(f"cards: {made} new, {skipped} already there")
 
 
@@ -81,12 +97,19 @@ async def build_samples():
     uk_text = "Зараз нові слова. Тема: транспорт і місто."
     for name in greek:
         for speed, rate in RATES.items():
-            await edge_tts.Communicate(el_text, name, rate=rate).save(str(SAMPLES / f"{name}_{speed}.mp3"))
+            ok = await save_with_retry(el_text, name, rate, SAMPLES / f"{name}_{speed}.mp3")
+            print(f"{name} {speed}: {'ok' if ok else 'FAIL'}")
     for name in ukrainian:
-        await edge_tts.Communicate(uk_text, name).save(str(SAMPLES / f"{name}.mp3"))
+        ok = await save_with_retry(uk_text, name, "+0%", SAMPLES / f"{name}.mp3")
+        print(f"{name}: {'ok' if ok else 'FAIL'}")
 
 
 if __name__ == "__main__":
     if "--samples" in sys.argv:
         asyncio.run(build_samples())
     asyncio.run(build_lessons())
+    if FAILED:
+        print(f"не озвучено: {len(FAILED)}")
+        for voice, rate, text in FAILED:
+            print("  -", voice, rate, text)
+        sys.exit(1)
