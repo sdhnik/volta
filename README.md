@@ -12,9 +12,12 @@
 | `lessons/<дата>/am.json`, `pm.json` | плейлисти на день (пише Claude) |
 | `progress/` | відмітки після прогулянок (пише телефон) |
 | `state/cards.json` | картки й рівні повторення (пише Claude) |
-| `audio/cards/` | mp3 фраз, ім'я = хеш голосу, швидкості й тексту |
+| `audio/cards/` | mp3 фраз |
+| `audio/index.json` | каталог озвучки: id фрази → файл, голос, чи це запасний голос |
+| `sources/lt-greek.json` | 120 уроків Language Transfer: тривалість, розмір; лише посилання, без аудіо |
 | `audio/samples/` | зразки голосів для вибору |
 | `tools/tts.py` | озвучка |
+| `tools/compare_voices.py` | зразки для порівняння голосів (`audio/compare/`) |
 | `site/` | PWA (з'явиться на етапі 3) |
 
 Архітектура й рішення: документ «Volta — архітектура» в Claude.
