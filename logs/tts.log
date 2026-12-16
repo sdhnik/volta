@@ -1,25 +1,34 @@
 el-GR voices: ['el-GR-AthinaNeural', 'el-GR-NestorasNeural']
 uk-UA voices: ['uk-UA-OstapNeural', 'uk-UA-PolinaNeural']
-Traceback (most recent call last):
-  File "/home/runner/work/volta/volta/tools/tts.py", line 91, in <module>
-    asyncio.run(build_samples())
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/runners.py", line 195, in run
-    return runner.run(main)
-           ^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/runners.py", line 118, in run
-    return self._loop.run_until_complete(task)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-  File "/home/runner/work/volta/volta/tools/tts.py", line 84, in build_samples
-    await edge_tts.Communicate(el_text, name, rate=rate).save(str(SAMPLES / f"{name}_{speed}.mp3"))
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/edge_tts/communicate.py", line 436, in save
-    async for message in self.stream():
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/edge_tts/communicate.py", line 405, in stream
-    async for message in self.__stream():
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/edge_tts/communicate.py", line 367, in __stream
-    check_response(
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/edge_tts/communicate.py", line 69, in check_response
-    raise ConnectionClosedBeforeAudio(
-edge_tts.exceptions.ConnectionClosedBeforeAudio: The service closed the connection before sending any audio (close code 1006, received: turn.start, response). This is usually a temporary problem with the voice on the service side, or rate limiting or blocking of your IP address; try again later, or use a different voice or network. See https://github.com/rany2/edge-tts/blob/master/TROUBLESHOOTING.md
+el-GR-AthinaNeural slow: ok
+  спроба 1/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 2/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 3/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+el-GR-AthinaNeural normal: ok
+el-GR-NestorasNeural slow: ok
+el-GR-NestorasNeural normal: ok
+uk-UA-OstapNeural: ok
+uk-UA-PolinaNeural: ok
+  спроба 1/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 1/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 2/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 1/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 1/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 2/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 3/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 4/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 1/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 2/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 1/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 2/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 3/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 4/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 1/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 2/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 3/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 4/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+cards: 19 new, 0 already there
+не озвучено: 3
+  - el-GR-AthinaNeural +0% ο σταθμός
+  - el-GR-AthinaNeural -25% Ένα εισιτήριο, παρακαλώ.
+  - el-GR-AthinaNeural +0% Συγγνώμη, πού είναι η στάση;
