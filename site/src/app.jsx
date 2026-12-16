@@ -7,6 +7,9 @@ import { engine } from './engine.js';
 import { Today } from './today.jsx';
 import { Player } from './player.jsx';
 import { Settings, Soon } from './other.jsx';
+import { CheckScreen } from './check.jsx';
+import { Progress } from './progress.jsx';
+import { onSync, syncNow } from './sync.js';
 
 // ?date=2026-12-21 або ?date=sample: відкрити інший день (для перевірки)
 function currentDate() {
@@ -28,6 +31,7 @@ function useEngine() {
   const [, set] = useState(0);
   useEffect(() => engine.subscribe(() => set((n) => n + 1)), []);
   useEffect(() => onWalkChange(() => set((n) => n + 1)), []);
+  useEffect(() => onSync(() => set((n) => n + 1)), []);
 }
 
 // Шукає урок на день; якщо його немає, бере останній готовий (запасний плейлист).
@@ -92,11 +96,20 @@ export function App() {
   useEffect(() => {
     reload();
     // повернення до застосунку наступного дня: перечитати плейлисти
+    // прогрес іде в репо, коли застосунок відкривається, ховається чи знову має інтернет
+    syncNow();
     const onVis = () => {
-      if (document.visibilityState === 'visible' && loadedDate && loadedDate !== currentDate() && !engine.playing) reload();
+      if (document.visibilityState === 'hidden') return syncNow({ keepalive: true });
+      syncNow();
+      if (loadedDate && loadedDate !== currentDate() && !engine.playing) reload();
     };
+    const onOnline = () => syncNow();
     document.addEventListener('visibilitychange', onVis);
-    return () => document.removeEventListener('visibilitychange', onVis);
+    addEventListener('online', onOnline);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      removeEventListener('online', onOnline);
+    };
   }, []);
 
   if (error) return <div class="app"><div class="center">Не вдалося відкрити Volta<br />{error}</div></div>;
@@ -124,7 +137,8 @@ export function App() {
     if (engine.session?.slot !== route[1] || engine.session?.date !== day.date) engine.load(day.sessions[route[1]]);
     screen = <Player session={day.sessions[route[1]]} dl={dl} />;
   } else if (route[0] === 'settings') screen = <Settings day={day} reload={reload} />;
-  else if (route[0] === 'progress') screen = <Soon tab="progress" title="Прогрес" stage="4" />;
+  else if (route[0] === 'check' && day.sessions[route[1]]) screen = <CheckScreen key={route[1]} s={day.sessions[route[1]]} />;
+  else if (route[0] === 'progress') screen = <Progress date={day.date} />;
   else if (route[0] === 'program') screen = <Soon tab="program" title="Програма" stage="5" />;
   else screen = <Today day={day} dl={dl} open={open} />;
 

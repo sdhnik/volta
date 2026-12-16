@@ -1,12 +1,17 @@
 import { engine } from './engine.js';
 import { fmtMin, fmtTime, isoDate } from './data.js';
-import { getWalk, partStatus } from './store.js';
-import { Bars, Check, Chevron, Home, Logo, MapIcon, Moon, Pause, Play, Star, Sun, typeIcon } from './icons.jsx';
+import { getTimes, getWalk, minutesOf, partStatus } from './store.js';
+import { needsCheck } from './check.jsx';
+import { getGh, pending, syncNow, syncState, tokenDaysLeft } from './sync.js';
+import { Bars, CheckList, Lock, Check, Chevron, Home, Logo, MapIcon, Moon, Pause, Play, Star, Sun, typeIcon } from './icons.jsx';
 
 const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
 const WEEKDAY = ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', "П'ятниця", 'Субота'];
 const MONTH = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
-export const SLOT = { am: { name: 'Ранок', time: '9:00', Icon: Sun }, pm: { name: 'Вечір', time: '19:00', Icon: Moon } };
+export const SLOT = {
+  am: { name: 'Ранок', get time() { return getTimes().am; }, Icon: Sun },
+  pm: { name: 'Вечір', get time() { return getTimes().pm; }, Icon: Moon },
+};
 
 export const dateOf = (date) => (/^\d{4}-\d\d-\d\d$/.test(date) ? new Date(`${date}T12:00:00`) : new Date());
 
@@ -106,7 +111,10 @@ function Hero({ s, dl, open }) {
   const loaded = engine.session?.slot === s.slot && engine.session?.date === s.date;
   const playingThis = engine.playing && loaded;
   const done = main.filter((p) => partStatus(s.walk, p) === 'done').length;
-  const status = s.walk?.finished ? 'пройдено' : s.fallback ? 'запасне' : dlLabel(dl);
+  const finished = !!s.walk?.finished;
+  const status = finished ? '' : s.fallback ? 'запасне' : dlLabel(dl);
+  const check = needsCheck(s);
+  const waiting = finished && pending().some((x) => x.date === s.date && x.slot === s.slot);
   return (
     <section aria-label={`${name}: плейлист`} style="display:flex;flex-direction:column;gap:12px">
       <div class="hero" onClick={() => (location.hash = `#/play/${s.slot}`)} style="cursor:pointer">
@@ -114,24 +122,37 @@ function Hero({ s, dl, open }) {
           <Icon size={18} color="#111111" />
           <span><b>{name} · {time}</b>{status && ` · ${status}`}</span>
         </span>
-        <span class="hero-title">{s.lesson.title}</span>
-        <div class="stars" role="img" aria-label={`Пройдено ${done} з ${main.length} частин`}>
+        <span class="hero-title" style={finished ? 'padding-right:0' : ''}>{finished ? `${name} пройдено` : s.lesson.title}</span>
+        <div class="stars" style={finished ? 'padding-right:0' : ''} role="img" aria-label={`Пройдено ${done} з ${main.length} частин`}>
           {main.map((p) => (
             <Star key={p.id} state={partStatus(s.walk, p) === 'done' ? 'done' : p.index === cur && s.walk?.started ? 'current' : ''} />
           ))}
         </div>
+        {finished ? (
+          check ? (
+            <a class="hero-check" href={`#/check/${s.slot}`} onClick={(e) => e.stopPropagation()}>
+              <CheckList size={18} color="#FFC700" width={2.2} />Перевірка · 1 хв
+            </a>
+          ) : (
+            <span class="hero-note">
+              {s.walk.checked ? 'Перевірку зроблено' : 'Пройдено'}
+              {waiting ? ' · чекає синхронізації' : ''}
+            </span>
+          )
+        ) : (
         <div class="hero-meta">
           <span><b>{main.length}</b> {main.length === 1 ? 'частина' : main.length < 5 ? 'частини' : 'частин'}</span>
           <span><b>{fmtMin(sum(main))}</b> хв{bonus.length ? ` + бонус ${fmtMin(sum(bonus))}` : ''}</span>
         </div>
-        <button class="play-big" aria-label={playingThis ? 'Пауза' : `Слухати: ${name.toLowerCase()}`}
+        )}
+        {!finished && <button class="play-big" aria-label={playingThis ? 'Пауза' : `Слухати: ${name.toLowerCase()}`}
           onClick={(e) => {
             e.stopPropagation();
             if (loaded && !engine.done) engine.toggle();
             else open(s.slot, null, true);
           }}>
           {playingThis ? <Pause size={38} color="#111111" /> : <Play size={38} />}
-        </button>
+        </button>}
       </div>
     </section>
   );
@@ -152,11 +173,11 @@ function SmallSlot({ s, slot, date }) {
   const draft = slot === 'pm' && (s.lesson.draft ?? (date === isoDate(new Date()) && new Date().getHours() < 13));
   if (s.walk?.finished) {
     return (
-      <a class="row" href={`#/play/${slot}`} style="padding:12px 16px 12px 12px;text-decoration:none">
+      <a class="row" href={needsCheck(s) ? `#/check/${slot}` : `#/play/${slot}`} style="padding:12px 16px 12px 12px;text-decoration:none">
         <span class="ic done"><Check size={17} /></span>
         <span class="txt">
           <span class="t1" style="display:flex;align-items:center;gap:6px;font-weight:700"><Icon size={16} />{name} · {time} · {done} з {main.length}</span>
-          <span class="t2">{hardLine(s)}</span>
+          <span class="t2">{needsCheck(s) ? 'Чекає перевірки · 1 хв' : hardLine(s)}</span>
         </span>
         <Chevron size={18} color="#B5B5B5" />
       </a>
@@ -242,9 +263,14 @@ export function Today({ day, dl, open }) {
   const { am, pm } = day.sessions;
   const wd = dateOf(day.date).getDay();
   const weekend = (wd === 0 || wd === 6) && !day.date.startsWith('_');
-  const hour = new Date().getHours();
-  // велика картка: ранок до 14:00, поки не пройдений; потім вечір
-  let focus = am && !am.walk?.finished && (hour < 14 || !pm) ? 'am' : pm ? 'pm' : am ? 'am' : null;
+  const now = new Date();
+  const times = getTimes();
+  // велика картка: ранок до середини між виходами (9:00 і 19:00 → 14:00), поки не пройдений; потім вечір
+  const switchAt = (minutesOf(times.am) + minutesOf(times.pm)) / 2;
+  let focus = am && !am.walk?.finished && (now.getHours() * 60 + now.getMinutes() < switchAt || !pm) ? 'am' : pm ? 'pm' : am ? 'am' : null;
+  // пройдена прогулянка лишається великою, поки не зроблено перевірку
+  if (needsCheck(am) && !pm?.walk?.started) focus = 'am';
+  if (needsCheck(pm)) focus = 'pm';
   if (engine.playing && engine.session?.date === day.date) focus = engine.session.slot;
   const s = focus && day.sessions[focus];
 
@@ -253,6 +279,7 @@ export function Today({ day, dl, open }) {
       <div class="screen">
         <Header date={day.date} />
         <Week date={day.date} />
+        <SyncBanner />
         {s?.fallback && (
           <div class="notice">
             <b>{SLOT[focus].name}: новий плейлист не встиг</b>
@@ -280,5 +307,40 @@ export function Today({ day, dl, open }) {
       </div>
       <Nav tab="today" />
     </>
+  );
+}
+
+// Банер про синхронізацію прогресу: немає токена, токен зламався або скоро спливе
+function SyncBanner() {
+  const gh = getGh();
+  const st = syncState();
+  const waiting = pending().filter((x) => x.walk.finished);
+  const days = tokenDaysLeft();
+  let title, text, action;
+  if (gh.token && st.error?.kind === 'token') {
+    title = 'Не вдалося зберегти прогрес';
+    text = 'Токен GitHub недійсний або прострочений. Прогрес збережено на телефоні, він відправиться, щойно оновиш токен.';
+    action = <a class="alert-btn" href="#/settings">Оновити токен</a>;
+  } else if (gh.token && st.error?.kind === 'other' && waiting.length) {
+    title = 'Не вдалося зберегти прогрес';
+    text = `${st.error.msg}. Прогрес збережено на телефоні.`;
+    action = <button class="alert-btn" onClick={() => syncNow()}>Спробувати ще</button>;
+  } else if (!gh.token && waiting.length) {
+    title = 'Прогрес лишається на телефоні';
+    text = 'Додай токен GitHub, щоб Claude бачив твої прогулянки й перевірки.';
+    action = <a class="alert-btn" href="#/settings">Додати токен</a>;
+  } else if (gh.token && days !== null && days <= 7) {
+    title = days < 0 ? 'Токен GitHub прострочений' : `Токен GitHub спливає через ${days} дн.`;
+    text = 'Створи новий токен і встав його в налаштуваннях.';
+    action = <a class="alert-btn" href="#/settings">Відкрити налаштування</a>;
+  } else return null;
+  return (
+    <section class="alert" role="alert">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <span class="alert-ic"><Lock size={17} /></span>
+        <div style="display:flex;flex-direction:column;gap:4px"><b>{title}</b><span>{text}</span></div>
+      </div>
+      {action}
+    </section>
   );
 }

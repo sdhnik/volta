@@ -1,0 +1,240 @@
+// Синхронізація прогресу з репо: progress/<дата>-<am|pm>.json через GitHub API.
+// Пише лише телефон, тож файл щоразу перезаписується цілком.
+// Кожна зміна прогулянки збільшує walk.rev; прогулянка з rev більшим за відправлений
+// чекає в черзі й іде, коли застосунок відкривається чи ховається, після кінця прогулянки й після перевірки.
+
+import { loadLesson } from './data.js';
+import { allWalks, getWalk } from './store.js';
+
+const REPO = 'sdhnik/volta';
+const API = `https://api.github.com/repos/${REPO}`;
+const BUILD = typeof __BUILD__ !== 'undefined' ? __BUILD__ : 'dev';
+
+// ---- токен ----
+// volta.gh = { token, expires: 'YYYY-MM-DD' | null, ok: <час перевірки> }
+export function getGh() {
+  try {
+    return JSON.parse(localStorage.getItem('volta.gh')) || {};
+  } catch {
+    return {};
+  }
+}
+function setGh(v) {
+  if (v) localStorage.setItem('volta.gh', JSON.stringify(v));
+  else localStorage.removeItem('volta.gh');
+  emit();
+}
+export const hasToken = () => !!getGh().token;
+
+export function tokenDaysLeft() {
+  const e = getGh().expires;
+  if (!e) return null;
+  return Math.ceil((new Date(`${e}T23:59:59`) - new Date()) / 86400000);
+}
+
+async function gh(token, path, opts = {}) {
+  return fetch(API + path, {
+    ...opts,
+    cache: 'no-store',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+    },
+  });
+}
+
+// Перевірка токена без запису: PUT з навмисно хибним sha.
+// Є право на запис → GitHub відповідає 409 (sha не збігся); немає → 403/404.
+export async function verifyToken(token, expires) {
+  token = token.trim();
+  if (!token) throw new Error('Встав токен');
+  let r = await gh(token, '');
+  if (r.status === 401) throw new Error('Токен недійсний або прострочений');
+  if (!r.ok) throw new Error(`GitHub відповів ${r.status}`);
+  r = await gh(token, '/contents/README.md', {
+    method: 'PUT',
+    body: JSON.stringify({ message: 'volta: перевірка токена', content: 'eA==', sha: '0'.repeat(40) }),
+  });
+  if (r.status === 401) throw new Error('Токен недійсний або прострочений');
+  if (r.status === 403 || r.status === 404)
+    throw new Error('Токен не має права на запис у volta: потрібен Contents → Read and write');
+  if (r.status !== 409 && r.status !== 422) throw new Error(`Не вдалося перевірити запис: ${r.status}`);
+  setGh({ token, expires: expires || null, ok: new Date().toISOString() });
+  return true;
+}
+export const forgetToken = () => setGh(null);
+
+// ---- стан синхронізації ----
+// volta.sync.<дата>-<slot> = { rev, sha, at }
+// volta.syncState = { at: <остання вдала>, error: { kind: 'token'|'net'|'other', msg, at } }
+const recKey = (key) => `volta.sync.${key}`;
+const getRec = (key) => {
+  try {
+    return JSON.parse(localStorage.getItem(recKey(key))) || {};
+  } catch {
+    return {};
+  }
+};
+const setRec = (key, v) => localStorage.setItem(recKey(key), JSON.stringify(v));
+
+export function syncState() {
+  try {
+    return JSON.parse(localStorage.getItem('volta.syncState')) || {};
+  } catch {
+    return {};
+  }
+}
+function setState(patch) {
+  localStorage.setItem('volta.syncState', JSON.stringify({ ...syncState(), ...patch }));
+  emit();
+}
+
+const listeners = new Set();
+export function onSync(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+function emit() {
+  listeners.forEach((l) => l());
+}
+
+// Прогулянки, які ще не дійшли до репо. Порожні (не початі) не рахуються.
+export function pending() {
+  return allWalks().filter(({ key, walk }) => walk.started && (walk.rev || 0) > (getRec(key).rev || 0));
+}
+
+// ---- файл прогресу ----
+const LISTS = { words: 'items', review: 'items', dialogue: 'lines' };
+
+export function buildProgress(date, slot, w, lesson) {
+  const parts = [];
+  const items = [];
+  for (const p of lesson?.parts || []) {
+    const st = w.parts?.[p.id];
+    const back = (w.hard || []).filter((h) => h.part === p.id);
+    parts.push({
+      id: p.id,
+      type: p.type,
+      ...(p.bonus ? { bonus: true } : {}),
+      ...(p.lt ? { lt: p.lt.lesson } : {}),
+      status: st?.status || 'none',
+      heard: st?.heard || 0,
+      // у LT «назад» позначає момент уроку (секунди)
+      ...(p.type === 'lt' && back.length ? { back: back.map((h) => h.t) } : {}),
+    });
+    const list = p[LISTS[p.type]];
+    if (!list || !heardPart(st)) continue;
+    list.forEach((it, i) => {
+      const n = back.filter((h) => h.item === i).reduce((t, h) => t + (h.count || 1), 0);
+      const c = w.checked ? (w.check?.[`${p.id}:${i}`] ? 'hard' : 'ok') : undefined;
+      items.push({ part: p.id, item: i, el: it.el, uk: it.uk, ...(n ? { back: n } : {}), ...(c ? { check: c } : {}) });
+    });
+  }
+  return {
+    date,
+    slot,
+    lesson: w.source || date,
+    title: w.lesson || lesson?.title,
+    started: w.started || null,
+    finished: w.finished || null,
+    checked: w.checked || null,
+    parts,
+    items,
+    app: BUILD,
+    saved: new Date().toISOString(),
+  };
+}
+
+// частину чули, якщо вона пройдена або в ній є прослухані секунди
+export const heardPart = (st) => !!st && (st.status === 'done' || st.status === 'partial' || st.heard > 5);
+
+const b64 = (str) => {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+
+async function fileSha(token, path) {
+  const r = await gh(token, `/contents/${path}?ref=main`);
+  if (r.status === 404) return null;
+  if (!r.ok) throw httpError(r);
+  return (await r.json()).sha;
+}
+
+function httpError(r) {
+  const e = new Error(`GitHub ${r.status}`);
+  e.kind = r.status === 401 || r.status === 403 ? 'token' : 'other';
+  return e;
+}
+
+async function pushOne({ key, date, slot }, token, keepalive) {
+  const w = getWalk(date, slot);
+  const rev = w.rev || 0;
+  const lesson = await loadLesson(w.source || date, slot);
+  const body = buildProgress(date, slot, w, lesson);
+  const path = `progress/${key}.json`;
+  const rec = getRec(key);
+  let sha = rec.sha;
+  if (sha === undefined) sha = await fileSha(token, path);
+  const put = (sha) =>
+    gh(token, `/contents/${path}`, {
+      method: 'PUT',
+      keepalive,
+      body: JSON.stringify({
+        message: `progress: ${date} ${slot}`,
+        content: b64(JSON.stringify(body, null, 1) + '\n'),
+        branch: 'main',
+        ...(sha ? { sha } : {}),
+      }),
+    });
+  let r = await put(sha);
+  // файл змінився деінде (інший пристрій чи браузер): беремо свіжий sha й пишемо ще раз
+  if (r.status === 409 || r.status === 422) r = await put(await fileSha(token, path));
+  if (!r.ok) throw httpError(r);
+  const res = await r.json();
+  setRec(key, { rev, sha: res.content?.sha, at: new Date().toISOString() });
+}
+
+let running = null;
+let again = false;
+
+// Відправити все, що змінилося. keepalive: застосунок ховається, запити мають пережити це.
+export function syncNow({ keepalive = false } = {}) {
+  if (running) {
+    again = true;
+    return running;
+  }
+  running = (async () => {
+    // спершу віддаємо керування: інакше ранній return очистить running ще до присвоєння
+    await null;
+    try {
+      const { token } = getGh();
+      const list = pending();
+      if (!token || !list.length) return;
+      if (!navigator.onLine) return setState({ error: { kind: 'net', msg: 'Немає інтернету', at: new Date().toISOString() } });
+      for (const item of list) await pushOne(item, token, keepalive);
+      setState({ at: new Date().toISOString(), error: null });
+    } catch (e) {
+      console.warn('синхронізація', e);
+      const kind = e.kind || (e instanceof TypeError ? 'net' : 'other');
+      setState({ error: { kind, msg: kind === 'net' ? 'Немає звʼязку з GitHub' : e.message, at: new Date().toISOString() } });
+    } finally {
+      running = null;
+      emit();
+      if (again) {
+        again = false;
+        syncNow();
+      }
+    }
+  })();
+  return running;
+}
+
+let timer = null;
+export function syncSoon(ms = 1500) {
+  clearTimeout(timer);
+  timer = setTimeout(() => syncNow(), ms);
+}

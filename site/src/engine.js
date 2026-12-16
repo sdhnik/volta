@@ -4,6 +4,7 @@
 
 import { playableUrl } from './offline.js';
 import { getRate, setRate, updateWalk } from './store.js';
+import { syncSoon } from './sync.js';
 
 const LT_BACK = 15; // «назад» в уроці LT відмотує стільки секунд
 const ITEM_GRACE = 1.5; // «назад» на самому початку слова стосується попереднього
@@ -303,6 +304,7 @@ class Engine {
       s.walk = updateWalk(s.date, s.slot, (w) => {
         w.started = new Date().toISOString();
         w.lesson = s.lesson.title;
+        if (s.sourceDate && s.sourceDate !== s.date) w.source = s.sourceDate;
       });
       if (this.si === 0) this.markPart('partial');
     }
@@ -366,7 +368,7 @@ class Engine {
     s.walk = updateWalk(s.date, s.slot, (w) => {
       const prev = w.parts[p.id] || {};
       if (prev.status === 'done' && status !== 'done') return;
-      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard };
+      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, ...(p.lt ? { lt: p.lt.lesson } : {}) };
     });
   }
 
@@ -377,6 +379,7 @@ class Engine {
       w.finished ||= new Date().toISOString();
       delete w.position;
     });
+    syncSoon();
   }
 
   markHard({ item, t }) {
