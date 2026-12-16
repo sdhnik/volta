@@ -1,34 +1,17 @@
-el-GR voices: ['el-GR-AthinaNeural', 'el-GR-NestorasNeural']
-uk-UA voices: ['uk-UA-OstapNeural', 'uk-UA-PolinaNeural']
-el-GR-AthinaNeural slow: ok
-  спроба 1/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
-  спроба 2/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
-  спроба 3/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
-el-GR-AthinaNeural normal: ok
-el-GR-NestorasNeural slow: ok
-el-GR-NestorasNeural normal: ok
-uk-UA-OstapNeural: ok
-uk-UA-PolinaNeural: ok
-  спроба 1/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
-  спроба 1/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
-  спроба 2/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
-  спроба 1/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
-  спроба 1/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
-  спроба 2/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
-  спроба 3/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
-  спроба 4/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
-  спроба 1/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
-  спроба 2/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
-  спроба 1/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
-  спроба 2/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
-  спроба 3/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
-  спроба 4/4 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
-  спроба 1/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
-  спроба 2/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
-  спроба 3/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
-  спроба 4/4 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
-cards: 19 new, 0 already there
-не озвучено: 3
-  - el-GR-AthinaNeural +0% ο σταθμός
+  спроба 1/6 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 2/6 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 3/6 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 4/6 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 5/6 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 1/6 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 2/6 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 3/6 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 4/6 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 5/6 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 6/6 не вдалася (el-GR-AthinaNeural, -25%): ConnectionClosedBeforeAudio
+  спроба 1/6 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 2/6 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+  спроба 3/6 не вдалася (el-GR-AthinaNeural, +0%): ConnectionClosedBeforeAudio
+cards: 2 new, 19 already there
+не озвучено: 1
   - el-GR-AthinaNeural -25% Ένα εισιτήριο, παρακαλώ.
-  - el-GR-AthinaNeural +0% Συγγνώμη, πού είναι η στάση;
