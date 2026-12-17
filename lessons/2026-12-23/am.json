@@ -165,6 +165,21 @@
     "url": "https://sphinx.acast.com/p/open/s/69a6bc981fd77a7a02947730/e/31188452-c0cf-4fdd-87ac-8c24e7affb1f/media.mp3",
     "duration": 213
    }
+  },
+  {
+   "id": "p7",
+   "type": "podcast",
+   "bonus": true,
+   "title": "Μέσα μεταφοράς",
+   "intro": "Бонус: Super Easy Greek, повільна грецька без перекладу.",
+   "why": "Повільна розповідь грецькою на побутову тему, 4–6 хв. Лови знайомі слова.",
+   "podcast": {
+    "source": "super-easy-greek",
+    "n": 7,
+    "title": "6: Μέσα μεταφοράς",
+    "url": "https://aphid.fireside.fm/d/1437767933/2b95cd22-8d6f-47b0-8277-b224014a6d59/35cd2165-f098-4e83-a971-eee4017ad944.mp3",
+    "duration": 340
+   }
   }
  ]
 }

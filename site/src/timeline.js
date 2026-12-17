@@ -111,8 +111,13 @@ export async function buildPart(part, pi, audioIndex, lt) {
       segs.push(...gaps(1, b));
     }
   } else if (part.type === 'media') {
+    // один трек (media.src) або кілька поспіль (media.tracks), між ними тік
     const m = part.media || {};
-    segs.push({ ...base, kind: 'clip', role: 'media', src: mediaUrl(m.src), dur: m.duration || 300, external: true, gain: m.gain || 1 });
+    const tracks = m.tracks || [m];
+    tracks.forEach((t, i) => {
+      if (i > 0) segs.push({ ...base, kind: 'cue', role: 'tick', ...UI.tick });
+      segs.push({ ...base, kind: 'clip', role: 'media', src: mediaUrl(t.src), dur: t.duration || 300, external: true, gain: m.gain || 1, track: t.n });
+    });
   } else if (part.type === 'podcast') {
     const e = part.podcast || {};
     segs.push({ ...base, kind: 'clip', role: 'podcast', src: e.url || null, dur: e.duration || 300, external: true, gain: e.gain || 1 });

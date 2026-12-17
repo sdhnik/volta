@@ -137,49 +137,97 @@
    ]
   },
   {
-   "id": "p31",
+   "id": "p3",
    "type": "media",
-   "title": "NeoHel A2 · трек 9",
-   "intro": "Аудіювання NeoHel. Слухай, що зрозумієш. Не зупиняйся на незнайомих словах.",
+   "title": "SpeakASAP 3: вправи",
+   "intro": "Вправи до ранкового уроку SpeakASAP. Відповідай уголос раніше за диктора.",
+   "subtitle": "Відповіді до вправ ранкового уроку",
    "media": {
-    "source": "neohel",
-    "n": 9,
-    "title": "9",
-    "src": "neohel-a2/cd/9.mp3",
-    "duration": 127.8
-   },
-   "subtitle": "Аудіювання грецькою"
+    "source": "speakasap",
+    "n": 3,
+    "title": "Вправи до уроку 3",
+    "tracks": [
+     {
+      "n": 3,
+      "title": "Спряжение греческих глаголов — answer1",
+      "src": "speakasap/lesson3_answer1.mp3",
+      "duration": 179.7
+     },
+     {
+      "n": 3,
+      "title": "Спряжение греческих глаголов — answer2",
+      "src": "speakasap/lesson3_answer2.mp3",
+      "duration": 37.6
+     },
+     {
+      "n": 3,
+      "title": "Спряжение греческих глаголов — answer3",
+      "src": "speakasap/lesson3_answer3.mp3",
+      "duration": 30.9
+     },
+     {
+      "n": 3,
+      "title": "Спряжение греческих глаголов — answer4",
+      "src": "speakasap/lesson3_answer4.mp3",
+      "duration": 22.8
+     },
+     {
+      "n": 3,
+      "title": "Спряжение греческих глаголов — answer5",
+      "src": "speakasap/lesson3_answer5.mp3",
+      "duration": 141.5
+     }
+    ]
+   }
   },
   {
-   "id": "p32",
+   "id": "p4",
    "type": "media",
-   "title": "NeoHel A2 · трек 10",
-   "intro": null,
+   "title": "NeoHel A2 · крок 1: тексти кроку",
+   "intro": "Аудіювання NeoHel. Слухай, що зрозумієш, і не зупиняйся на незнайомих словах.",
+   "subtitle": "Треки 12–14 · аудіювання грецькою",
    "media": {
     "source": "neohel",
-    "n": 10,
-    "title": "10",
-    "src": "neohel-a2/cd/10.mp3",
-    "duration": 105.2
-   },
-   "subtitle": "Аудіювання грецькою"
-  },
-  {
-   "id": "p33",
-   "type": "media",
-   "title": "NeoHel A2 · трек 11",
-   "intro": null,
-   "media": {
-    "source": "neohel",
-    "n": 11,
-    "title": "11",
-    "src": "neohel-a2/cd/11.mp3",
-    "duration": 125.1
-   },
-   "subtitle": "Аудіювання грецькою"
+    "n": 12,
+    "title": "Greek for You A2, треки 12–14",
+    "tracks": [
+     {
+      "n": 12,
+      "title": "12",
+      "src": "neohel-a2/cd/12.mp3",
+      "duration": 161.9
+     },
+     {
+      "n": 13,
+      "title": "13",
+      "src": "neohel-a2/cd/13.mp3",
+      "duration": 288.5
+     },
+     {
+      "n": 14,
+      "title": "14",
+      "src": "neohel-a2/cd/14.mp3",
+      "duration": 65.3
+     }
+    ]
+   }
   },
   {
    "id": "p5a",
+   "type": "media",
+   "title": "Речення: країни і мови",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "media": {
+    "source": "50languages",
+    "n": 5,
+    "title": "Країни і мови",
+    "src": "50languages/uk-el/UKEL005.mp3",
+    "duration": 270.7
+   },
+   "subtitle": "50LANGUAGES · українська → грецька"
+  },
+  {
+   "id": "p7a",
    "type": "explain",
    "title": "Перед уроком LT 7",
    "lines": [
@@ -200,7 +248,7 @@
    ]
   },
   {
-   "id": "p5b",
+   "id": "p7b",
    "type": "lt",
    "title": "Language Transfer · урок 7",
    "lt": {
@@ -240,6 +288,21 @@
      "answer_uk": "Так, я це хочу."
     }
    ]
+  },
+  {
+   "id": "p8",
+   "type": "podcast",
+   "bonus": true,
+   "title": "Μεγάλα ταξίδια",
+   "intro": "Бонус: Super Easy Greek, повільна грецька без перекладу.",
+   "why": "Повільна розповідь грецькою на побутову тему, 4–6 хв. Лови знайомі слова.",
+   "podcast": {
+    "source": "super-easy-greek",
+    "n": 4,
+    "title": "3: Μεγάλα ταξίδια",
+    "url": "https://aphid.fireside.fm/d/1437767933/2b95cd22-8d6f-47b0-8277-b224014a6d59/802ea3a3-3b3b-4241-8077-e7894eeb8490.mp3",
+    "duration": 265
+   }
   }
  ]
 }

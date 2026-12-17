@@ -165,6 +165,21 @@
     "url": "https://sphinx.acast.com/p/open/s/69a6bc981fd77a7a02947730/e/7565b052-26b4-4d65-ac5b-4fc53dc1f891/media.mp3",
     "duration": 259
    }
+  },
+  {
+   "id": "p7",
+   "type": "podcast",
+   "bonus": true,
+   "title": "Οι εποχές του χρόνου",
+   "intro": "Бонус: Super Easy Greek, повільна грецька без перекладу.",
+   "why": "Повільна розповідь грецькою на побутову тему, 4–6 хв. Лови знайомі слова.",
+   "podcast": {
+    "source": "super-easy-greek",
+    "n": 5,
+    "title": "4: Οι εποχές του χρόνου",
+    "url": "https://aphid.fireside.fm/d/1437767933/2b95cd22-8d6f-47b0-8277-b224014a6d59/df750e3f-622b-4b97-825d-815977c090a3.mp3",
+    "duration": 257
+   }
   }
  ]
 }

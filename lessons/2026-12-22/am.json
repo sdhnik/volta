@@ -171,6 +171,21 @@
     "url": "https://sphinx.acast.com/p/open/s/69a6bc981fd77a7a02947730/e/8b730af8-d28b-46d3-8f53-3208e992d821/media.mp3",
     "duration": 320
    }
+  },
+  {
+   "id": "p7",
+   "type": "podcast",
+   "bonus": true,
+   "title": "Πάμε για τρέξιμο;",
+   "intro": "Бонус: Super Easy Greek, повільна грецька без перекладу.",
+   "why": "Повільна розповідь грецькою на побутову тему, 4–6 хв. Лови знайомі слова.",
+   "podcast": {
+    "source": "super-easy-greek",
+    "n": 6,
+    "title": "5: Πάμε για τρέξιμο;",
+    "url": "https://aphid.fireside.fm/d/1437767933/2b95cd22-8d6f-47b0-8277-b224014a6d59/ae4de040-273d-4e8b-a845-351ae24d1158.mp3",
+    "duration": 316
+   }
   }
  ]
 }

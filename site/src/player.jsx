@@ -30,7 +30,7 @@ function Stage({ part, seg, lt }) {
     return (
       <div class="stage lt">
         <div style="display:flex;flex-direction:column;gap:4px">
-          <span class="lbl">{srcName(part)}{e.n ? ` · ${part.type === 'media' ? 'трек' : 'епізод'} ${e.n}` : ''}</span>
+          <span class="lbl">{srcName(part)}{(seg?.track ?? e.n) ? ` · ${part.type === 'media' ? 'трек' : 'епізод'} ${seg?.track ?? e.n}${e.tracks ? ` (${e.tracks.findIndex((t) => t.n === seg?.track) + 1} з ${e.tracks.length})` : ''}` : ''}</span>
           <span class="ttl">{part.title}</span>
           {part.subtitle && <span style="font-size:16px;font-weight:700">{part.subtitle}</span>}
         </div>

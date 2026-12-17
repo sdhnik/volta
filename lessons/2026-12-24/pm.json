@@ -177,32 +177,96 @@
    ]
   },
   {
-   "id": "p31",
+   "id": "p3",
    "type": "media",
-   "title": "NeoHel A2 · трек 12",
-   "intro": "Аудіювання NeoHel. Слухай, що зрозумієш. Не зупиняйся на незнайомих словах.",
+   "title": "SpeakASAP 4: вправи",
+   "intro": "Вправи до ранкового уроку SpeakASAP. Відповідай уголос раніше за диктора.",
+   "subtitle": "Відповіді до вправ ранкового уроку",
    "media": {
-    "source": "neohel",
-    "n": 12,
-    "title": "12",
-    "src": "neohel-a2/cd/12.mp3",
-    "duration": 161.9
-   },
-   "subtitle": "Аудіювання грецькою"
+    "source": "speakasap",
+    "n": 4,
+    "title": "Вправи до уроку 4",
+    "tracks": [
+     {
+      "n": 4,
+      "title": "Спряжение глаголов групп Г1 и Г2 — answer1",
+      "src": "speakasap/lesson4_answer1.mp3",
+      "duration": 195.6
+     },
+     {
+      "n": 4,
+      "title": "Спряжение глаголов групп Г1 и Г2 — answer2",
+      "src": "speakasap/lesson4_answer2.mp3",
+      "duration": 190.5
+     }
+    ]
+   }
   },
   {
-   "id": "p32",
+   "id": "p4",
    "type": "media",
-   "title": "NeoHel A2 · трек 13",
-   "intro": null,
+   "title": "NeoHel A2 · крок 1: фінал кроку і пісня",
+   "intro": "Аудіювання NeoHel. Слухай, що зрозумієш, і не зупиняйся на незнайомих словах.",
+   "subtitle": "Треки 15–18 · аудіювання грецькою",
    "media": {
     "source": "neohel",
-    "n": 13,
-    "title": "13",
-    "src": "neohel-a2/cd/13.mp3",
-    "duration": 288.5
+    "n": 15,
+    "title": "Greek for You A2, треки 15–18",
+    "tracks": [
+     {
+      "n": 15,
+      "title": "15",
+      "src": "neohel-a2/cd/15.mp3",
+      "duration": 87.3
+     },
+     {
+      "n": 16,
+      "title": "16",
+      "src": "neohel-a2/cd/16.mp3",
+      "duration": 112.7
+     },
+     {
+      "n": 17,
+      "title": "17",
+      "src": "neohel-a2/cd/17.mp3",
+      "duration": 40.0
+     },
+     {
+      "n": 18,
+      "title": "18",
+      "src": "neohel-a2/cd/18.mp3",
+      "duration": 78.9
+     }
+    ]
+   }
+  },
+  {
+   "id": "p5a",
+   "type": "media",
+   "title": "Речення: домовленість про зустріч",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "media": {
+    "source": "50languages",
+    "n": 24,
+    "title": "Домовленість про зустріч",
+    "src": "50languages/uk-el/UKEL024.mp3",
+    "duration": 218.0
    },
-   "subtitle": "Аудіювання грецькою"
+   "subtitle": "50LANGUAGES · українська → грецька"
+  },
+  {
+   "id": "p5b",
+   "type": "media",
+   "title": "Речення: коротка розмова 3",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "media": {
+    "source": "50languages",
+    "n": 22,
+    "title": "Коротка розмова 3",
+    "src": "50languages/uk-el/UKEL022.mp3",
+    "duration": 208.7
+   },
+   "subtitle": "50LANGUAGES · українська → грецька"
   },
   {
    "id": "p6",
@@ -235,6 +299,21 @@
      "answer_uk": "Ходжу пішки."
     }
    ]
+  },
+  {
+   "id": "p8",
+   "type": "podcast",
+   "bonus": true,
+   "title": "Βόλτα στη γειτονιά",
+   "intro": "Бонус: Super Easy Greek, повільна грецька без перекладу.",
+   "why": "Повільна розповідь грецькою на побутову тему, 4–6 хв. Лови знайомі слова.",
+   "podcast": {
+    "source": "super-easy-greek",
+    "n": 9,
+    "title": "8: Βόλτα στη γειτονιά",
+    "url": "https://aphid.fireside.fm/d/1437767933/2b95cd22-8d6f-47b0-8277-b224014a6d59/e9498c6d-8680-4c96-b192-60716c7f0b0e.mp3",
+    "duration": 284
+   }
   }
  ]
 }

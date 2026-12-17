@@ -121,7 +121,7 @@ export function buildProgress(date, slot, w, lesson) {
       ...(p.bonus ? { bonus: true } : {}),
       ...(p.lt ? { lt: p.lt.lesson } : {}),
       ...(p.podcast ? { podcast: `${p.podcast.source}:${p.podcast.n}` } : {}),
-      ...(p.media ? { media: p.media.src } : {}),
+      ...(p.media ? { media: p.media.tracks ? p.media.tracks.map((t) => t.src) : p.media.src } : {}),
       status: st?.status || 'none',
       heard: st?.heard || 0,
       // у LT «назад» позначає момент уроку (секунди)

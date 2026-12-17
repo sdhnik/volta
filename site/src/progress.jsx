@@ -67,7 +67,7 @@ export function Progress({ date, program, cards }) {
   const perDay = week.map((iso) => thisWeek.filter((x) => x.date === iso).reduce((t, x) => t + heardOf(x.walk), 0) / 60);
   const weekSec = thisWeek.reduce((t, x) => t + heardOf(x.walk), 0);
   const lt = new Set();
-  for (const { walk } of walks) for (const p of Object.values(walk.parts || {})) if (p.media?.startsWith('neohel') && p.status === 'done') lt.add(p.media);
+  for (const { walk } of walks) for (const p of Object.values(walk.parts || {})) if (p.status === 'done') for (const m of [p.media || []].flat()) if (m.startsWith('neohel')) lt.add(m);
   const since = new Date(d);
   since.setDate(d.getDate() - 14);
   const hard = hardList(walks.filter((x) => x.date >= isoDate(since)));

@@ -370,7 +370,7 @@ class Engine {
     s.walk = updateWalk(s.date, s.slot, (w) => {
       const prev = w.parts[p.id] || {};
       if (prev.status === 'done' && status !== 'done') return;
-      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, ...(p.lt ? { lt: p.lt.lesson } : {}), ...(p.media ? { media: p.media.src } : {}) };
+      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, ...(p.lt ? { lt: p.lt.lesson } : {}), ...(p.media ? { media: p.media.tracks ? p.media.tracks.map((t) => t.src) : p.media.src } : {}) };
     });
   }
 

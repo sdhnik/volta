@@ -38,7 +38,7 @@ function useWeekLessons(dates) {
 // Скільки треків NeoHel A2 дослухано
 export function neohelDone() {
   const set = new Set();
-  for (const { walk } of allWalks()) for (const p of Object.values(walk.parts || {})) if (p.media?.startsWith('neohel') && p.status === 'done') set.add(p.media);
+  for (const { walk } of allWalks()) for (const p of Object.values(walk.parts || {})) if (p.status === 'done') for (const m of [p.media || []].flat()) if (m.startsWith('neohel')) set.add(m);
   return set.size;
 }
 

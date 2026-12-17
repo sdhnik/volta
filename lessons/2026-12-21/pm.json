@@ -92,63 +92,89 @@
    ]
   },
   {
-   "id": "p31",
+   "id": "p3",
    "type": "media",
-   "title": "NeoHel A2 · трек 1",
-   "intro": "Аудіювання NeoHel. Слухай, що зрозумієш. Не зупиняйся на незнайомих словах.",
+   "title": "SpeakASAP 1: вправи",
+   "intro": "Вправи до ранкового уроку SpeakASAP. Відповідай уголос раніше за диктора.",
+   "subtitle": "Відповіді до вправ ранкового уроку",
    "media": {
-    "source": "neohel",
+    "source": "speakasap",
     "n": 1,
-    "title": "1",
-    "src": "neohel-a2/cd/1.mp3",
-    "duration": 127.5
-   },
-   "subtitle": "Аудіювання грецькою"
-  },
-  {
-   "id": "p32",
-   "type": "media",
-   "title": "NeoHel A2 · трек 2",
-   "intro": null,
-   "media": {
-    "source": "neohel",
-    "n": 2,
-    "title": "2",
-    "src": "neohel-a2/cd/2.mp3",
-    "duration": 47.3
-   },
-   "subtitle": "Аудіювання грецькою"
-  },
-  {
-   "id": "p33",
-   "type": "media",
-   "title": "NeoHel A2 · трек 3",
-   "intro": null,
-   "media": {
-    "source": "neohel",
-    "n": 3,
-    "title": "3",
-    "src": "neohel-a2/cd/3.mp3",
-    "duration": 61.7
-   },
-   "subtitle": "Аудіювання грецькою"
-  },
-  {
-   "id": "p34",
-   "type": "media",
-   "title": "NeoHel A2 · трек 4",
-   "intro": null,
-   "media": {
-    "source": "neohel",
-    "n": 4,
-    "title": "4",
-    "src": "neohel-a2/cd/4.mp3",
-    "duration": 80.8
-   },
-   "subtitle": "Аудіювання грецькою"
+    "title": "Вправи до уроку 1",
+    "tracks": [
+     {
+      "n": 1,
+      "title": "Глагол είμαι (быть) — answer1",
+      "src": "speakasap/lesson1_answer1.mp3",
+      "duration": 33.9
+     },
+     {
+      "n": 1,
+      "title": "Глагол είμαι (быть) — answer2",
+      "src": "speakasap/lesson1_answer2.mp3",
+      "duration": 235.7
+     },
+     {
+      "n": 1,
+      "title": "Глагол είμαι (быть) — answer3",
+      "src": "speakasap/lesson1_answer3.mp3",
+      "duration": 151.3
+     }
+    ]
+   }
   },
   {
    "id": "p4",
+   "type": "media",
+   "title": "NeoHel A2 · крок 1: знайомство",
+   "intro": "Аудіювання NeoHel. Слухай, що зрозумієш, і не зупиняйся на незнайомих словах.",
+   "subtitle": "Треки 1–6 · аудіювання грецькою",
+   "media": {
+    "source": "neohel",
+    "n": 1,
+    "title": "Greek for You A2, треки 1–6",
+    "tracks": [
+     {
+      "n": 1,
+      "title": "1",
+      "src": "neohel-a2/cd/1.mp3",
+      "duration": 127.5
+     },
+     {
+      "n": 2,
+      "title": "2",
+      "src": "neohel-a2/cd/2.mp3",
+      "duration": 47.3
+     },
+     {
+      "n": 3,
+      "title": "3",
+      "src": "neohel-a2/cd/3.mp3",
+      "duration": 61.7
+     },
+     {
+      "n": 4,
+      "title": "4",
+      "src": "neohel-a2/cd/4.mp3",
+      "duration": 80.8
+     },
+     {
+      "n": 5,
+      "title": "5",
+      "src": "neohel-a2/cd/5.mp3",
+      "duration": 39.4
+     },
+     {
+      "n": 6,
+      "title": "6",
+      "src": "neohel-a2/cd/6.mp3",
+      "duration": 137.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "p5a",
    "type": "media",
    "title": "Речення: знайомство",
    "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
@@ -158,6 +184,20 @@
     "title": "Знайомство",
     "src": "50languages/uk-el/UKEL003.mp3",
     "duration": 194.7
+   },
+   "subtitle": "50LANGUAGES · українська → грецька"
+  },
+  {
+   "id": "p5b",
+   "type": "media",
+   "title": "Речення: числа",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "media": {
+    "source": "50languages",
+    "n": 7,
+    "title": "Числа",
+    "src": "50languages/uk-el/UKEL007.mp3",
+    "duration": 210.7
    },
    "subtitle": "50LANGUAGES · українська → грецька"
   },
@@ -192,6 +232,21 @@
      "answer_uk": "Ні, я вдома."
     }
    ]
+  },
+  {
+   "id": "p8",
+   "type": "podcast",
+   "bonus": true,
+   "title": "Τι σας αρέσει να πίνετε;",
+   "intro": "Бонус: Super Easy Greek, повільна грецька без перекладу.",
+   "why": "Повільна розповідь грецькою на побутову тему, 4–6 хв. Лови знайомі слова.",
+   "podcast": {
+    "source": "super-easy-greek",
+    "n": 2,
+    "title": "1: Τι σας αρέσει να πίνετε;",
+    "url": "https://aphid.fireside.fm/d/1437767933/2b95cd22-8d6f-47b0-8277-b224014a6d59/68771062-efb1-4044-b712-3b19286e9672.mp3",
+    "duration": 308
+   }
   }
  ]
 }

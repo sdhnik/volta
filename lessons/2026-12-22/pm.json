@@ -137,63 +137,77 @@
    ]
   },
   {
-   "id": "p31",
+   "id": "p3",
    "type": "media",
-   "title": "NeoHel A2 · трек 5",
-   "intro": "Аудіювання NeoHel. Слухай, що зрозумієш. Не зупиняйся на незнайомих словах.",
+   "title": "SpeakASAP 2: вправи",
+   "intro": "Вправи до ранкового уроку SpeakASAP. Відповідай уголос раніше за диктора.",
+   "subtitle": "Відповіді до вправ ранкового уроку",
    "media": {
-    "source": "neohel",
-    "n": 5,
-    "title": "5",
-    "src": "neohel-a2/cd/5.mp3",
-    "duration": 39.4
-   },
-   "subtitle": "Аудіювання грецькою"
-  },
-  {
-   "id": "p32",
-   "type": "media",
-   "title": "NeoHel A2 · трек 6",
-   "intro": null,
-   "media": {
-    "source": "neohel",
-    "n": 6,
-    "title": "6",
-    "src": "neohel-a2/cd/6.mp3",
-    "duration": 137.0
-   },
-   "subtitle": "Аудіювання грецькою"
-  },
-  {
-   "id": "p33",
-   "type": "media",
-   "title": "NeoHel A2 · трек 7",
-   "intro": null,
-   "media": {
-    "source": "neohel",
-    "n": 7,
-    "title": "7",
-    "src": "neohel-a2/cd/7.mp3",
-    "duration": 66.5
-   },
-   "subtitle": "Аудіювання грецькою"
-  },
-  {
-   "id": "p34",
-   "type": "media",
-   "title": "NeoHel A2 · трек 8",
-   "intro": null,
-   "media": {
-    "source": "neohel",
-    "n": 8,
-    "title": "8",
-    "src": "neohel-a2/cd/8.mp3",
-    "duration": 41.1
-   },
-   "subtitle": "Аудіювання грецькою"
+    "source": "speakasap",
+    "n": 2,
+    "title": "Вправи до уроку 2",
+    "tracks": [
+     {
+      "n": 2,
+      "title": "Глаголы έχω и κάνω, артикли, винительный падеж — answer1",
+      "src": "speakasap/lesson2_answer1.mp3",
+      "duration": 130.7
+     },
+     {
+      "n": 2,
+      "title": "Глаголы έχω и κάνω, артикли, винительный падеж — answer2",
+      "src": "speakasap/lesson2_answer2.mp3",
+      "duration": 125.9
+     }
+    ]
+   }
   },
   {
    "id": "p4",
+   "type": "media",
+   "title": "NeoHel A2 · крок 1: продовження",
+   "intro": "Аудіювання NeoHel. Слухай, що зрозумієш, і не зупиняйся на незнайомих словах.",
+   "subtitle": "Треки 7–11 · аудіювання грецькою",
+   "media": {
+    "source": "neohel",
+    "n": 7,
+    "title": "Greek for You A2, треки 7–11",
+    "tracks": [
+     {
+      "n": 7,
+      "title": "7",
+      "src": "neohel-a2/cd/7.mp3",
+      "duration": 66.5
+     },
+     {
+      "n": 8,
+      "title": "8",
+      "src": "neohel-a2/cd/8.mp3",
+      "duration": 41.1
+     },
+     {
+      "n": 9,
+      "title": "9",
+      "src": "neohel-a2/cd/9.mp3",
+      "duration": 127.8
+     },
+     {
+      "n": 10,
+      "title": "10",
+      "src": "neohel-a2/cd/10.mp3",
+      "duration": 105.2
+     },
+     {
+      "n": 11,
+      "title": "11",
+      "src": "neohel-a2/cd/11.mp3",
+      "duration": 125.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "p5a",
    "type": "media",
    "title": "Речення: коротка розмова 1",
    "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
@@ -203,6 +217,20 @@
     "title": "Коротка розмова 1",
     "src": "50languages/uk-el/UKEL020.mp3",
     "duration": 190.1
+   },
+   "subtitle": "50LANGUAGES · українська → грецька"
+  },
+  {
+   "id": "p5b",
+   "type": "media",
+   "title": "Речення: коротка розмова 2",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "media": {
+    "source": "50languages",
+    "n": 21,
+    "title": "Коротка розмова 2",
+    "src": "50languages/uk-el/UKEL021.mp3",
+    "duration": 204.3
    },
    "subtitle": "50LANGUAGES · українська → грецька"
   },
@@ -237,6 +265,21 @@
      "answer_uk": "Іду додому."
     }
    ]
+  },
+  {
+   "id": "p8",
+   "type": "podcast",
+   "bonus": true,
+   "title": "Καθημερινές συνήθειες",
+   "intro": "Бонус: Super Easy Greek, повільна грецька без перекладу.",
+   "why": "Повільна розповідь грецькою на побутову тему, 4–6 хв. Лови знайомі слова.",
+   "podcast": {
+    "source": "super-easy-greek",
+    "n": 3,
+    "title": "2: Καθημερινές συνήθειες",
+    "url": "https://aphid.fireside.fm/d/1437767933/2b95cd22-8d6f-47b0-8277-b224014a6d59/d4cf75d3-eac1-4986-9318-bd7aaf0dbdcf.mp3",
+    "duration": 258
+   }
   }
  ]
 }
