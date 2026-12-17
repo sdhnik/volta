@@ -256,6 +256,21 @@
     "src": "50languages/uk-el/UKEL005.mp3",
     "duration": 270.7
    }
+  },
+  {
+   "id": "p9",
+   "type": "podcast",
+   "bonus": true,
+   "title": "Привітання і фрази при зустрічі",
+   "intro": "Бонус: подкаст WonderGreek4U, пояснення російською.",
+   "why": "Як вітатися й знайомитися: пояснення російською, 4 хв",
+   "podcast": {
+    "source": "wondergreek4u",
+    "n": 14,
+    "title": "Приветствия и разговорные фразы при встрече с переводом на русский. Греческий язык для русскоговорящих",
+    "url": "https://sphinx.acast.com/p/open/s/69a6bc981fd77a7a02947730/e/7565b052-26b4-4d65-ac5b-4fc53dc1f891/media.mp3",
+    "duration": 259
+   }
   }
  ]
 }
