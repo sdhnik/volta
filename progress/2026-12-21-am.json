@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-21",
+ "slot": "am",
+ "lesson": "2026-12-21",
+ "title": "У поліції: розбір",
+ "started": "2026-12-17T17:09:32.422Z",
+ "finished": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "explain",
+   "status": "partial",
+   "heard": 6
+  },
+  {
+   "id": "p2",
+   "type": "media",
+   "media": "neohel-a2/cd/1.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p3",
+   "type": "words",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p5",
+   "type": "explain",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p6",
+   "type": "media",
+   "media": "speakasap/lesson1.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p7",
+   "type": "media",
+   "bonus": true,
+   "media": "slow-greek-lessons/017 - What you DON'T know about the verb to BE in Greek #slowgreek #greekgrammar.mp3",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [],
+ "app": "2026-12-17 · a4b8f89",
+ "saved": "2026-12-17T17:11:28.290Z"
+}
