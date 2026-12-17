@@ -116,7 +116,7 @@ export async function buildPart(part, pi, audioIndex, lt) {
     const tracks = m.tracks || [m];
     tracks.forEach((t, i) => {
       if (i > 0) segs.push({ ...base, kind: 'cue', role: 'tick', ...UI.tick });
-      segs.push({ ...base, kind: 'clip', role: 'media', src: mediaUrl(t.src), dur: t.duration || 300, external: true, gain: m.gain || 1, track: t.n });
+      segs.push({ ...base, kind: 'clip', role: 'media', src: mediaUrl(t.src), dur: t.duration || 300, external: true, gain: t.gain || m.gain || 1, track: t.n });
     });
   } else if (part.type === 'podcast') {
     const e = part.podcast || {};

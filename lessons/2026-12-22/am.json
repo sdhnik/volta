@@ -46,7 +46,8 @@
     "n": 1,
     "title": "1",
     "src": "neohel-a2/cd/1.mp3",
-    "duration": 127.5
+    "duration": 127.5,
+    "gain": 0.91
    }
   },
   {
@@ -200,7 +201,8 @@
     "n": 3,
     "title": "3",
     "src": "neohel-a2/cd/3.mp3",
-    "duration": 61.7
+    "duration": 61.7,
+    "gain": 1.08
    }
   },
   {
@@ -218,13 +220,15 @@
       "n": 1,
       "title": "Understand Greek Faster! Real Greek Dialogues for beginners",
       "src": "learn-greek-with-katerina-dialogues/001 - Understand Greek Faster! Real Greek Dialogues for beginners.mp3",
-      "duration": 62.1
+      "duration": 62.1,
+      "gain": 3.72
      },
      {
       "n": 2,
       "title": "HOW GREEKS REALLY TALK A Friendly Conversation in Greek 2 @learngreekwithkaterina",
       "src": "learn-greek-with-katerina-dialogues/002 - HOW GREEKS REALLY TALK A Friendly Conversation in Greek 2 @learngreekwithkaterina.mp3",
-      "duration": 103.7
+      "duration": 103.7,
+      "gain": 0.89
      }
     ]
    }
@@ -240,7 +244,8 @@
     "n": 17,
     "title": "What you DON'T know about the verb to BE in Greek #slowgreek #greekgrammar",
     "src": "slow-greek-lessons/017 - What you DON'T know about the verb to BE in Greek #slowgreek #greekgrammar.mp3",
-    "duration": 390.8
+    "duration": 390.8,
+    "gain": 3.31
    }
   },
   {

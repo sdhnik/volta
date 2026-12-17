@@ -158,7 +158,8 @@
     "n": 2,
     "title": "Глаголы έχω и κάνω, артикли, винительный падеж",
     "src": "speakasap/lesson2.mp3",
-    "duration": 1226.8
+    "duration": 1226.8,
+    "gain": 1.12
    }
   },
   {
@@ -172,7 +173,8 @@
     "n": 73,
     "title": "A friendly chat in Greek (slow Greek with Linguatree)",
     "src": "slow-greek-lessons/073 - A friendly chat in Greek (slow Greek with Linguatree).mp3",
-    "duration": 710.7
+    "duration": 710.7,
+    "gain": 1.48
    },
    "bonus": true,
    "why": "Розмова повільною грецькою, 12 хв"

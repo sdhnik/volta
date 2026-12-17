@@ -56,7 +56,8 @@
     "n": 1,
     "title": "1",
     "src": "neohel-a2/cd/1.mp3",
-    "duration": 127.5
+    "duration": 127.5,
+    "gain": 0.91
    }
   },
   {
@@ -221,7 +222,8 @@
     "n": 1,
     "title": "Глагол είμαι (быть)",
     "src": "speakasap/lesson1.mp3",
-    "duration": 1136.6
+    "duration": 1136.6,
+    "gain": 1.26
    }
   },
   {
@@ -235,7 +237,8 @@
     "n": 17,
     "title": "What you DON'T know about the verb to BE in Greek #slowgreek #greekgrammar",
     "src": "slow-greek-lessons/017 - What you DON'T know about the verb to BE in Greek #slowgreek #greekgrammar.mp3",
-    "duration": 390.8
+    "duration": 390.8,
+    "gain": 3.31
    },
    "bonus": true,
    "why": "Ще про είμαι повільною грецькою, 6 хв"

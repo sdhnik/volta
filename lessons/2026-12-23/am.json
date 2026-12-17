@@ -40,7 +40,8 @@
     "n": 1,
     "title": "1",
     "src": "neohel-a2/cd/1.mp3",
-    "duration": 127.5
+    "duration": 127.5,
+    "gain": 0.91
    }
   },
   {
@@ -267,7 +268,8 @@
     "n": 13,
     "title": "13",
     "src": "neohel-a2/cd/13.mp3",
-    "duration": 288.5
+    "duration": 288.5,
+    "gain": 0.94
    }
   },
   {
@@ -295,7 +297,8 @@
     "n": 52,
     "title": "Easy Slow Greek Listening Practice (Beginners) ~ Linguatree",
     "src": "slow-greek-lessons/052 - Easy Slow Greek Listening Practice (Beginners) ~ Linguatree.mp3",
-    "duration": 299.8
+    "duration": 299.8,
+    "gain": 1.91
    }
   },
   {
@@ -309,7 +312,8 @@
     "n": 33,
     "title": "Positive personality adjectives (in slow Greek with subtitles) Linguatree",
     "src": "slow-greek-lessons/033 - Positive personality adjectives (in slow Greek with subtitles) Linguatree.mp3",
-    "duration": 568.5
+    "duration": 568.5,
+    "gain": 2.26
    },
    "bonus": true,
    "why": "Прикметники про характер повільною грецькою"

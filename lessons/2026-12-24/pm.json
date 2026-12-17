@@ -159,7 +159,8 @@
       "n": 7,
       "title": "7",
       "src": "neohel-a2/cd/7.mp3",
-      "duration": 66.5
+      "duration": 66.5,
+      "gain": 0.9
      }
     ]
    }
@@ -253,13 +254,15 @@
       "n": 2,
       "title": "Глаголы έχω и κάνω, артикли, винительный падеж — answer1",
       "src": "speakasap/lesson2_answer1.mp3",
-      "duration": 130.7
+      "duration": 130.7,
+      "gain": 1.23
      },
      {
       "n": 2,
       "title": "Глаголы έχω и κάνω, артикли, винительный падеж — answer2",
       "src": "speakasap/lesson2_answer2.mp3",
-      "duration": 125.9
+      "duration": 125.9,
+      "gain": 1.23
      }
     ]
    }
@@ -293,13 +296,15 @@
       "n": 4,
       "title": "4",
       "src": "neohel-a2/cd/4.mp3",
-      "duration": 80.8
+      "duration": 80.8,
+      "gain": 0.9
      },
      {
       "n": 10,
       "title": "10",
       "src": "neohel-a2/cd/10.mp3",
-      "duration": 105.2
+      "duration": 105.2,
+      "gain": 1.06
      }
     ]
    }
@@ -315,7 +320,8 @@
     "n": 5,
     "title": "Learn Daily Greek Dialogues 🇬🇷 Practice Real Conversations in Greek @learngreekwithkaterina",
     "src": "learn-greek-with-katerina-dialogues/005 - Learn Daily Greek Dialogues 🇬🇷 Practice Real Conversations in Greek @learngreekwithkaterina.mp3",
-    "duration": 480.5
+    "duration": 480.5,
+    "gain": 2.24
    }
   },
   {

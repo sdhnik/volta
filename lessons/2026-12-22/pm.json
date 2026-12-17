@@ -205,13 +205,15 @@
       "n": 3,
       "title": "3",
       "src": "neohel-a2/cd/3.mp3",
-      "duration": 61.7
+      "duration": 61.7,
+      "gain": 1.08
      },
      {
       "n": 6,
       "title": "6",
       "src": "neohel-a2/cd/6.mp3",
-      "duration": 137.0
+      "duration": 137.0,
+      "gain": 0.79
      }
     ]
    }
@@ -279,7 +281,8 @@
     "n": 4,
     "title": "How Greeks Really Talk 🇬🇷 Fun & Easy Greek Dialogues for Beginners! @learngreekwithkaterina​",
     "src": "learn-greek-with-katerina-dialogues/004 - How Greeks Really Talk 🇬🇷 Fun & Easy Greek Dialogues for Beginners! @learngreekwithkaterina​.mp3",
-    "duration": 407.5
+    "duration": 407.5,
+    "gain": 1.7
    }
   },
   {
@@ -297,7 +300,8 @@
       "n": 11,
       "title": "11",
       "src": "neohel-a2/cd/11.mp3",
-      "duration": 125.1
+      "duration": 125.1,
+      "gain": 0.94
      },
      {
       "n": 12,

@@ -73,13 +73,15 @@
       "n": 1,
       "title": "1",
       "src": "neohel-a2/cd/1.mp3",
-      "duration": 127.5
+      "duration": 127.5,
+      "gain": 0.91
      },
      {
       "n": 5,
       "title": "5",
       "src": "neohel-a2/cd/5.mp3",
-      "duration": 39.4
+      "duration": 39.4,
+      "gain": 0.92
      }
     ]
    }
@@ -131,19 +133,22 @@
       "n": 1,
       "title": "Глагол είμαι (быть) — answer1",
       "src": "speakasap/lesson1_answer1.mp3",
-      "duration": 33.9
+      "duration": 33.9,
+      "gain": 1.29
      },
      {
       "n": 1,
       "title": "Глагол είμαι (быть) — answer2",
       "src": "speakasap/lesson1_answer2.mp3",
-      "duration": 235.7
+      "duration": 235.7,
+      "gain": 1.23
      },
      {
       "n": 1,
       "title": "Глагол είμαι (быть) — answer3",
       "src": "speakasap/lesson1_answer3.mp3",
-      "duration": 151.3
+      "duration": 151.3,
+      "gain": 1.22
      }
     ]
    }
@@ -187,7 +192,8 @@
     "n": 6,
     "title": "How to DESCRIBE Yourself- Very slow Greek lesson",
     "src": "slow-greek-lessons/006 - How to DESCRIBE Yourself- Very slow Greek lesson.mp3",
-    "duration": 455.1
+    "duration": 455.1,
+    "gain": 4.07
    }
   },
   {

@@ -151,13 +151,15 @@
       "n": 1,
       "title": "1",
       "src": "neohel-a2/cd/1.mp3",
-      "duration": 127.5
+      "duration": 127.5,
+      "gain": 0.91
      },
      {
       "n": 3,
       "title": "3",
       "src": "neohel-a2/cd/3.mp3",
-      "duration": 61.7
+      "duration": 61.7,
+      "gain": 1.08
      }
     ]
    }
@@ -183,7 +185,8 @@
       "n": 9,
       "title": "9",
       "src": "neohel-a2/cd/9.mp3",
-      "duration": 127.8
+      "duration": 127.8,
+      "gain": 0.86
      }
     ]
    }
@@ -203,19 +206,22 @@
       "n": 1,
       "title": "Глагол είμαι (быть) — answer1",
       "src": "speakasap/lesson1_answer1.mp3",
-      "duration": 33.9
+      "duration": 33.9,
+      "gain": 1.29
      },
      {
       "n": 1,
       "title": "Глагол είμαι (быть) — answer2",
       "src": "speakasap/lesson1_answer2.mp3",
-      "duration": 235.7
+      "duration": 235.7,
+      "gain": 1.23
      },
      {
       "n": 1,
       "title": "Глагол είμαι (быть) — answer3",
       "src": "speakasap/lesson1_answer3.mp3",
-      "duration": 151.3
+      "duration": 151.3,
+      "gain": 1.22
      }
     ]
    }
@@ -231,7 +237,8 @@
     "n": 20,
     "title": "Коротка розмова 1",
     "src": "50languages/uk-el/UKEL020.mp3",
-    "duration": 190.1
+    "duration": 190.1,
+    "gain": 0.94
    }
   },
   {
@@ -249,7 +256,8 @@
       "n": 14,
       "title": "14",
       "src": "neohel-a2/cd/14.mp3",
-      "duration": 65.3
+      "duration": 65.3,
+      "gain": 1.12
      },
      {
       "n": 15,

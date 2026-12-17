@@ -13,11 +13,31 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "sdhnik/volta-media"
+TARGET_LUFS = -19  # гучність наших фраз (edge-tts) ≈ −20…−18 LUFS
+GAIN_MIN, GAIN_MAX = 0.5, 4.5  # понад ×1 підсилює Web Audio, піки ловить лімітер плеєра
 
-def raw(path):
-    out = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.raw", f"repos/{REPO}/contents/{path}"],
+def raw(path, ref=None):
+    url = f"repos/{REPO}/contents/{path}" + (f"?ref={ref}" if ref else "")
+    out = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.raw", url],
                          check=True, capture_output=True, text=True).stdout
     return json.loads(out)
+
+def loudness():
+    """loudness.json з volta-media (Action «Гучність треків»): шлях → {lufs, peak}."""
+    for ref in (None, "claude/project-thread-9hdkia"):
+        try:
+            return raw("loudness.json", ref)
+        except subprocess.CalledProcessError:
+            pass
+    print("loudness.json не знайдено: треки без gain")
+    return {}
+
+def gain_for(m):
+    if not m or m.get("lufs") is None or m["lufs"] < -60:
+        return None
+    g = 10 ** ((TARGET_LUFS - m["lufs"]) / 20)
+    g = round(min(GAIN_MAX, max(GAIN_MIN, g)), 2)
+    return None if abs(g - 1) < 0.06 else g
 
 FIFTY_TITLES = ["Особи", "Сім’я", "Знайомство", "В школі", "Країни і мови", "Читати і писати", "Числа", "Години доби", "Дні тижня", "Вчора – сьогодні – завтра", "Місяці", "Напої", "Види діяльності", "Кольори", "Плоди та продукти харчування", "Пори року і погода", "У будинку", "Прибирання в домі", "На кухні", "Коротка розмова 1", "Коротка розмова 2", "Коротка розмова 3", "Вивчення іноземних мов", "Домовленість про зустріч", "У місті", "На природі", "В готелі – прибуття", "В готелі – скарги", "В ресторані 1", "В ресторані 2", "В ресторані 3", "В ресторані 4", "На вокзалі", "У поїзді", "В аеропорту", "Приміське сполучення", "В дорозі", "У таксі", "Автопригоди", "Запитання шляху", "Орієнтування", "Екскурсія до міста", "В зоопарку", "Вечірні розваги", "В кіно", "На дискотеці", "Підготовка до подорожі", "Що ми робимо у відпустці", "Спорт", "В басейні", "Робити покупки", "В магазині", "Магазини", "Покупки", "Робота", "Почуття", "У лікаря", "Частини тіла", "На пошті", "В банку", "Порядкові числа", "Ставити запитання 1", "Ставити запитання 2", "Заперечення 1", "Заперечення 2", "Присвійні займенники 1", "Присвійні займенники 2", "Великий – малий", "потребувати – хотіти", "Хотіти що-небудь", "Щось хотіти", "Щось мусити", "Щось могти (мати дозвіл)", "Щось просити", "Щось обґрунтовувати 1", "Щось обґрунтовувати 2", "Щось обґрунтовувати 3", "Прикметники 1", "Прикметники 2", "Прикметники 3", "Минулий час 1", "Минулий час 2", "Минулий час 3", "Минулий час 4", "Питання – минулий час 1", "Питання – минулий час 2", "Модальні дієслова у минулому 1", "Модальні дієслова у минулому 2", "Наказовий спосіб 1", "Наказовий спосіб 2", "Складнопідрядні речення із що 1", "Складнопідрядні речення із що 2", "Складнопідрядні речення з чи", "Сполучники 1", "Сполучники 2", "Сполучники 3", "Сполучники 4", "Подвійні сполучники", "Родовий відмінок", "Прислівники"]  # з https://50languages.com/uk/learn/phrasebook/el
 
@@ -59,6 +79,7 @@ SETS = [
 
 def main():
     cache = {}
+    loud = loudness()
     for sid, path, key, lang, level, note in SETS:
         idx = cache.setdefault(path, raw(path))
         if key in ("linguatree", "sluh"):
@@ -84,6 +105,9 @@ def main():
                 item["step"], culture = neohel_step(item["n"])
                 if culture:
                     item["culture"] = culture
+            g = gain_for(loud.get(t["file"]))
+            if g:
+                item["gain"] = g
             items.append(item)
         if key == "sluh":
             for i, it in enumerate(sorted(items, key=lambda x: x["title"]), 1):
