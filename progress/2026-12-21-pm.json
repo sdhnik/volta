@@ -1,0 +1,125 @@
+{
+ "date": "2026-12-21",
+ "slot": "pm",
+ "lesson": "2026-12-21",
+ "title": "У поліції: повторення",
+ "started": "2026-12-17T17:08:50.866Z",
+ "finished": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "review",
+   "status": "partial",
+   "heard": 27
+  },
+  {
+   "id": "p2",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/1.mp3",
+    "neohel-a2/cd/5.mp3"
+   ],
+   "status": "partial",
+   "heard": 13
+  },
+  {
+   "id": "p3",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "media",
+   "media": [
+    "speakasap/lesson1_answer1.mp3",
+    "speakasap/lesson1_answer2.mp3",
+    "speakasap/lesson1_answer3.mp3"
+   ],
+   "status": "partial",
+   "heard": 12
+  },
+  {
+   "id": "p5",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL001.mp3",
+   "status": "partial",
+   "heard": 45
+  },
+  {
+   "id": "p6",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL003.mp3",
+   "status": "partial",
+   "heard": 0
+  },
+  {
+   "id": "p7",
+   "type": "media",
+   "media": "slow-greek-lessons/006 - How to DESCRIBE Yourself- Very slow Greek lesson.mp3",
+   "status": "partial",
+   "heard": 23
+  },
+  {
+   "id": "p8",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:2",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [
+  {
+   "part": "p1",
+   "item": 0,
+   "el": "το όνομα",
+   "uk": "ім'я"
+  },
+  {
+   "part": "p1",
+   "item": 1,
+   "el": "το επώνυμο",
+   "uk": "прізвище"
+  },
+  {
+   "part": "p1",
+   "item": 2,
+   "el": "η ιθαγένεια",
+   "uk": "громадянство"
+  },
+  {
+   "part": "p1",
+   "item": 3,
+   "el": "η ηλικία",
+   "uk": "вік"
+  },
+  {
+   "part": "p1",
+   "item": 4,
+   "el": "η διεύθυνση",
+   "uk": "адреса"
+  },
+  {
+   "part": "p1",
+   "item": 5,
+   "el": "το τηλέφωνο",
+   "uk": "телефон"
+  },
+  {
+   "part": "p1",
+   "item": 6,
+   "el": "λέγομαι",
+   "uk": "мене звати"
+  },
+  {
+   "part": "p1",
+   "item": 7,
+   "el": "μένω",
+   "uk": "я живу"
+  }
+ ],
+ "app": "2026-12-17 · a4b8f89",
+ "saved": "2026-12-17T17:11:30.733Z"
+}
