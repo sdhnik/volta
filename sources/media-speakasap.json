@@ -5,7 +5,7 @@
  "level": "A1",
  "note": "Греческий за 7 уроков (Елена Шипилова): граматика з поясненнями російською. kind: lesson або answerN (відповіді до вправ).",
  "page": "https://speakasap.com/gr/seven",
- "fetched": "2026-12-16",
+ "fetched": "2026-12-17",
  "media_repo": "sdhnik/volta-media",
  "how_to_play": "src — шлях у приватному репо volta-media. Телефон бере файл через GitHub API своїм токеном, кешує на урок, видаляє після.",
  "total_hours": 3.02,

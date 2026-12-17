@@ -47,6 +47,12 @@ SETS = [
      "Греческий за 7 уроков (Елена Шипилова): граматика з поясненнями російською. kind: lesson або answerN (відповіді до вправ)."),
     ("50languages-uk-el", "50languages/uk-el/index.json", None, "uk", "A1–A2",
      "50LANGUAGES: 100 уроків-розмовника, українська фраза, потім грецька, без пауз. Ліцензія: особисте некомерційне використання."),
+    ("linguatree", "slow-greek-lessons/index.json", "linguatree", "el", "A2–B1",
+     "Linguatree: повільна грецька, лексика й вирази на побутові теми (з YouTube, завантажив користувач)."),
+    ("greek-na-sluh-a2", "slow-greek-lessons/index.json", "sluh", "el", "A2",
+     "«Греческий на слух»: короткі розповіді рівня А2 (з YouTube, завантажив користувач)."),
+    ("katerina-dialogues", "learn-greek-with-katerina-dialogues/index.json", None, "el", "A1–A2",
+     "Learn Greek with Katerina: побутові діалоги (з YouTube, завантажив користувач)."),
     ("deltos-pes-to-ellinika", "deltos/pes-to-ellinika/index.json", None, "el", "A1–A2",
      "Аудіо до підручника Πες το Ελληνικά A1–A2 (Deltos)."),
 ]
@@ -55,12 +61,17 @@ def main():
     cache = {}
     for sid, path, key, lang, level, note in SETS:
         idx = cache.setdefault(path, raw(path))
-        tracks = idx["sets"][key] if key else idx["tracks"]
+        if key in ("linguatree", "sluh"):
+            tracks = [t for t in idx["tracks"] if Path(t["file"]).name.startswith("Греческий") == (key == "sluh")]
+        else:
+            tracks = idx["sets"][key] if key else idx["tracks"]
         lessons = idx.get("lessons", {})
         items = []
         for t in tracks:
             name = Path(t["file"]).stem
-            title = Path(t.get("original", name)).stem
+            title = t.get("title") or Path(t.get("original", name)).stem
+            if key == "sluh":
+                title = re.sub(r"^.*\(А2\)\W*", "", title).strip()
             title = re.sub(r"^\d+\.\s*", "", title) if key == "songs" else title
             item = {"n": t.get("lesson") if sid == "50languages-uk-el" else num(name), "title": title,
                     "duration": t["duration"], "src": t["file"]}
@@ -74,6 +85,9 @@ def main():
                 if culture:
                     item["culture"] = culture
             items.append(item)
+        if key == "sluh":
+            for i, it in enumerate(sorted(items, key=lambda x: x["title"]), 1):
+                it["n"] = i
         items.sort(key=lambda i: (i.get("lesson") or 0, i["n"] or 0, i["src"]))
         data = {"id": sid, "title": idx["source"], "explain_lang": lang, "level": level, "note": note,
                 "page": idx.get("page"), "fetched": date.today().isoformat(), "media_repo": REPO,
