@@ -2,16 +2,16 @@
  "date": "2026-12-21",
  "slot": "pm",
  "lesson": "2026-12-21",
- "title": "У поліції: повторення",
- "started": "2026-12-17T17:08:50.866Z",
+ "title": "Про себе: повторення",
+ "started": "2026-12-16T19:17:17.783Z",
  "finished": null,
  "checked": null,
  "parts": [
   {
    "id": "p1",
    "type": "review",
-   "status": "skipped",
-   "heard": 63
+   "status": "partial",
+   "heard": 196
   },
   {
    "id": "p2",
@@ -20,14 +20,14 @@
     "neohel-a2/cd/1.mp3",
     "neohel-a2/cd/5.mp3"
    ],
-   "status": "partial",
-   "heard": 42
+   "status": "none",
+   "heard": 0
   },
   {
    "id": "p3",
    "type": "questions",
-   "status": "skipped",
-   "heard": 17
+   "status": "none",
+   "heard": 0
   },
   {
    "id": "p4",
@@ -37,29 +37,29 @@
     "speakasap/lesson1_answer2.mp3",
     "speakasap/lesson1_answer3.mp3"
    ],
-   "status": "partial",
-   "heard": 12
+   "status": "none",
+   "heard": 0
   },
   {
    "id": "p5",
    "type": "media",
    "media": "50languages/uk-el/UKEL001.mp3",
-   "status": "skipped",
-   "heard": 91
+   "status": "none",
+   "heard": 0
   },
   {
    "id": "p6",
    "type": "media",
    "media": "50languages/uk-el/UKEL003.mp3",
-   "status": "partial",
+   "status": "none",
    "heard": 0
   },
   {
    "id": "p7",
    "type": "media",
    "media": "slow-greek-lessons/006 - How to DESCRIBE Yourself- Very slow Greek lesson.mp3",
-   "status": "partial",
-   "heard": 60
+   "status": "none",
+   "heard": 0
   },
   {
    "id": "p8",
@@ -120,6 +120,6 @@
    "uk": "я живу"
   }
  ],
- "app": "2026-12-17 · 84dbe1c",
- "saved": "2026-12-18T10:06:37.675Z"
+ "app": "2026-12-18 · 7ba2111",
+ "saved": "2026-12-18T10:51:53.033Z"
 }
