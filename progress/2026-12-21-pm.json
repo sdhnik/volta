@@ -51,15 +51,15 @@
    "id": "p6",
    "type": "media",
    "media": "50languages/uk-el/UKEL003.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 203
   },
   {
    "id": "p7",
    "type": "media",
    "media": "slow-greek-lessons/006 - How to DESCRIBE Yourself- Very slow Greek lesson.mp3",
-   "status": "skipped",
-   "heard": 39
+   "status": "partial",
+   "heard": 60
   },
   {
    "id": "p8",
@@ -121,5 +121,5 @@
   }
  ],
  "app": "2026-12-18 · 05d378f",
- "saved": "2026-12-18T11:10:19.526Z"
+ "saved": "2026-12-18T11:14:03.147Z"
 }
