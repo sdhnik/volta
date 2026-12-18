@@ -40,7 +40,7 @@ def is_off(date: str) -> bool:
 
 def is_working(date: str, check_off=True) -> bool:
     d = dt.date.fromisoformat(date)
-    if d.weekday() >= 5 or date in PROGRAM["holidays"]:
+    if d.weekday() >= 5 or date in PROGRAM["holidays"] or date < PROGRAM["start"]:
         return False
     return not (check_off and is_off(date))
 
@@ -193,7 +193,7 @@ def main():
         "date": date,
         "weekday": dt.date.fromisoformat(date).strftime("%a"),
         "working_day": working,
-        "why_not": None if working else ("вихідний (позначено)" if is_off(date) else "субота/неділя чи свято"),
+        "why_not": None if working else ("вихідний (позначено)" if is_off(date) else "до старту програми" if date < PROGRAM["start"] else "субота/неділя чи свято"),
         "day": n,
         "repeat_of": repeat_of,
         "previous_lesson": prev,
