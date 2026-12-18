@@ -19,7 +19,8 @@ a { color: var(--yellow); }
 .screen { flex: 1; padding: calc(28px + env(safe-area-inset-top)) 20px 24px; display: flex; flex-direction: column; gap: 22px; }
 
 /* шапка */
-.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+/* шапка закріплена вгорі; відʼємні відступи розтягують фон на всю ширину й закривають верхній відступ .screen */
+.head { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: calc(-16px - env(safe-area-inset-top)) -20px 0; padding: calc(16px + env(safe-area-inset-top)) 20px 12px; }
 .head h1 { margin: 0; font-size: 32px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
 .sub { font-size: 12px; font-weight: 600; color: var(--muted); }
 .logo { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--yellow); display: flex; align-items: center; justify-content: center; text-decoration: none; }
