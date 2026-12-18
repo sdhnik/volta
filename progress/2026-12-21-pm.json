@@ -10,8 +10,8 @@
   {
    "id": "p1",
    "type": "review",
-   "status": "partial",
-   "heard": 56
+   "status": "skipped",
+   "heard": 63
   },
   {
    "id": "p2",
@@ -26,8 +26,8 @@
   {
    "id": "p3",
    "type": "questions",
-   "status": "none",
-   "heard": 0
+   "status": "skipped",
+   "heard": 17
   },
   {
    "id": "p4",
@@ -44,8 +44,8 @@
    "id": "p5",
    "type": "media",
    "media": "50languages/uk-el/UKEL001.mp3",
-   "status": "partial",
-   "heard": 45
+   "status": "skipped",
+   "heard": 91
   },
   {
    "id": "p6",
@@ -59,7 +59,7 @@
    "type": "media",
    "media": "slow-greek-lessons/006 - How to DESCRIBE Yourself- Very slow Greek lesson.mp3",
    "status": "partial",
-   "heard": 23
+   "heard": 60
   },
   {
    "id": "p8",
@@ -120,6 +120,6 @@
    "uk": "я живу"
   }
  ],
- "app": "2026-12-17 · a4b8f89",
- "saved": "2026-12-17T17:12:47.212Z"
+ "app": "2026-12-17 · 84dbe1c",
+ "saved": "2026-12-18T10:06:37.675Z"
 }
