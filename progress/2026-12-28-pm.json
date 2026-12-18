@@ -1,0 +1,87 @@
+{
+ "date": "2026-12-28",
+ "slot": "pm",
+ "lesson": "2026-12-28",
+ "title": "Хто такий Сотос: повторення",
+ "started": "2026-12-18T10:45:02.962Z",
+ "finished": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "review",
+   "status": "skipped",
+   "heard": 0
+  },
+  {
+   "id": "p2",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p3",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p5",
+   "type": "media",
+   "media": [
+    "speakasap/lesson2_answer1.mp3",
+    "speakasap/lesson2_answer2.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p6",
+   "type": "media",
+   "media": "neohel-a2/cd/9.mp3",
+   "status": "skipped",
+   "heard": 37
+  },
+  {
+   "id": "p7",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL021.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p8",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/11.mp3",
+    "neohel-a2/cd/12.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p9",
+   "type": "media",
+   "media": "learn-greek-with-katerina-dialogues/003 - 🗣️ Must-Know Greek Dialogues for Travelers Speak with Confidence! @learngreekwithkaterina.mp3",
+   "status": "partial",
+   "heard": 24
+  },
+  {
+   "id": "p10",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:5",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [],
+ "app": "2026-12-18 · 7ba2111",
+ "saved": "2026-12-18T10:46:32.879Z"
+}
