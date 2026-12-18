@@ -223,15 +223,15 @@ export function Player({ session: s, dl }) {
 
   return (
     <>
+      <header class="pl-head top">
+        <a href="#/" class="circle" aria-label="Назад"><Back size={20} /></a>
+        <div class="pl-title">
+          <b>{SLOT[s.slot].name} · {part.bonus ? 'бонус' : `частина ${Math.min(engine.pi + 1, main.length)} з ${main.length}`}</b>
+          <span class="sub" style="font-weight:500">{s.lesson.title}</span>
+        </div>
+        <button class="circle" aria-label="Список частин" onClick={() => setSheet(true)}><ListIcon size={20} /></button>
+      </header>
       <div class="pl">
-        <header class="pl-head">
-          <a href="#/" class="circle" aria-label="Назад"><Back size={20} /></a>
-          <div class="pl-title">
-            <b>{SLOT[s.slot].name} · {part.bonus ? 'бонус' : `частина ${Math.min(engine.pi + 1, main.length)} з ${main.length}`}</b>
-            <span class="sub" style="font-weight:500">{s.lesson.title}</span>
-          </div>
-          <button class="circle" aria-label="Список частин" onClick={() => setSheet(true)}><ListIcon size={20} /></button>
-        </header>
         <section class="np" aria-label="Зараз грає">
           <div class="np-top">
             <span class="chip">{finished ? 'Плейлист завершено' : chip}</span>

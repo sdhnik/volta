@@ -80,8 +80,10 @@ a { color: var(--yellow); }
 .nav a.on { color: var(--yellow); font-weight: 800; }
 
 /* плеєр */
-.pl { padding: calc(28px + env(safe-area-inset-top)) 20px 20px; display: flex; flex-direction: column; gap: 20px; }
-.pl-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pl { padding: 8px 20px 20px; display: flex; flex-direction: column; gap: 20px; }
+/* шапка з кнопкою «Назад» закріплена вгорі; у плеєрі вона стоїть поза .pl, щоб не відʼїжджала разом з карткою */
+.pl-head { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: calc(-16px - env(safe-area-inset-top)) -20px 0; padding: calc(16px + env(safe-area-inset-top)) 20px 12px; }
+.pl-head.top { margin: 0; padding: calc(28px + env(safe-area-inset-top)) 20px 12px; top: calc(-12px - env(safe-area-inset-top)); }
 .circle { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--line); background: transparent; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .pl-title { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; min-width: 0; }
 .pl-title b { font-size: 16px; font-weight: 800; }

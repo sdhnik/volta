@@ -1,6 +1,10 @@
 // Плеєр Volta: один <audio>, що грає сегменти плейлиста по черзі (див. timeline.js).
 // Паузи теж звучать (тиша з файлу), тож на заблокованому екрані звук не переривається,
 // а Media Session показує керування й ловить кнопки навушників.
+// Наступний файл готуємо заздалегідь: при вимкненому екрані Android пригальмовує сторінку,
+// і якщо між кінцем одного файлу й стартом наступного є очікування (кеш, blob), звук зупиняється.
+// Тож перемикання на наступний сегмент іде синхронно в обробнику 'ended', а окремий
+// елемент з тишею по колу тримає сторінку «такою, що грає» навіть у ці мілісекунди.
 
 import { playableUrl } from './offline.js';
 import { getRate, setRate, updateWalk } from './store.js';
@@ -24,7 +28,10 @@ class Engine {
     this.playing = false;
     this.error = null;
     this.token = 0;
-    this.url = null;
+    this.urls = new Map(); // src → готовий URL (blob: з кешу або мережевий)
+    this.keep = new Audio('./audio/ui/silence-5.mp3');
+    this.keep.loop = true;
+    this.keep.preload = 'auto';
     this.listeners = new Set();
     this.lastTick = 0;
     this.lastSave = 0;
@@ -143,14 +150,17 @@ class Engine {
       if (autoplay) setTimeout(() => token === this.token && this.nextPart(false), 2500);
       return;
     }
-    const url = await playableUrl(seg.src);
+    // готовий URL беремо без await, щоб старт ішов у тому ж обробнику, що й кінець попереднього файлу
+    const url = this.urls.get(seg.src) || (await this.resolve(seg.src));
     if (token === this.token) this.loading = false;
-    if (token !== this.token) {
-      if (url?.startsWith('blob:')) URL.revokeObjectURL(url);
+    if (token !== this.token) return;
+    if (!url) {
+      this.urls.delete(seg.src);
+      this.error = seg.role === 'media' ? 'Трек недоступний: потрібен інтернет і токен з доступом до volta-media' : 'Немає файлу';
+      this.emit();
+      if (autoplay) setTimeout(() => token === this.token && this.nextPart(false), 2500);
       return;
     }
-    const old = this.url;
-    this.url = url;
     const a = this.audio;
     const r = seg.kind === 'cue' ? 1 : this.rate;
     a.defaultPlaybackRate = r;
@@ -164,7 +174,6 @@ class Engine {
       if (a.readyState >= 1) seek();
       else a.addEventListener('loadedmetadata', seek, { once: true });
     }
-    if (old?.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(old), 1000);
     this.updateMetadata();
     this.savePosition();
     this.emit();
@@ -174,6 +183,49 @@ class Engine {
       } catch (e) {
         if (e.name !== 'AbortError') console.warn(e);
       }
+    }
+    this.prepareNext(token);
+  }
+
+  async resolve(src) {
+    if (this.urls.has(src)) return this.urls.get(src);
+    const url = await playableUrl(src);
+    if (!url) return null;
+    if (this.urls.has(src)) {
+      if (url.startsWith('blob:')) URL.revokeObjectURL(url);
+      return this.urls.get(src);
+    }
+    this.urls.set(src, url);
+    return url;
+  }
+
+  // сегмент, що гратиме після поточного (наступний у частині або перший у наступній)
+  nextSeg() {
+    const p = this.part;
+    if (!p) return null;
+    if (this.si + 1 < p.segs.length) return p.segs[this.si + 1];
+    for (let i = this.pi + 1; i < this.session.parts.length; i++) {
+      if (this.session.parts[i].segs.length) return this.session.parts[i].segs[0];
+    }
+    return null;
+  }
+
+  async prepareNext(token) {
+    const next = this.nextSeg();
+    if (next?.src) {
+      try {
+        await this.resolve(next.src);
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+    if (token !== this.token) return;
+    // лишаємо в памʼяті службові звуки (тиша, тік) і поточний/наступний файл
+    const keep = new Set([this.seg?.src, this.nextSeg()?.src]);
+    for (const [src, url] of this.urls) {
+      if (keep.has(src) || src.includes('/audio/ui/')) continue;
+      this.urls.delete(src);
+      if (url.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
   }
 
@@ -301,6 +353,8 @@ class Engine {
   // ---- події ----
   setPlaying(v) {
     this.playing = v;
+    if (v) this.keep.play().catch(() => {});
+    else this.keep.pause();
     const s = this.session;
     if (v && s && !s.walk?.started) {
       s.walk = updateWalk(s.date, s.slot, (w) => {
