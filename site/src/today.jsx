@@ -110,6 +110,15 @@ function dlLabel(dl) {
   return '';
 }
 
+// «12 фраз без озвучки»: озвучка після пушу не пройшла, плеєр ці фрази пропускає
+export function missingLabel(s) {
+  const n = s?.missing || 0;
+  if (!n) return '';
+  const m10 = n % 10, m100 = n % 100;
+  const w = m10 === 1 && m100 !== 11 ? 'фраза' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'фрази' : 'фраз';
+  return `${n} ${w} без озвучки`;
+}
+
 function Hero({ s, dl, open }) {
   const { name, time, Icon } = SLOT[s.slot];
   const main = mainParts(s);
@@ -119,7 +128,7 @@ function Hero({ s, dl, open }) {
   const playingThis = engine.playing && loaded;
   const done = main.filter((p) => partStatus(s.walk, p) === 'done').length;
   const finished = !!s.walk?.finished;
-  const status = finished ? '' : s.fallback ? 'запасне' : dlLabel(dl);
+  const status = finished ? '' : [s.fallback ? 'запасне' : dlLabel(dl), missingLabel(s)].filter(Boolean).join(' · ');
   const check = needsCheck(s);
   const waiting = finished && pending().some((x) => x.date === s.date && x.slot === s.slot);
   return (
@@ -200,7 +209,7 @@ function SmallSlot({ s, slot, date }) {
         </span>
       </div>
       <div class="slot-meta">
-        <span>{draft ? 'Оновиться о 13:00 після ранку' : s.walk?.started ? `Пройдено ${done} з ${main.length}` : s.lesson.title}</span>
+        <span>{missingLabel(s) || (draft ? 'Оновиться о 13:00 після ранку' : s.walk?.started ? `Пройдено ${done} з ${main.length}` : s.lesson.title)}</span>
         <span>~{fmtMin(sum(main))} хв</span>
       </div>
     </a>

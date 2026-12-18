@@ -1,6 +1,7 @@
 """Volta: перераховує картки повторення з усього прогресу.
 
-Читає progress/<дата>-<am|pm>.json (файли з "_" на початку пробні, -off.json — вихідні)
+Читає progress/<дата>-<am|pm>.json (файли з "_" на початку пробні, -off.json — вихідні;
+прогулянки, початі раніше за свою дату, теж пробні й не рахуються)
 і пише state/cards.json. Ключ картки — грецький текст (el).
 
 Розмова з Claude (progress/<дата>-talk.json): правильні фрази з errors і doubts з mine: true
@@ -50,6 +51,10 @@ def load_progress():
         if p.name.startswith("_") or p.stem.endswith("-off"):
             continue
         data = json.loads(p.read_text("utf-8"))
+        # прогулянку почато раніше за день уроку — це перевірка наперед, не навчання (як walked() у plan_day)
+        started = data.get("started") or ""
+        if data.get("slot") in ("am", "pm") and started and started[:10] < data.get("date", ""):
+            continue
         files.append(data)
     # ранок, вечір, потім розмова
     order = {"am": 0, "pm": 1, "talk": 2}

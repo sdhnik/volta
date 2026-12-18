@@ -1,7 +1,10 @@
 // Стан прогулянок на телефоні (localStorage). Етап 4 відправлятиме його в progress/<дата>-<am|pm>.json.
 //
 // volta.walk.<дата>-<am|pm> = {
-//   date, slot, lesson: <назва>, started, finished,
+//   date, slot, lesson: <назва>, started,
+//   finished,                             // пройдено ядро (бонус далі може грати)
+//   ended,                                // дограно до кінця разом з бонусом
+//   lessonKey,                            // відбиток уроку, з яким почато прогулянку
 //   parts: { <part id>: { status: 'done'|'skipped'|'partial', heard: <секунди> } },
 //   hard: [{ part, item, el, uk, at }],   // «назад» або «Важко»
 //   position: { part, seg, t },           // щоб продовжити з того ж місця
@@ -27,6 +30,47 @@ export function updateWalk(date, slot, fn) {
   localStorage.setItem(KEY(date, slot), JSON.stringify(w));
   listeners.forEach((l) => l());
   return w;
+}
+
+// Почати прогулянку заново (тестовий запуск до дня уроку або урок змінився).
+// rev росте далі, щоб нова прогулянка не загубилась у синхронізації.
+export function resetWalk(date, slot) {
+  const old = getWalk(date, slot);
+  localStorage.setItem(KEY(date, slot), JSON.stringify({ date, slot, parts: {}, hard: [], rev: (old?.rev || 0) + 1 }));
+  localStorage.removeItem(SNAP(date, slot));
+  listeners.forEach((l) => l());
+}
+
+// Копія уроку, з яким почато прогулянку: прогрес пишемо за індексами саме цього уроку,
+// навіть якщо в репо його вже переписали. Тримаємо лише кілька останніх.
+const SNAP = (date, slot) => `volta.lesson.${date}-${slot}`;
+export function getLessonSnap(date, slot) {
+  try {
+    return JSON.parse(localStorage.getItem(SNAP(date, slot))) || null;
+  } catch {
+    return null;
+  }
+}
+export function saveLessonSnap(date, slot, lesson) {
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k?.startsWith('volta.lesson.')) keys.push(k);
+  }
+  keys.sort().slice(0, Math.max(0, keys.length - 5)).forEach((k) => localStorage.removeItem(k));
+  try {
+    localStorage.setItem(SNAP(date, slot), JSON.stringify(lesson));
+  } catch (e) {
+    console.warn('копія уроку не збереглась', e);
+  }
+}
+
+// Короткий відбиток уроку: чи змінився він після переписування
+export function lessonKey(lesson) {
+  const str = JSON.stringify(lesson?.parts || []);
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
 }
 
 const listeners = new Set();

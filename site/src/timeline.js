@@ -42,22 +42,24 @@ function gaps(sec, base) {
   return out;
 }
 
-async function clip(audioIndex, voice, speed, text, base) {
+// ctx.missing рахує фрази без озвучки: «Сьогодні» показує «N фраз без озвучки»
+async function clip(ctx, audioIndex, voice, speed, text, base) {
   const id = await cardId(voice, speed, text);
   const e = audioIndex[id];
   if (!e) {
     console.warn('немає озвучки', voice, speed, text);
+    ctx.missing++;
     return [];
   }
   return [{ ...base, kind: 'clip', src: `./audio/cards/${e.file}`, dur: e.duration || 2, voice, speed, text }];
 }
 
-export async function buildPart(part, pi, audioIndex, lt) {
+export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) {
   const segs = [];
   const base = { part: pi, item: -1 };
   if (pi > 0) segs.push({ ...base, kind: 'cue', role: 'chime', ...UI.chime });
   if (part.intro) {
-    segs.push(...(await clip(audioIndex, 'uk', 'normal', part.intro, { ...base, role: 'intro' })));
+    segs.push(...(await clip(ctx, audioIndex, 'uk', 'normal', part.intro, { ...base, role: 'intro' })));
     segs.push(...gaps(PAUSE.afterIntro, base));
   }
 
@@ -66,11 +68,11 @@ export async function buildPart(part, pi, audioIndex, lt) {
     for (const [i, it] of (part.items || []).entries()) {
       const b = { part: pi, item: i };
       if (i > 0) segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
-      segs.push(...(await clip(audioIndex, 'uk', 'normal', it.uk, { ...b, role: 'uk' })));
+      segs.push(...(await clip(ctx, audioIndex, 'uk', 'normal', it.uk, { ...b, role: 'uk' })));
       segs.push(...gaps(part.pause ?? PAUSE.answer, { ...b, role: 'answer' }));
-      segs.push(...(await clip(audioIndex, voice, 'slow', it.el, { ...b, role: 'el' })));
+      segs.push(...(await clip(ctx, audioIndex, voice, 'slow', it.el, { ...b, role: 'el' })));
       segs.push(...gaps(PAUSE.slowToNormal, b));
-      segs.push(...(await clip(audioIndex, voice, 'normal', it.el, { ...b, role: 'el' })));
+      segs.push(...(await clip(ctx, audioIndex, voice, 'normal', it.el, { ...b, role: 'el' })));
       segs.push(...gaps(PAUSE.afterWord, b));
     }
   } else if (part.type === 'dialogue') {
@@ -80,7 +82,7 @@ export async function buildPart(part, pi, audioIndex, lt) {
       for (const [i, line] of (part.lines || []).entries()) {
         const b = { part: pi, item: i, pass: si };
         if (i > 0 || si > 0) segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
-        const c = await clip(audioIndex, line.voice || 'f', speed, line.el, { ...b, role: 'el' });
+        const c = await clip(ctx, audioIndex, line.voice || 'f', speed, line.el, { ...b, role: 'el' });
         segs.push(...c);
         // шедоуінг: пауза, щоб повторити репліку вголос (її тривалість + 1 с)
         if (part.shadow) segs.push(...gaps(Math.ceil(c[0]?.dur || 2) + 1, { ...b, role: 'answer' }));
@@ -92,21 +94,21 @@ export async function buildPart(part, pi, audioIndex, lt) {
     for (const [i, it] of (part.items || []).entries()) {
       const b = { part: pi, item: i };
       if (i > 0) segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
-      segs.push(...(await clip(audioIndex, 'm', 'slow', it.el, { ...b, role: 'q' })));
+      segs.push(...(await clip(ctx, audioIndex, 'm', 'slow', it.el, { ...b, role: 'q' })));
       segs.push(...gaps(part.pause ?? PAUSE.question, { ...b, role: 'answer' }));
-      segs.push(...(await clip(audioIndex, 'f', 'normal', it.answer, { ...b, role: 'el' })));
+      segs.push(...(await clip(ctx, audioIndex, 'f', 'normal', it.answer, { ...b, role: 'el' })));
       segs.push(...gaps(PAUSE.afterAnswer, b));
     }
   } else if (part.type === 'explain') {
     // пояснення: українські рядки читає Поліна, грецькі приклади Несторас повільно, потім звичайно
     for (const [i, line] of (part.lines || []).entries()) {
       const b = { part: pi, item: i };
-      if (line.uk) segs.push(...(await clip(audioIndex, 'uk', 'normal', line.uk, { ...b, role: 'uk' })));
+      if (line.uk) segs.push(...(await clip(ctx, audioIndex, 'uk', 'normal', line.uk, { ...b, role: 'uk' })));
       if (line.el) {
         if (line.uk) segs.push(...gaps(0.5, b));
-        segs.push(...(await clip(audioIndex, 'm', 'slow', line.el, { ...b, role: 'el' })));
+        segs.push(...(await clip(ctx, audioIndex, 'm', 'slow', line.el, { ...b, role: 'el' })));
         segs.push(...gaps(1, b));
-        segs.push(...(await clip(audioIndex, 'm', 'normal', line.el, { ...b, role: 'el' })));
+        segs.push(...(await clip(ctx, audioIndex, 'm', 'normal', line.el, { ...b, role: 'el' })));
       }
       segs.push(...gaps(1, b));
     }
@@ -140,13 +142,14 @@ export async function buildPart(part, pi, audioIndex, lt) {
 export async function buildPlaylist(lesson, audioIndex, lt) {
   const parts = [];
   for (const [pi, part] of lesson.parts.entries()) {
-    const segs = await buildPart(part, pi, audioIndex, lt);
+    const ctx = { missing: 0 };
+    const segs = await buildPart(part, pi, audioIndex, lt, ctx);
     let t = 0;
     for (const s of segs) {
       s.start = t;
       t += s.dur;
     }
-    parts.push({ ...part, index: pi, segs, dur: t });
+    parts.push({ ...part, index: pi, segs, dur: t, missing: ctx.missing });
   }
   return parts;
 }

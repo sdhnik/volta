@@ -24,7 +24,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install edge-tts gTTS mutagen
+      # tts.py пропускає зламаний урок (решта озвучується) і завершується з помилкою,
+      # тож Action стане червоним, а GitHub надішле лист; аудіо все одно комітиться нижче.
       - name: Озвучити нові фрази й зразки голосів
+        id: tts
         run: |
           mkdir -p logs
           set -o pipefail
@@ -37,8 +40,19 @@ jobs:
           git add audio logs
           if git diff --cached --quiet; then
             echo "Нового аудіо немає"
-          else
-            git commit -m "Озвучка: нові фрази"
-            git pull --rebase -q
-            git push
+            exit 0
           fi
+          git commit -m "Озвучка: нові фрази"
+          # телефон може саме записати прогрес: повторюємо rebase + push
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main && git push origin HEAD:main && exit 0
+            echo "пуш не вдався, спроба $i"; sleep $((i * 5))
+          done
+          exit 1
+      - name: Перевірити уроки від сьогодні (поля, тривалість, озвучка)
+        if: always()
+        run: |
+          today=$(TZ=Asia/Nicosia date +%F)
+          dirs=$(find lessons -mindepth 1 -maxdepth 1 -type d -name '20*' | sort | awk -v t="lessons/$today" '$0 >= t')
+          if [ -z "$dirs" ]; then echo "уроків від $today немає"; exit 0; fi
+          python tools/check_lesson.py $dirs --audio

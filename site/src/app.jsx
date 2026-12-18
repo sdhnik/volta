@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { isoDate, loadTalk, loadTalkRules, loadAudioIndex, loadCards, loadLesson, loadLessonIndex, loadLT, loadProgram } from './data.js';
 import { buildPlaylist, urlsOf } from './timeline.js';
 import { cleanup, persistStorage, prefetch } from './offline.js';
-import { getWalk, onWalkChange } from './store.js';
+import { getLessonSnap, getWalk, lessonKey, onWalkChange, resetWalk } from './store.js';
 import { engine } from './engine.js';
 import { Today } from './today.jsx';
 import { Player } from './player.jsx';
@@ -51,15 +51,37 @@ async function findLesson(date, slot, index) {
   return old ? { lesson: old, date: prev, fallback: true } : null;
 }
 
+// Який урок грати, якщо прогулянку вже почато:
+// * почато раніше за дату уроку (перевірка наперед) → прогулянка заново;
+// * урок у репо переписали після старту: була чернетка → прогулянка заново з новим уроком,
+//   інакше дограємо той, з яким почали (його копія в localStorage), щоб індекси прогресу збігались.
+function pickLesson(date, slot, lesson) {
+  const walk = getWalk(date, slot);
+  if (!walk?.started || date.startsWith('_')) return lesson;
+  if (isoDate(new Date(walk.started)) < date) {
+    resetWalk(date, slot);
+    return lesson;
+  }
+  const snap = getLessonSnap(date, slot);
+  if (!snap || lessonKey(snap) === lessonKey(lesson)) return lesson;
+  if (snap.draft && !walk.finished) {
+    resetWalk(date, slot);
+    return lesson;
+  }
+  return snap;
+}
+
 async function loadDay(date) {
   const [index, audioIndex, lt, program, cards] = await Promise.all([loadLessonIndex(), loadAudioIndex(), loadLT(), loadProgram(), loadCards()]);
   const sessions = {};
   for (const slot of ['am', 'pm']) {
     const found = await findLesson(date, slot, index);
     if (!found) continue;
-    const parts = await buildPlaylist(found.lesson, audioIndex, lt);
+    const lesson = pickLesson(date, slot, found.lesson);
+    const parts = await buildPlaylist(lesson, audioIndex, lt);
+    const missing = parts.reduce((n, p) => n + (p.missing || 0), 0);
     // прогрес пишемо на сьогоднішню дату, навіть якщо плейлист запасний
-    sessions[slot] = { date, slot, lt, lesson: found.lesson, parts, fallback: found.fallback, sourceDate: found.date, walk: getWalk(date, slot) };
+    sessions[slot] = { date, slot, lt, lesson, key: lessonKey(lesson), parts, missing, fallback: found.fallback, sourceDate: found.date, walk: getWalk(date, slot) };
   }
   // розмова з Claude: бриф на день (якщо є) і правила
   const talk = await loadTalk(date);
@@ -67,7 +89,8 @@ async function loadDay(date) {
   return { date, sessions, lt, program, cards, talk, talkRules, built: index.built };
 }
 
-let loadedDate = null;
+let lastDl = null;
+let opened = false;
 
 // Лого посередині, навколо обертається жовте півколо (стилі в index.html)
 export function Loader() {
@@ -92,12 +115,13 @@ export function App() {
   const reload = async () => {
     try {
       const d = await loadDay(currentDate());
-      loadedDate = d.date;
       setDay(d);
+      opened = true;
+      engine.refresh(d.sessions);
       download(d);
     } catch (e) {
       console.error(e);
-      setError(String(e));
+      if (!opened) setError(String(e)); // повторне читання не ламає вже відкритий день
     }
   };
 
@@ -105,8 +129,11 @@ export function App() {
     const urls = Object.values(d.sessions).flatMap((s) => urlsOf(s.parts));
     if (!urls.length) return;
     persistStorage();
-    setDl({ state: 'loading', done: 0, total: urls.length });
-    const failed = await prefetch(urls, (done, total, failed) => setDl({ state: 'loading', done, total, failed }));
+    // повторна перевірка при поверненні в застосунок: не мигати «завантажую», поки все вже є
+    const quiet = lastDl === 'ready';
+    if (!quiet) setDl({ state: 'loading', done: 0, total: urls.length });
+    const failed = await prefetch(urls, (done, total, failed) => (!quiet || failed) && setDl({ state: 'loading', done, total, failed }));
+    lastDl = failed ? 'partial' : 'ready';
     setDl({ state: failed ? 'partial' : 'ready', done: urls.length - failed, total: urls.length, failed });
     // старі дні прибираємо, лише коли все нове вже на телефоні
     if (!failed && navigator.onLine) cleanup(urls);
@@ -114,13 +141,14 @@ export function App() {
 
   useEffect(() => {
     reload();
-    // повернення до застосунку наступного дня: перечитати плейлисти
     // прогрес іде в репо, коли застосунок відкривається, ховається чи знову має інтернет
     syncNow();
+    // кожне повернення до застосунку перечитує плейлисти (новий день, вечір переписано о 13:00),
+    // але не посеред прогулянки
     const onVis = () => {
       if (document.visibilityState === 'hidden') return syncNow({ keepalive: true });
       syncNow();
-      if (loadedDate && loadedDate !== currentDate() && !engine.playing) reload();
+      if (!engine.playing && !engine.wantPlay) reload();
     };
     const onOnline = () => syncNow();
     document.addEventListener('visibilitychange', onVis);

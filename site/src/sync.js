@@ -1,10 +1,11 @@
 // Синхронізація прогресу з репо: progress/<дата>-<am|pm>.json через GitHub API.
 // Пише лише телефон, тож файл щоразу перезаписується цілком.
 // Кожна зміна прогулянки збільшує walk.rev; прогулянка з rev більшим за відправлений
-// чекає в черзі й іде, коли застосунок відкривається чи ховається, після кінця прогулянки й після перевірки.
+// чекає в черзі й іде, коли застосунок відкривається чи ховається, після кожної частини, на паузі,
+// після кінця прогулянки й після перевірки.
 
 import { loadLesson } from './data.js';
-import { allWalks, getWalk } from './store.js';
+import { allWalks, getLessonSnap, getWalk } from './store.js';
 
 const REPO = 'sdhnik/volta';
 const API = `https://api.github.com/repos/${REPO}`;
@@ -143,6 +144,7 @@ export function buildProgress(date, slot, w, lesson) {
     title: w.lesson || lesson?.title,
     started: w.started || null,
     finished: w.finished || null,
+    ended: w.ended || null,
     checked: w.checked || null,
     parts,
     items,
@@ -199,7 +201,8 @@ function httpError(r) {
 async function pushOne({ key, date, slot }, token, keepalive) {
   const w = getWalk(date, slot);
   const rev = w.rev || 0;
-  const lesson = slot === 'off' || slot === 'talk' ? null : await loadLesson(w.source || date, slot);
+  // урок, з яким почато прогулянку (копія на телефоні), а не переписаний пізніше
+  const lesson = slot === 'off' || slot === 'talk' ? null : getLessonSnap(date, slot) || (await loadLesson(w.source || date, slot));
   const body = buildProgress(date, slot, w, lesson);
   const path = `progress/${key}.json`;
   const rec = getRec(key);

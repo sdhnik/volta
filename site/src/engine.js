@@ -7,8 +7,11 @@
 // елемент з тишею по колу тримає сторінку «такою, що грає» навіть у ці мілісекунди.
 
 import { playableUrl } from './offline.js';
-import { getRate, setRate, updateWalk } from './store.js';
-import { syncSoon } from './sync.js';
+import { getRate, saveLessonSnap, setRate, updateWalk } from './store.js';
+import { syncNow } from './sync.js';
+
+// Відправити прогрес одразу: на заблокованому екрані таймери гальмують, тож без затримки
+const syncNowSafe = () => syncNow({ keepalive: document.visibilityState === 'hidden' });
 
 const LT_BACK = 15; // «назад» в уроці LT відмотує стільки секунд
 const ITEM_GRACE = 1.5; // «назад» на самому початку слова стосується попереднього
@@ -121,8 +124,20 @@ class Engine {
     this.session = session;
     const pos = session.walk?.position;
     if (startPart !== null) this.startAt(startPart, 0, 0, autoplay);
-    else if (pos && pos.part < session.parts.length && !session.walk?.finished) this.startAt(pos.part, pos.seg, pos.t, false);
+    else if (pos && pos.part < session.parts.length && !session.walk?.ended) this.startAt(pos.part, pos.seg, pos.t, false);
     else this.startAt(0, 0, 0, false);
+  }
+
+  // Плейлисти перечитано (повернення в застосунок). Якщо урок переписали чи прогулянку почато
+  // заново, а зараз нічого не грає, беремо новий; інакше лишаємо як є.
+  refresh(sessions) {
+    const s = this.session;
+    if (!s || this.playing || this.wantPlay) return;
+    const n = sessions[s.slot];
+    if (!n || n.date !== s.date) return;
+    if (n.key === s.key && !(s.walk?.started && !n.walk?.started)) return;
+    this.session = null;
+    this.load(n);
   }
 
   startAt(pi, si, offset, autoplay) {
@@ -236,15 +251,22 @@ class Engine {
       this.playSeg();
     } else {
       this.markPart('done');
+      if (this.isCoreEnd(this.pi)) this.markFinished();
       if (this.pi + 1 < this.session.parts.length) this.startAt(this.pi + 1, 0, 0, true);
       else this.finish();
     }
   }
 
+  // остання частина ядра: далі лише бонус (або нічого)
+  isCoreEnd(pi) {
+    const parts = this.session?.parts || [];
+    return !!parts[pi] && !parts[pi].bonus && parts.slice(pi + 1).every((p) => p.bonus);
+  }
+
   finish() {
     this.audio.pause();
     this.setPlaying(false);
-    this.markFinished();
+    this.markFinished(true);
     this.pi = Math.max(0, this.session.parts.length - 1);
     this.si = Math.max(0, (this.part?.segs.length || 1) - 1);
     this.done = true;
@@ -270,6 +292,7 @@ class Engine {
     this.wantPlay = false;
     this.audio.pause();
     this.savePosition(true);
+    syncNowSafe(); // пауза біля офісу: ранок має дійти до репо до денного запуску
   }
   toggle() {
     this.playing ? this.pause() : this.play();
@@ -337,6 +360,7 @@ class Engine {
   nextPart(markSkipped = true) {
     if (!this.session) return;
     if (markSkipped && !this.isPartDone(this.pi)) this.markPart('skipped');
+    if (this.isCoreEnd(this.pi)) this.markFinished();
     if (this.pi + 1 < this.session.parts.length) this.startAt(this.pi + 1, 0, 0, true);
     else this.finish();
   }
@@ -357,9 +381,11 @@ class Engine {
     else this.keep.pause();
     const s = this.session;
     if (v && s && !s.walk?.started) {
+      saveLessonSnap(s.date, s.slot, s.lesson);
       s.walk = updateWalk(s.date, s.slot, (w) => {
         w.started = new Date().toISOString();
         w.lesson = s.lesson.title;
+        w.lessonKey = s.key;
         if (s.sourceDate && s.sourceDate !== s.date) w.source = s.sourceDate;
       });
       if (this.si === 0) this.markPart('partial');
@@ -426,16 +452,23 @@ class Engine {
       if (prev.status === 'done' && status !== 'done') return;
       w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, ...(p.lt ? { lt: p.lt.lesson } : {}), ...(p.media ? { media: p.media.tracks ? p.media.tracks.map((t) => t.src) : p.media.src } : {}) };
     });
+    // кожна пройдена чи пропущена частина одразу йде в репо
+    if (status !== 'partial') syncNowSafe();
   }
 
-  markFinished() {
+  // finished: пройдено ядро (бонус може грати далі, позиція зберігається);
+  // ended: дограно до кінця, позицію прибираємо, наступний Play почне спочатку
+  markFinished(ended = false) {
     const s = this.session;
     if (!s) return;
     s.walk = updateWalk(s.date, s.slot, (w) => {
       w.finished ||= new Date().toISOString();
-      delete w.position;
+      if (ended) {
+        w.ended ||= new Date().toISOString();
+        delete w.position;
+      }
     });
-    syncSoon();
+    syncNowSafe();
   }
 
   markHard({ item, t }) {
@@ -467,7 +500,7 @@ class Engine {
     this.lastSave = performance.now();
     const p = this.part;
     s.walk = updateWalk(s.date, s.slot, (w) => {
-      if (w.finished) return;
+      if (w.ended) return;
       w.position = { part: this.pi, seg: this.si, t: Math.round(this.audio.currentTime || 0) };
       if (withHeard && p && this.heard) {
         const prev = w.parts[p.id] || { status: 'partial' };

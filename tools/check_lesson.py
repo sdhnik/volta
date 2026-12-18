@@ -8,6 +8,8 @@ sources/media-*.json, що нові слова справді нові, і оц�
 Запуск:
   python tools/check_lesson.py lessons/2026-12-28            обидва слоти дня
   python tools/check_lesson.py lessons/2026-12-28/am.json …   окремі файли
+  python tools/check_lesson.py lessons/2026-12-28 --audio    ще й чи всі фрази вже озвучені
+                                                              (після пушу, коли Action «Озвучка уроків» пройшов)
 Код виходу 1, якщо є помилки (попередження не зупиняють).
 """
 import hashlib
@@ -16,6 +18,8 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from tts import card_id, jobs_for_lesson  # noqa: E402
 AUDIO = json.loads((ROOT / "audio" / "index.json").read_text("utf-8"))
 WORD_VOICE = "m"
 TYPES = {"explain", "words", "review", "dialogue", "questions", "media", "podcast", "lt"}
@@ -172,15 +176,29 @@ def check(path: pathlib.Path, tracks, pods):
     return errors, warns, core, bonus
 
 
+def missing_audio(path: pathlib.Path):
+    """Фрази уроку, яких ще немає в audio/index.json."""
+    try:
+        jobs = jobs_for_lesson(json.loads(path.read_text("utf-8")))
+    except Exception as e:  # noqa: BLE001 — зламаний урок уже показує check()
+        return []
+    return [f"{v} {sp}: {t}" for v, sp, t in dict.fromkeys(jobs) if card_id(v, sp, t) not in AUDIO]
+
+
 def main():
+    audio = "--audio" in sys.argv
     files = []
-    for a in sys.argv[1:] or []:
+    for a in [x for x in sys.argv[1:] if not x.startswith("--")]:
         p = pathlib.Path(a)
         files += sorted(x for x in p.glob("*.json") if x.stem in ("am", "pm")) if p.is_dir() else [p]
     tracks, pods = media_tracks(), podcasts()
     bad = False
     for f in files:
         errors, warns, core, bonus = check(f, tracks, pods)
+        if audio:
+            miss = missing_audio(f)
+            if miss:
+                errors.append(f"без озвучки {len(miss)} фраз: " + "; ".join(miss[:5]) + (" …" if len(miss) > 5 else ""))
         print(f"{f}: ядро {core / 60:.1f} хв, бонус {bonus / 60:.1f} хв")
         for e in errors:
             print("  ПОМИЛКА", e)

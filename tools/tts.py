@@ -27,8 +27,6 @@ import json
 import pathlib
 import sys
 
-import edge_tts
-
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CARDS = ROOT / "audio" / "cards"
 SAMPLES = ROOT / "audio" / "samples"
@@ -91,6 +89,8 @@ def jobs_for_lesson(lesson: dict):
 
 
 async def edge_save(text: str, voice: str, speed: str, path: pathlib.Path, tries: int) -> bool:
+    import edge_tts  # тут, щоб check_lesson міг брати jobs_for_lesson без edge-tts
+
     for attempt in range(1, tries + 1):
         try:
             await edge_tts.Communicate(text, voice, rate=RATES[speed]).save(str(path))
@@ -159,20 +159,27 @@ def save_index(index: dict):
 
 
 def all_jobs():
-    seen = {}
+    """Фрази всіх уроків і список зламаних файлів (їх пропускаємо, решта озвучується)."""
+    seen, broken = {}, []
     for lesson_path in sorted((ROOT / "lessons").rglob("*.json")):
         if lesson_path.stem not in ("am", "pm"):  # talk.json — бриф розмови, озвучувати нічого
             continue
-        lesson = json.loads(lesson_path.read_text("utf-8"))
-        for job in jobs_for_lesson(lesson):
+        try:
+            jobs = jobs_for_lesson(json.loads(lesson_path.read_text("utf-8")))
+        except Exception as exc:  # зламаний JSON чи немає поля: не зупиняти озвучку решти
+            rel = lesson_path.relative_to(ROOT)
+            print(f"ПОМИЛКА {rel}: {type(exc).__name__}: {exc} — урок пропущено")
+            broken.append(str(rel))
+            continue
+        for job in jobs:
             seen[card_id(*job)] = job
-    return seen
+    return seen, broken
 
 
 async def build_lessons() -> list:
     CARDS.mkdir(parents=True, exist_ok=True)
     index = load_index()
-    jobs = all_jobs()
+    jobs, broken = all_jobs()
     stats = {"ready": 0, "new": 0, "upgraded": 0, "fallback": 0}
 
     # 1. Основний голос: нові фрази й ті, що досі на запасному.
@@ -207,13 +214,17 @@ async def build_lessons() -> list:
             failed.append(jobs[cid])
 
     # 3. Прибрати із каталогу записи, яких немає в жодному уроці, і осиротілі файли.
-    for cid in list(index):
-        if cid not in jobs:
-            del index[cid]
-    used = {e["file"] for e in index.values()}
-    for mp3 in CARDS.glob("*.mp3"):
-        if mp3.name not in used:
-            mp3.unlink()
+    #    Якщо якийсь урок зламаний, не прибираємо нічого: його фрази теж здавалися б зайвими.
+    if broken:
+        print("прибирання пропущено: є зламані уроки")
+    else:
+        for cid in list(index):
+            if cid not in jobs:
+                del index[cid]
+        used = {e["file"] for e in index.values()}
+        for mp3 in CARDS.glob("*.mp3"):
+            if mp3.name not in used:
+                mp3.unlink()
 
     # 4. Тривалість кожного файлу для плеєра.
     for entry in index.values():
@@ -225,11 +236,13 @@ async def build_lessons() -> list:
     on_fallback = sum(e["fallback"] for e in index.values())
     if on_fallback:
         print(f"на запасному голосі зараз: {on_fallback}")
-    return failed
+    return failed, broken
 
 
 async def build_samples():
     """Короткі зразки голосів, щоб обрати, які звучать найкраще."""
+    import edge_tts
+
     SAMPLES.mkdir(parents=True, exist_ok=True)
     voices = await edge_tts.list_voices()
     greek = [v["ShortName"] for v in voices if v["Locale"] == "el-GR"]
@@ -250,9 +263,12 @@ async def build_samples():
 if __name__ == "__main__":
     if "--samples" in sys.argv and not any(SAMPLES.glob("*.mp3")):
         asyncio.run(build_samples())
-    failed = asyncio.run(build_lessons())
+    failed, broken = asyncio.run(build_lessons())
     if failed:
         print(f"не озвучено зовсім: {len(failed)}")
         for voice, speed, text in failed:
             print("  -", voice, speed, text)
+    if broken:
+        print(f"зламані уроки (не озвучені): {', '.join(broken)}")
+    if failed or broken:
         sys.exit(1)
