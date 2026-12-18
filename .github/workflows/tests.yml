@@ -1,0 +1,27 @@
+name: Тести
+
+# Плеєр (site/src/timeline.js), озвучка (tools/tts.py) і перевірка (tools/check_lesson.py)
+# мають однаково розуміти частини уроку: tests/test_parts.py ганяє всі уроки через усі три.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lessons/**"
+      - "tools/**"
+      - "site/src/**"
+      - "tests/**"
+      - ".github/workflows/tests.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python -m unittest discover tests -v

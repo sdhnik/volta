@@ -1,0 +1,16 @@
+{
+ "date": "2099-01-01", "slot": "am", "title": "Тест: усі типи частин", "hint": "тест", "week": 1, "day": 1,
+ "theme": {"step": 1, "text": "тест"},
+ "parts": [
+  {"id": "p1", "type": "explain", "title": "Пояснення", "lines": [{"uk": "Тестове пояснення."}, {"uk": "Приклад:", "el": "Καλημέρα."}, {"el": "Τι κάνεις;"}]},
+  {"id": "p2", "type": "words", "title": "Слова", "intro": "Відповідай уголос.", "items": [{"uk": "дім", "el": "το σπίτι", "translit": "to spíti"}, {"uk": "вода", "el": "το νερό", "translit": "to neró"}]},
+  {"id": "p3", "type": "review", "title": "Повторення", "pause": 8, "voice": "f", "items": [{"uk": "Добрий день", "el": "Καλημέρα σας"}]},
+  {"id": "p4", "type": "dialogue", "title": "Діалог", "intro": "Слухай.", "speeds": ["slow", "normal"], "lines": [{"voice": "m", "el": "Γεια σου!", "uk": "Привіт!"}, {"voice": "f", "el": "Γεια!", "uk": "Привіт!"}]},
+  {"id": "p5", "type": "dialogue", "title": "Шедоуінг", "shadow": true, "speeds": ["slow"], "lines": [{"voice": "m", "el": "Πού μένεις;", "uk": "Де живеш?"}]},
+  {"id": "p6", "type": "questions", "title": "Запитання", "intro": "Відповідай.", "items": [{"el": "Πώς σε λένε;", "uk": "Як тебе звати?", "answer": "Με λένε Άννα."}]},
+  {"id": "p7", "type": "media", "title": "Трек", "media": {"source": "x", "n": 1, "src": "a/1.mp3", "duration": 61.5}},
+  {"id": "p8", "type": "media", "title": "Треки", "media": {"source": "x", "tracks": [{"n": 1, "src": "a/1.mp3", "duration": 40}, {"n": 2, "src": "a/2.mp3", "duration": 50}]}},
+  {"id": "p9", "type": "podcast", "bonus": true, "title": "Подкаст", "podcast": {"source": "x", "n": 1, "url": "https://example.com/1.mp3", "duration": 300}},
+  {"id": "p10", "type": "lt", "title": "LT", "lt": {"lesson": 14}}
+ ]
+}

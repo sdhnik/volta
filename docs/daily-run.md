@@ -91,6 +91,12 @@ gh api repos/sdhnik/volta-media/contents/neohel-a2/transcripts/<n>.json -H "Acce
 * Картки `kind: "talk"` мають порожній `uk` і `note` (чому це помилка). Коли кладеш таку картку в review,
   напиши `uk` — короткий переклад фрази українською. У «стеж за» наступного брифу додай найчастіші помилки.
 
+## Новий тип частини
+
+Частини розуміють три місця: плеєр `site/src/timeline.js`, озвучка `tools/tts.py` (`jobs_for_lesson`) і
+`tools/check_lesson.py` (`part_seconds`, `TYPES`). Новий тип додавай в усі три й у `tests/fixtures/all-types.json`;
+`python -m unittest discover tests` (і Action «Тести») перевіряє, що вони збігаються.
+
 ## Формат уроку
 
 ```json
