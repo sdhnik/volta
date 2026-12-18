@@ -54,7 +54,9 @@ def next_working(date: str, check_off=False) -> str:
 
 
 def lesson_dates():
-    return sorted(p.name for p in LESSONS.iterdir() if p.is_dir() and not p.name.startswith("_"))
+    # дні з плейлистами (тека лише з talk.json — розмова у вихідний — не рахується)
+    return sorted(p.name for p in LESSONS.iterdir()
+                  if p.is_dir() and not p.name.startswith("_") and (p / "am.json").exists())
 
 
 ASSUME_WALKED = "--assume-walked" in sys.argv  # для пробних запусків наперед
