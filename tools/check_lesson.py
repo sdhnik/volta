@@ -93,6 +93,8 @@ def known_before(date):
         if d.name.startswith("_") or d.name >= date:
             continue
         for f in d.glob("*.json"):
+            if f.stem not in ("am", "pm"):  # talk.json — бриф розмови, не плейлист
+                continue
             for p in json.loads(f.read_text("utf-8")).get("parts", []):
                 if p["type"] == "words":
                     words.update(i["el"] for i in p.get("items", []))
@@ -174,7 +176,7 @@ def main():
     files = []
     for a in sys.argv[1:] or []:
         p = pathlib.Path(a)
-        files += sorted(p.glob("*.json")) if p.is_dir() else [p]
+        files += sorted(x for x in p.glob("*.json") if x.stem in ("am", "pm")) if p.is_dir() else [p]
     tracks, pods = media_tracks(), podcasts()
     bad = False
     for f in files:

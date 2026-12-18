@@ -110,6 +110,7 @@ const LISTS = { words: 'items', review: 'items', dialogue: 'lines' };
 
 export function buildProgress(date, slot, w, lesson) {
   if (slot === 'off') return { date, slot, off: !!w.off, changed: w.changed || null, app: BUILD, saved: new Date().toISOString() };
+  if (slot === 'talk') return buildTalk(date, w);
   const parts = [];
   const items = [];
   for (const p of lesson?.parts || []) {
@@ -150,6 +151,28 @@ export function buildProgress(date, slot, w, lesson) {
   };
 }
 
+// Розмова з Claude: розібраний підсумок; tools/cards.py робить картки з errors і doubts з mine: true
+function buildTalk(date, w) {
+  const s = w.summary || {};
+  const mine = new Set(w.mine || []);
+  return {
+    date,
+    slot: 'talk',
+    topic: s.topic || w.topic || null,
+    score: s.scoreN || null,
+    parts: s.partsN || null,
+    errors: s.errors || [],
+    doubts: (s.doubts || []).map((d, i) => ({ ...d, mine: mine.has(i) })),
+    words: s.words || [],
+    good: s.good || [],
+    next: s.next || [],
+    opened: w.opened || null,
+    raw: w.raw || '',
+    app: BUILD,
+    saved: new Date().toISOString(),
+  };
+}
+
 // частину чули, якщо вона пройдена або в ній є прослухані секунди
 export const heardPart = (st) => !!st && (st.status === 'done' || st.status === 'partial' || st.heard > 5);
 
@@ -176,7 +199,7 @@ function httpError(r) {
 async function pushOne({ key, date, slot }, token, keepalive) {
   const w = getWalk(date, slot);
   const rev = w.rev || 0;
-  const lesson = slot === 'off' ? null : await loadLesson(w.source || date, slot);
+  const lesson = slot === 'off' || slot === 'talk' ? null : await loadLesson(w.source || date, slot);
   const body = buildProgress(date, slot, w, lesson);
   const path = `progress/${key}.json`;
   const rec = getRec(key);
@@ -187,7 +210,7 @@ async function pushOne({ key, date, slot }, token, keepalive) {
       method: 'PUT',
       keepalive,
       body: JSON.stringify({
-        message: slot === 'off' ? `progress: ${date} ${w.off ? 'вихідний' : 'не вихідний'}` : `progress: ${date} ${slot}`,
+        message: slot === 'off' ? `progress: ${date} ${w.off ? 'вихідний' : 'не вихідний'}` : slot === 'talk' ? `progress: ${date} розмова` : `progress: ${date} ${slot}`,
         content: b64(JSON.stringify(body, null, 1) + '\n'),
         branch: 'main',
         ...(sha ? { sha } : {}),

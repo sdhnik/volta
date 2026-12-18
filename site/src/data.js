@@ -30,6 +30,10 @@ export const loadLessonIndex = () =>
 export const loadAudioIndex = () => json('./audio/index.json', { cache: 'no-cache' }).catch(() => ({}));
 export const loadLT = () => json('./sources/lt-greek.json').catch(() => null);
 export const loadProgram = () => json('./program.json', { cache: 'no-cache' }).catch(() => null);
+export const loadTalk = (date) =>
+  json(`./lessons/${date}/talk.json`, { cache: 'no-cache' }).catch(() => null);
+export const loadTalkRules = () =>
+  fetch('./sources/talk-rules.txt', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '')).catch(() => '');
 export const loadCards = () => json('./state/cards.json', { cache: 'no-cache' }).catch(() => null);
 
 // Ідентифікатор фрази, як у tools/tts.py: sha1("<голос>|<темп>|<текст>")[:16]

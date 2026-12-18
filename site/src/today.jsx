@@ -2,6 +2,7 @@ import { engine } from './engine.js';
 import { fmtMin, fmtTime, isoDate } from './data.js';
 import { getTimes, getWalk, isOff, minutesOf, partStatus, setOff } from './store.js';
 import { needsCheck } from './check.jsx';
+import { TalkCard } from './talk.jsx';
 import { getGh, pending, syncNow, syncSoon, syncState, tokenDaysLeft } from './sync.js';
 import { Bars, CheckList, Lock, Check, Chevron, Home, Logo, MapIcon, Moon, Pause, Play, Star, Sun, typeIcon } from './icons.jsx';
 
@@ -280,6 +281,8 @@ export function Today({ day, dl, open }) {
   if (engine.playing && engine.session?.date === day.date) focus = engine.session.slot;
   const off = !day.date.startsWith('_') && !weekend && isOff(day.date);
   const s = !off && focus && day.sessions[focus];
+  // розмова після вечірньої прогулянки: тоді картка вгорі, над списком частин
+  const talkFirst = !!pm?.walk?.finished && !needsCheck(pm);
   const canOff = !weekend && !day.date.startsWith('_') && !am?.walk?.started && !pm?.walk?.started;
 
   return (
@@ -295,6 +298,7 @@ export function Today({ day, dl, open }) {
           </div>
         )}
         {!s && weekend && <Weekend date={day.date} />}
+        {day.talk && (weekend || !s || talkFirst) && <TalkCard talk={day.talk} rules={day.talkRules} date={day.date} />}
         {off && <DayOff date={day.date} />}
         {!s && !weekend && !off && (
           <div class="notice">
@@ -313,6 +317,7 @@ export function Today({ day, dl, open }) {
             ))}
           </section>
         )}
+        {day.talk && s && !weekend && !talkFirst && <TalkCard talk={day.talk} rules={day.talkRules} date={day.date} />}
         {s && canOff && (
           <button class="btn ghost" onClick={() => { setOff(day.date, true); syncSoon(); }}>Сьогодні вихідний</button>
         )}

@@ -161,6 +161,8 @@ def save_index(index: dict):
 def all_jobs():
     seen = {}
     for lesson_path in sorted((ROOT / "lessons").rglob("*.json")):
+        if lesson_path.stem not in ("am", "pm"):  # talk.json — бриф розмови, озвучувати нічого
+            continue
         lesson = json.loads(lesson_path.read_text("utf-8"))
         for job in jobs_for_lesson(lesson):
             seen[card_id(*job)] = job
