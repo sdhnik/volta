@@ -2,6 +2,7 @@ name: Озвучка уроків
 
 on:
   push:
+    branches: [main] # крок коміту пушить у main, тож з бічних гілок не запускаємо
     paths:
       - "lessons/**"
       - "tools/**"

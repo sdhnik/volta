@@ -93,6 +93,7 @@ async function loadDay(date) {
 
 let lastDl = null;
 let opened = false;
+let latestDay = null;
 
 // Лого посередині, навколо обертається жовте півколо (стилі в index.html)
 export function Loader() {
@@ -114,17 +115,27 @@ export function App() {
   const [dl, setDl] = useState({ state: 'idle', done: 0, total: 0 });
   const [error, setError] = useState(null);
 
-  const reload = async () => {
-    try {
-      const d = await loadDay(currentDate());
-      setDay(d);
-      opened = true;
-      engine.refresh(d.sessions);
-      download(d);
-    } catch (e) {
-      console.error(e);
-      if (!opened) setError(String(e)); // повторне читання не ламає вже відкритий день
-    }
+  // Поки плейлисти перечитуються, Play чекає (engine.refreshing): інакше в перші секунди
+  // після повернення заграв би урок, завантажений зранку.
+  const reload = () => {
+    const job = (async () => {
+      try {
+        const d = await loadDay(currentDate());
+        latestDay = d;
+        setDay(d);
+        opened = true;
+        engine.refresh(d.sessions);
+        download(d);
+      } catch (e) {
+        console.error(e);
+        if (!opened) setError(String(e)); // повторне читання не ламає вже відкритий день
+      }
+    })();
+    engine.refreshing = job;
+    job.finally(() => {
+      if (engine.refreshing === job) engine.refreshing = null;
+    });
+    return job;
   };
 
   const download = async (d) => {
@@ -169,10 +180,11 @@ export function App() {
 
   const route = hash.replace(/^#\/?/, '').split('/');
   // stay = лишитися на «Сьогодні» (кнопка Play на картці лише вмикає звук)
-  const open = (slot, partIndex = null, stay = false) => {
-    const s = day.sessions[slot];
-    if (!s) return;
+  const open = async (slot, partIndex = null, stay = false) => {
     engine.setupGain(); // у межах дотику користувача
+    if (engine.refreshing) await engine.refreshing;
+    const s = (latestDay || day).sessions[slot];
+    if (!s) return;
     if (partIndex !== null) engine.load(s, partIndex, true);
     else {
       engine.load(s);

@@ -36,6 +36,7 @@ class Engine {
     this.keep.loop = true;
     this.keep.preload = 'auto';
     this.listeners = new Set();
+    this.refreshing = null; // проміс перечитування плейлистів (app.jsx)
     this.lastTick = 0;
     this.lastSave = 0;
 
@@ -289,6 +290,15 @@ class Engine {
 
   // ---- керування ----
   play() {
+    // плейлисти саме перечитуються (повернення в застосунок): граємо вже оновлений урок
+    if (this.refreshing) {
+      this.setupGain();
+      const job = this.refreshing;
+      return job.then(() => {
+        if (this.refreshing === job) this.refreshing = null;
+        this.play();
+      });
+    }
     if (!this.session) return;
     if (this.locked) return this.lockedNote();
     this.setupGain();
