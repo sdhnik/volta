@@ -1,0 +1,192 @@
+"""Volta: перевірка уроку перед комітом.
+
+Перевіряє lessons/<дата>/<am|pm>.json: поля, типи частин, що медіатреки є в списках
+sources/media-*.json, що нові слова справді нові, і оцінює тривалість як плеєр
+(site/src/timeline.js). Тривалість фрази береться з audio/index.json, а якщо фразу ще
+не озвучено — оцінюється за довжиною тексту.
+
+Запуск:
+  python tools/check_lesson.py lessons/2026-12-28            обидва слоти дня
+  python tools/check_lesson.py lessons/2026-12-28/am.json …   окремі файли
+Код виходу 1, якщо є помилки (попередження не зупиняють).
+"""
+import hashlib
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+AUDIO = json.loads((ROOT / "audio" / "index.json").read_text("utf-8"))
+WORD_VOICE = "m"
+TYPES = {"explain", "words", "review", "dialogue", "questions", "media", "podcast", "lt"}
+CORE_MIN, CORE_MAX = 22 * 60, 32 * 60  # ядро прогулянки: ціль 25–30 хв
+PAUSE = dict(answer=5, slowToNormal=1, afterWord=2, afterIntro=1, dialogueLine=1, betweenSpeeds=2, question=8, afterAnswer=2)
+TICK, CHIME = 0.24, 1.51
+
+
+def media_tracks():
+    out = {}
+    for f in (ROOT / "sources").glob("media-*.json"):
+        for t in json.loads(f.read_text("utf-8"))["tracks"]:
+            out[t["src"]] = t
+    return out
+
+
+def podcasts():
+    out = {}
+    for f in (ROOT / "sources").glob("*.json"):
+        data = json.loads(f.read_text("utf-8"))
+        for e in data.get("episodes", []):
+            if e.get("url"):
+                out[e["url"]] = e
+    return out
+
+
+def clip(voice, speed, text):
+    key = hashlib.sha1(f"{voice}|{speed}|{text}".encode()).hexdigest()[:16]
+    if key in AUDIO:
+        return AUDIO[key].get("duration") or 2
+    per_char = 0.065 if voice == "uk" else 0.075
+    return max(1.0, len(text) * per_char * (1.33 if speed == "slow" else 1))
+
+
+def part_seconds(p, i):
+    t = CHIME if i else 0
+    if p.get("intro"):
+        t += clip("uk", "normal", p["intro"]) + PAUSE["afterIntro"]
+    kind = p["type"]
+    if kind in ("words", "review"):
+        v = p.get("voice", WORD_VOICE)
+        for it in p.get("items", []):
+            t += TICK + clip("uk", "normal", it["uk"]) + p.get("pause", PAUSE["answer"])
+            t += clip(v, "slow", it["el"]) + 1 + clip(v, "normal", it["el"]) + PAUSE["afterWord"]
+    elif kind == "dialogue":
+        for si, speed in enumerate(p.get("speeds", ["normal"])):
+            t += PAUSE["betweenSpeeds"] if si else 0
+            for line in p.get("lines", []):
+                c = clip(line.get("voice", "f"), speed, line["el"])
+                t += TICK + c + ((int(c) + 2) if p.get("shadow") else PAUSE["dialogueLine"])
+    elif kind == "questions":
+        for it in p.get("items", []):
+            t += TICK + clip("m", "slow", it["el"]) + p.get("pause", PAUSE["question"])
+            t += clip("f", "normal", it["answer"]) + PAUSE["afterAnswer"]
+    elif kind == "explain":
+        for line in p.get("lines", []):
+            if line.get("uk"):
+                t += clip("uk", "normal", line["uk"])
+            if line.get("el"):
+                t += 0.5 + clip("m", "slow", line["el"]) + 1 + clip("m", "normal", line["el"])
+            t += 1
+    elif kind == "media":
+        m = p.get("media", {})
+        t += sum(x.get("duration") or 300 for x in m.get("tracks", [m])) + TICK * (len(m.get("tracks", [m])) - 1)
+    elif kind == "podcast":
+        t += p.get("podcast", {}).get("duration") or 300
+    elif kind == "lt":
+        t += 480
+    return t
+
+
+def known_before(date):
+    words = set()
+    for d in sorted((ROOT / "lessons").iterdir()):
+        if d.name.startswith("_") or d.name >= date:
+            continue
+        for f in d.glob("*.json"):
+            for p in json.loads(f.read_text("utf-8")).get("parts", []):
+                if p["type"] == "words":
+                    words.update(i["el"] for i in p.get("items", []))
+    return words
+
+
+def check(path: pathlib.Path, tracks, pods):
+    errors, warns = [], []
+    try:
+        L = json.loads(path.read_text("utf-8"))
+    except Exception as e:  # noqa: BLE001
+        return [f"не JSON: {e}"], [], 0, 0
+    date, slot = path.parent.name, path.stem
+    for k in ("date", "slot", "title", "hint", "week", "day", "theme", "parts"):
+        if k not in L:
+            errors.append(f"немає поля {k}")
+    if L.get("date") != date or L.get("slot") != slot:
+        errors.append(f"date/slot {L.get('date')}/{L.get('slot')} не збігаються з шляхом {date}/{slot}")
+    ids = [p.get("id") for p in L.get("parts", [])]
+    if len(ids) != len(set(ids)):
+        errors.append("повторюються id частин")
+    core = bonus = 0
+    known = known_before(date)
+    for i, p in enumerate(L.get("parts", [])):
+        tag = f"{p.get('id')} ({p.get('type')})"
+        if p.get("type") not in TYPES:
+            errors.append(f"{tag}: невідомий тип")
+            continue
+        if not p.get("title"):
+            errors.append(f"{tag}: немає title")
+        kind = p["type"]
+        if kind in ("words", "review"):
+            for it in p.get("items", []):
+                if not it.get("el") or not it.get("uk"):
+                    errors.append(f"{tag}: слово без el/uk: {it}")
+                if kind == "words" and it.get("el") in known:
+                    warns.append(f"{tag}: «{it['el']}» уже було в нових словах раніше")
+        if kind == "words":
+            for it in p.get("items", []):
+                if not it.get("translit"):
+                    warns.append(f"{tag}: «{it.get('el')}» без translit")
+        if kind == "dialogue":
+            for line in p.get("lines", []):
+                if not line.get("el") or line.get("voice") not in ("m", "f"):
+                    errors.append(f"{tag}: репліка без el або voice m/f: {line}")
+        if kind == "questions":
+            for it in p.get("items", []):
+                if not all(it.get(k) for k in ("el", "uk", "answer")):
+                    errors.append(f"{tag}: запитання без el/uk/answer: {it}")
+        if kind == "explain":
+            for line in p.get("lines", []):
+                if not line.get("uk") and not line.get("el"):
+                    errors.append(f"{tag}: порожній рядок пояснення")
+        if kind == "media":
+            m = p.get("media", {})
+            for t in m.get("tracks", [m]):
+                src = t.get("src")
+                if src not in tracks:
+                    errors.append(f"{tag}: трека {src!r} немає в sources/media-*.json")
+                elif abs((t.get("duration") or 0) - (tracks[src].get("duration") or 0)) > 1:
+                    warns.append(f"{tag}: тривалість {src} не збігається зі списком")
+        if kind == "podcast":
+            url = p.get("podcast", {}).get("url")
+            if url not in pods:
+                errors.append(f"{tag}: епізоду {url!r} немає в списках подкастів")
+        sec = part_seconds(p, i)
+        if p.get("bonus"):
+            bonus += sec
+        else:
+            core += sec
+    if not L.get("parts"):
+        errors.append("немає частин")
+    if not (CORE_MIN <= core <= CORE_MAX):
+        warns.append(f"ядро {core / 60:.0f} хв, ціль 25–30")
+    return errors, warns, core, bonus
+
+
+def main():
+    files = []
+    for a in sys.argv[1:] or []:
+        p = pathlib.Path(a)
+        files += sorted(p.glob("*.json")) if p.is_dir() else [p]
+    tracks, pods = media_tracks(), podcasts()
+    bad = False
+    for f in files:
+        errors, warns, core, bonus = check(f, tracks, pods)
+        print(f"{f}: ядро {core / 60:.1f} хв, бонус {bonus / 60:.1f} хв")
+        for e in errors:
+            print("  ПОМИЛКА", e)
+        for w in warns:
+            print("  увага", w)
+        bad |= bool(errors)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()
