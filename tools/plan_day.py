@@ -96,16 +96,42 @@ def program_day(date: str):
 
 
 def shift_ahead(date: str):
-    """Зсуває теки уроків від date (включно) на наступний робочий день, з кінця, щоб не накластись."""
-    for d in sorted((x for x in lesson_dates() if x >= date), reverse=True):
-        new = next_working(d, True)
-        (LESSONS / d).rename(LESSONS / new)
-        for slot in ("am", "pm"):
-            f = LESSONS / new / f"{slot}.json"
-            if f.exists():
-                data = json.loads(f.read_text("utf-8"))
-                data["date"] = new
-                f.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    """Зсуває уроки від date (включно) вперед: i-й урок стає на i-й робочий день після date
+    (вихідні, свята й позначені вихідні пропускаються, порядок не змінюється, два уроки в одну дату не потрапляють).
+    Атомарно: спершу все перевіряємо, потім переносимо через тимчасові теки; при помилці повертаємо як було."""
+    src = sorted(x for x in lesson_dates() if x >= date)
+    targets, d = [], date
+    for _ in src:
+        d = next_working(d, True)
+        targets.append(d)
+    for new in targets:
+        if new not in src and (LESSONS / new).exists():
+            sys.exit(f"ПОМИЛКА: тека lessons/{new} уже є (не урок, що зсувається) — зсув скасовано, нічого не змінено")
+    tmp = {d: LESSONS / f".shift-{d}" for d in src}
+    moved = []
+    try:
+        for d in src:
+            (LESSONS / d).rename(tmp[d])
+            moved.append(d)
+        for d, new in zip(src, targets):
+            tmp[d].rename(LESSONS / new)
+            for slot in ("am", "pm"):
+                f = LESSONS / new / f"{slot}.json"
+                if f.exists():
+                    data = json.loads(f.read_text("utf-8"))
+                    data["date"] = new
+                    f.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    except Exception:
+        # відкат: повертаємо теки на старі місця
+        back = dict(zip(targets, src))
+        for d in moved:
+            if tmp[d].exists():
+                tmp[d].rename(LESSONS / d)
+        for new, d in back.items():
+            if (LESSONS / new).exists() and new not in src and not (LESSONS / d).exists():
+                (LESSONS / new).rename(LESSONS / d)
+        raise
+    for d, new in zip(src, targets):
         print(f"{d} → {new}")
 
 

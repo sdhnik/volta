@@ -153,6 +153,12 @@ class Engine {
     return this.playSeg(offset, autoplay);
   }
 
+  // Чекаємо на перечитування плейлистів не довше 3,5 с, далі граємо те, що вже є
+  waitRefresh() {
+    if (!this.refreshing) return Promise.resolve();
+    return Promise.race([this.refreshing, new Promise((r) => setTimeout(r, 3500))]);
+  }
+
   // Урок не на сьогодні (?date=… для перегляду): лише дивитись, щоб перевірка не писала прогрес.
   // Грає тільки сьогоднішній урок і ?date=sample.
   get locked() {
@@ -294,7 +300,7 @@ class Engine {
     if (this.refreshing) {
       this.setupGain();
       const job = this.refreshing;
-      return job.then(() => {
+      return this.waitRefresh().then(() => {
         if (this.refreshing === job) this.refreshing = null;
         this.play();
       });
@@ -483,7 +489,8 @@ class Engine {
     s.walk = updateWalk(s.date, s.slot, (w) => {
       const prev = w.parts[p.id] || {};
       if (prev.status === 'done' && status !== 'done') return;
-      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, ...(prev.reached !== undefined ? { reached: prev.reached } : {}), ...(p.lt ? { lt: p.lt.lesson } : {}), ...(p.media ? { media: p.media.tracks ? p.media.tracks.map((t) => t.src) : p.media.src } : {}) };
+      // reached −1: частину почато, але жодного слова ще не чули (вступ)
+      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, reached: prev.reached ?? -1, ...(p.lt ? { lt: p.lt.lesson } : {}), ...(p.media ? { media: p.media.tracks ? p.media.tracks.map((t) => t.src) : p.media.src } : {}) };
     });
     // кожна пройдена чи пропущена частина одразу йде в репо
     if (status !== 'partial') syncNowSafe();

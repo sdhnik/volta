@@ -183,7 +183,7 @@ export function App() {
   // stay = лишитися на «Сьогодні» (кнопка Play на картці лише вмикає звук)
   const open = async (slot, partIndex = null, stay = false) => {
     engine.setupGain(); // у межах дотику користувача
-    if (engine.refreshing) await engine.refreshing;
+    await engine.waitRefresh();
     const s = (latestDay || day).sessions[slot];
     if (!s) return;
     if (partIndex !== null) engine.load(s, partIndex, true);

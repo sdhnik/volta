@@ -8,7 +8,8 @@ const json = async (url, opts) => {
   const key = new URL(url, location.href).pathname;
   const cache = await caches.open('volta-data');
   try {
-    const r = await fetch(url, opts);
+    // ледь жива мережа (ліфт, перехід з Wi-Fi на мобільний): за 8 с беремо копію з кешу (Play чекає лише 3,5 с, див. engine.waitRefresh)
+    const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(8000) });
     if (r.status === 404) {
       cache.delete(key);
       throw new Error(`${url}: 404`);

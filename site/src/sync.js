@@ -215,8 +215,14 @@ async function remoteFile(token, path) {
   return { sha: j.sha, data };
 }
 
-// прогулянку в репо записав інший пристрій (старі файли без device вважаємо своїми)
-const foreign = (f, slot) => (slot === 'am' || slot === 'pm') && !!f?.data?.device && f.data.device !== DEVICE && !!f.data.started;
+// Скільки прослухано: секунди в частинах + хвилина за кожну пройдену частину
+const listened = (p) => (p?.parts || []).reduce((t, x) => t + (x.heard || 0) + (x.status === 'done' ? 60 : 0), 0);
+
+// Прогулянку в репо записав інший пристрій, і там прослухано не менше, ніж тут: поступаємось.
+// Якщо тут прослухано більше (телефон після випадкового Play на компʼютері), перезаписуємо.
+// Старі файли без device вважаємо своїми.
+const foreign = (f, slot, body) =>
+  (slot === 'am' || slot === 'pm') && !!f?.data?.device && f.data.device !== DEVICE && !!f.data.started && listened(f.data) >= listened(body);
 
 function httpError(r) {
   const e = new Error(`GitHub ${r.status}`);
@@ -239,7 +245,7 @@ async function pushOne({ key, date, slot }, token, keepalive) {
   };
   if (sha === undefined || rec.foreign) {
     const f = await remoteFile(token, path);
-    if (foreign(f, slot)) return skip(f);
+    if (foreign(f, slot, body)) return skip(f);
     sha = f?.sha ?? null;
   }
   const put = (sha) =>
@@ -257,7 +263,7 @@ async function pushOne({ key, date, slot }, token, keepalive) {
   // файл змінився деінде: якщо його пише інший пристрій, не чіпаємо; інакше свіжий sha й ще раз
   if (r.status === 409 || r.status === 422) {
     const f = await remoteFile(token, path);
-    if (foreign(f, slot)) return skip(f);
+    if (foreign(f, slot, body)) return skip(f);
     r = await put(f?.sha);
   }
   if (!r.ok) throw httpError(r);
