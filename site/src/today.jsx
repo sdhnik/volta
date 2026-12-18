@@ -128,7 +128,7 @@ function Hero({ s, dl, open }) {
   const playingThis = engine.playing && loaded;
   const done = main.filter((p) => partStatus(s.walk, p) === 'done').length;
   const finished = !!s.walk?.finished;
-  const status = finished ? '' : [s.fallback ? 'запасне' : dlLabel(dl), missingLabel(s)].filter(Boolean).join(' · ');
+  const status = finished ? '' : [s.locked ? 'лише перегляд' : s.fallback ? 'запасне' : dlLabel(dl), missingLabel(s)].filter(Boolean).join(' · ');
   const check = needsCheck(s);
   const waiting = finished && pending().some((x) => x.date === s.date && x.slot === s.slot);
   return (

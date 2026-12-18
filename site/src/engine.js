@@ -148,11 +148,25 @@ class Engine {
     this.si = Math.min(si, this.part.segs.length - 1);
     this.error = null;
     this.done = false;
-    if (this.si === 0 && offset === 0 && autoplay) this.markPart('partial');
+    if (this.si === 0 && offset === 0 && autoplay && !this.locked) this.markPart('partial');
     return this.playSeg(offset, autoplay);
   }
 
+  // Урок не на сьогодні (?date=… для перегляду): лише дивитись, щоб перевірка не писала прогрес.
+  // Грає тільки сьогоднішній урок і ?date=sample.
+  get locked() {
+    return !!this.session?.locked;
+  }
+  lockedNote() {
+    this.error = 'Цей урок не на сьогодні: його можна лише переглянути. Для перевірки відкрий ?date=sample';
+    this.emit();
+  }
+
   async playSeg(offset = 0, autoplay = true) {
+    if (autoplay && this.locked) {
+      autoplay = false;
+      this.lockedNote();
+    }
     const token = ++this.token;
     // поки файл готується, play() лише запамʼятовує бажання грати (wantPlay)
     this.loading = true;
@@ -276,6 +290,7 @@ class Engine {
   // ---- керування ----
   play() {
     if (!this.session) return;
+    if (this.locked) return this.lockedNote();
     this.setupGain();
     if (this.loading) {
       this.wantPlay = true;
@@ -380,6 +395,10 @@ class Engine {
     if (v) this.keep.play().catch(() => {});
     else this.keep.pause();
     const s = this.session;
+    if (v && this.locked) {
+      this.audio.pause();
+      return this.lockedNote();
+    }
     if (v && s && !s.walk?.started) {
       saveLessonSnap(s.date, s.slot, s.lesson);
       s.walk = updateWalk(s.date, s.slot, (w) => {
@@ -442,6 +461,7 @@ class Engine {
   }
 
   markPart(status) {
+    if (this.locked) return; // перегляд іншої дати нічого не записує
     const s = this.session;
     const p = this.part;
     if (!s || !p) return;
@@ -459,6 +479,7 @@ class Engine {
   // finished: пройдено ядро (бонус може грати далі, позиція зберігається);
   // ended: дограно до кінця, позицію прибираємо, наступний Play почне спочатку
   markFinished(ended = false) {
+    if (this.locked) return; // перегляд іншої дати нічого не записує
     const s = this.session;
     if (!s) return;
     s.walk = updateWalk(s.date, s.slot, (w) => {
@@ -472,6 +493,7 @@ class Engine {
   }
 
   markHard({ item, t }) {
+    if (this.locked) return; // перегляд іншої дати нічого не записує
     const s = this.session;
     const p = this.part;
     const src = item >= 0 ? (p.items || p.lines || [])[item] : null;
@@ -495,6 +517,7 @@ class Engine {
   }
 
   savePosition(withHeard = false) {
+    if (this.locked) return; // перегляд іншої дати нічого не записує
     const s = this.session;
     if (!s || this.done) return;
     this.lastSave = performance.now();

@@ -57,7 +57,7 @@ async function findLesson(date, slot, index) {
 //   інакше дограємо той, з яким почали (його копія в localStorage), щоб індекси прогресу збігались.
 function pickLesson(date, slot, lesson) {
   const walk = getWalk(date, slot);
-  if (!walk?.started || date.startsWith('_')) return lesson;
+  if (!walk?.started || date.startsWith('_') || date > isoDate(new Date())) return lesson;
   if (isoDate(new Date(walk.started)) < date) {
     resetWalk(date, slot);
     return lesson;
@@ -81,7 +81,9 @@ async function loadDay(date) {
     const parts = await buildPlaylist(lesson, audioIndex, lt);
     const missing = parts.reduce((n, p) => n + (p.missing || 0), 0);
     // прогрес пишемо на сьогоднішню дату, навіть якщо плейлист запасний
-    sessions[slot] = { date, slot, lt, lesson, key: lessonKey(lesson), parts, missing, fallback: found.fallback, sourceDate: found.date, walk: getWalk(date, slot) };
+    // грає лише сьогоднішній урок і пробний ?date=sample; інші дати тільки для перегляду
+    const locked = !date.startsWith('_') && date !== isoDate(new Date());
+    sessions[slot] = { date, slot, lt, lesson, key: lessonKey(lesson), locked, parts, missing, fallback: found.fallback, sourceDate: found.date, walk: getWalk(date, slot) };
   }
   // розмова з Claude: бриф на день (якщо є) і правила
   const talk = await loadTalk(date);
