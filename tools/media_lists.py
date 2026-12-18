@@ -24,9 +24,13 @@ def raw(path, ref=None):
 
 def loudness():
     """loudness.json з volta-media (Action «Гучність треків»): шлях → {lufs, peak}."""
+    # loudness.json поки лежить лише в бічній гілці volta-media; щойно з'явиться в main, береться звідти
     for ref in (None, "claude/project-thread-9hdkia"):
         try:
-            return raw("loudness.json", ref)
+            data = raw("loudness.json", ref)
+            if ref:
+                print(f"увага: loudness.json узято з гілки {ref}, перенеси його в main volta-media")
+            return data
         except subprocess.CalledProcessError:
             pass
     print("loudness.json не знайдено: треки без gain")

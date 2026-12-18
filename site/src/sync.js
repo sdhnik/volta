@@ -11,6 +11,17 @@ const REPO = 'sdhnik/volta';
 const API = `https://api.github.com/repos/${REPO}`;
 const BUILD = typeof __BUILD__ !== 'undefined' ? __BUILD__ : 'dev';
 
+// Ідентифікатор пристрою: прогулянку, яку вже пише інший пристрій (телефон), цей не перезаписує
+const DEVICE = (() => {
+  try {
+    let d = localStorage.getItem('volta.device');
+    if (!d) localStorage.setItem('volta.device', (d = Math.random().toString(36).slice(2, 10)));
+    return d;
+  } catch {
+    return 'unknown';
+  }
+})();
+
 // ---- токен ----
 // volta.gh = { token, expires: 'YYYY-MM-DD' | null, ok: <час перевірки> }
 export function getGh() {
@@ -133,6 +144,7 @@ export function buildProgress(date, slot, w, lesson) {
     if (!list || !heardPart(st)) continue;
     list.forEach((it, i) => {
       const n = back.filter((h) => h.item === i).reduce((t, h) => t + (h.count || 1), 0);
+      if (!n && !heardItem(st, i)) return;
       const c = w.checked ? (w.check?.[`${p.id}:${i}`] ? 'hard' : 'ok') : undefined;
       items.push({ part: p.id, item: i, el: it.el, uk: it.uk, ...(n ? { back: n } : {}), ...(c ? { check: c } : {}) });
     });
@@ -148,6 +160,7 @@ export function buildProgress(date, slot, w, lesson) {
     checked: w.checked || null,
     parts,
     items,
+    device: DEVICE,
     app: BUILD,
     saved: new Date().toISOString(),
   };
@@ -169,7 +182,7 @@ function buildTalk(date, w) {
     good: s.good || [],
     next: s.next || [],
     opened: w.opened || null,
-    raw: w.raw || '',
+    // сирий текст розмови лишається на телефоні: репо публічне
     app: BUILD,
     saved: new Date().toISOString(),
   };
@@ -177,6 +190,9 @@ function buildTalk(date, w) {
 
 // частину чули, якщо вона пройдена або в ній є прослухані секунди
 export const heardPart = (st) => !!st && (st.status === 'done' || st.status === 'partial' || st.heard > 5);
+// слово чи репліку чули: частина пройдена до кінця або ти дійшов до цього елемента
+// (старі записи без reached рахуються як раніше — уся частина)
+export const heardItem = (st, i) => !!st && (st.status === 'done' || (st.reached !== undefined ? i <= st.reached : heardPart(st)));
 
 const b64 = (str) => {
   const bytes = new TextEncoder().encode(str);
@@ -185,12 +201,22 @@ const b64 = (str) => {
   return btoa(bin);
 };
 
-async function fileSha(token, path) {
+// Файл прогресу в репо: { sha, data } або null, якщо його немає
+async function remoteFile(token, path) {
   const r = await gh(token, `/contents/${path}?ref=main`);
   if (r.status === 404) return null;
   if (!r.ok) throw httpError(r);
-  return (await r.json()).sha;
+  const j = await r.json();
+  let data = null;
+  try {
+    const bin = atob((j.content || '').replace(/\n/g, ''));
+    data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+  } catch {}
+  return { sha: j.sha, data };
 }
+
+// прогулянку в репо записав інший пристрій (старі файли без device вважаємо своїми)
+const foreign = (f, slot) => (slot === 'am' || slot === 'pm') && !!f?.data?.device && f.data.device !== DEVICE && !!f.data.started;
 
 function httpError(r) {
   const e = new Error(`GitHub ${r.status}`);
@@ -207,7 +233,15 @@ async function pushOne({ key, date, slot }, token, keepalive) {
   const path = `progress/${key}.json`;
   const rec = getRec(key);
   let sha = rec.sha;
-  if (sha === undefined) sha = await fileSha(token, path);
+  const skip = (f) => {
+    setRec(key, { rev, sha: f.sha, at: new Date().toISOString(), foreign: f.data.device });
+    return 'foreign';
+  };
+  if (sha === undefined || rec.foreign) {
+    const f = await remoteFile(token, path);
+    if (foreign(f, slot)) return skip(f);
+    sha = f?.sha ?? null;
+  }
   const put = (sha) =>
     gh(token, `/contents/${path}`, {
       method: 'PUT',
@@ -220,8 +254,12 @@ async function pushOne({ key, date, slot }, token, keepalive) {
       }),
     });
   let r = await put(sha);
-  // файл змінився деінде (інший пристрій чи браузер): беремо свіжий sha й пишемо ще раз
-  if (r.status === 409 || r.status === 422) r = await put(await fileSha(token, path));
+  // файл змінився деінде: якщо його пише інший пристрій, не чіпаємо; інакше свіжий sha й ще раз
+  if (r.status === 409 || r.status === 422) {
+    const f = await remoteFile(token, path);
+    if (foreign(f, slot)) return skip(f);
+    r = await put(f?.sha);
+  }
   if (!r.ok) throw httpError(r);
   const res = await r.json();
   setRec(key, { rev, sha: res.content?.sha, at: new Date().toISOString() });
@@ -244,8 +282,12 @@ export function syncNow({ keepalive = false } = {}) {
       const list = pending();
       if (!token || !list.length) return;
       if (!navigator.onLine) return setState({ error: { kind: 'net', msg: 'Немає інтернету', at: new Date().toISOString() } });
-      for (const item of list) await pushOne(item, token, keepalive);
-      setState({ at: new Date().toISOString(), error: null });
+      let other = 0;
+      for (const item of list) if ((await pushOne(item, token, keepalive)) === 'foreign') other++;
+      setState({
+        at: new Date().toISOString(),
+        error: other ? { kind: 'other', msg: 'Цю прогулянку вже записує інший пристрій, тут прогрес не відправлено', at: new Date().toISOString() } : null,
+      });
     } catch (e) {
       console.warn('синхронізація', e);
       const kind = e.kind || (e instanceof TypeError ? 'net' : 'other');

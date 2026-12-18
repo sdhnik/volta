@@ -38,7 +38,7 @@ function TokenForm({ onDone }) {
     <div class="box" style="gap:12px">
       <ol class="steps">
         <li>Відкрий <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">новий fine-grained токен</a> на GitHub.</li>
-        <li>Expiration: до року. Repository access: <b>Only select repositories → sdhnik/volta</b>.</li>
+        <li>Expiration: до року. Repository access: <b>Only select repositories → sdhnik/volta і sdhnik/volta-media</b> (з volta-media грають треки).</li>
         <li>Permissions → Repository → <b>Contents: Read and write</b>. Більше нічого.</li>
         <li>Generate token, скопіюй і встав сюди.</li>
       </ol>

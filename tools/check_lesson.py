@@ -144,6 +144,8 @@ def check(path: pathlib.Path, tracks, pods):
             for line in p.get("lines", []):
                 if not line.get("el") or line.get("voice") not in ("m", "f"):
                     errors.append(f"{tag}: репліка без el або voice m/f: {line}")
+                elif not line.get("uk"):
+                    warns.append(f"{tag}: репліка без перекладу uk: «{line['el']}»")
         if kind == "questions":
             for it in p.get("items", []):
                 if not all(it.get(k) for k in ("el", "uk", "answer")):
@@ -185,15 +187,45 @@ def missing_audio(path: pathlib.Path):
     return [f"{v} {sp}: {t}" for v, sp, t in dict.fromkeys(jobs) if card_id(v, sp, t) not in AUDIO]
 
 
+def check_talk(path: pathlib.Path):
+    """Бриф розмови lessons/<дата>/talk.json (формат у docs/daily-run.md)."""
+    errors = []
+    try:
+        T = json.loads(path.read_text("utf-8"))
+    except Exception as e:  # noqa: BLE001
+        return [f"не JSON: {e}"]
+    for k in ("date", "title_el", "title_uk", "parts", "brief"):
+        if not T.get(k):
+            errors.append(f"немає поля {k}")
+    if T.get("date") and T["date"] != path.parent.name:
+        errors.append(f"date {T['date']} не збігається з текою {path.parent.name}")
+    brief = T.get("brief") or ""
+    if brief and not brief.startswith("ΒΡΙΦ VOLTA"):
+        errors.append("brief має починатися з «ΒΡΙΦ VOLTA»")
+    if brief and "ПОЧАТОК:" not in brief:
+        errors.append("у brief немає рядка «ПОЧАТОК: …»")
+    for i, part in enumerate(T.get("parts") or []):
+        if part.get("kind") not in ("about", "story", "scene", "repeat") or not part.get("title"):
+            errors.append(f"частина {i + 1}: kind about/story/scene/repeat і title обовʼязкові")
+    return errors
+
+
 def main():
     audio = "--audio" in sys.argv
     files = []
     for a in [x for x in sys.argv[1:] if not x.startswith("--")]:
         p = pathlib.Path(a)
-        files += sorted(x for x in p.glob("*.json") if x.stem in ("am", "pm")) if p.is_dir() else [p]
+        files += sorted(x for x in p.glob("*.json") if x.stem in ("am", "pm", "talk")) if p.is_dir() else [p]
     tracks, pods = media_tracks(), podcasts()
     bad = False
     for f in files:
+        if f.stem == "talk":
+            errors = check_talk(f)
+            print(f"{f}: бриф розмови")
+            for e in errors:
+                print("  ПОМИЛКА", e)
+            bad |= bool(errors)
+            continue
         errors, warns, core, bonus = check(f, tracks, pods)
         if audio:
             miss = missing_audio(f)

@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { updateWalk } from './store.js';
-import { heardPart, syncSoon } from './sync.js';
+import { heardItem, heardPart, syncSoon } from './sync.js';
 import { Back, Book, Chat, Flag } from './icons.jsx';
 
 // Що питати в перевірці: слова й репліки з частин, які ти чув (без LT і подкастів)
@@ -9,10 +9,11 @@ export function checkItems(s) {
   const phrases = [];
   for (const p of s?.parts || []) {
     if (!heardPart(s.walk?.parts?.[p.id])) continue;
+    const st = s.walk?.parts?.[p.id];
     if (p.type === 'words' || p.type === 'review')
-      (p.items || []).forEach((it, i) => words.push({ key: `${p.id}:${i}`, part: p.id, i, el: it.el, uk: it.uk }));
+      (p.items || []).forEach((it, i) => heardItem(st, i) && words.push({ key: `${p.id}:${i}`, part: p.id, i, el: it.el, uk: it.uk }));
     if (p.type === 'dialogue')
-      (p.lines || []).forEach((it, i) => phrases.push({ key: `${p.id}:${i}`, part: p.id, i, el: it.el, uk: it.uk }));
+      (p.lines || []).forEach((it, i) => heardItem(st, i) && phrases.push({ key: `${p.id}:${i}`, part: p.id, i, el: it.el, uk: it.uk }));
   }
   return { words, phrases, total: words.length + phrases.length };
 }

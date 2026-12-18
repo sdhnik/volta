@@ -161,7 +161,7 @@ function Hero({ s, dl, open }) {
           <span><b>{fmtMin(sum(main))}</b> хв{bonus.length ? ` + бонус ${fmtMin(sum(bonus))}` : ''}</span>
         </div>
         )}
-        {!finished && <button class="play-big" aria-label={playingThis ? 'Пауза' : `Слухати: ${name.toLowerCase()}`}
+        {!finished && !s.locked && <button class="play-big" aria-label={playingThis ? 'Пауза' : `Слухати: ${name.toLowerCase()}`}
           onClick={(e) => {
             e.stopPropagation();
             if (loaded && !engine.done) engine.toggle();

@@ -11,6 +11,8 @@
   python tools/plan_day.py ДАТА               довідка JSON на дату (за замовчуванням сьогодні, Нікосія)
   python tools/plan_day.py ДАТА --update-dates перерахувати from/to тем у program.json від цього дня
   --assume-walked                              вважати попередні уроки пройденими (пробний запуск наперед)
+  python tools/plan_day.py ДАТА --shift-ahead  зсунути уроки, написані наперед (від ДАТИ), на робочий день уперед,
+                                               щоб звільнити ДАТУ для повтору (див. shift_ahead у довідці)
 """
 import datetime as dt
 import json
@@ -73,19 +75,38 @@ def walked(date: str, slot="am") -> bool:
 
 
 def program_day(date: str):
-    """(номер дня, дата уроку для повтору або None, дата попереднього уроку)."""
+    """(номер дня, дата уроку для повтору або None, дата попереднього уроку, чи треба зсунути уроки наперед).
+
+    Урок на дату вже може бути написаний наперед (тиждень 1). Якщо попередній ранок не почато,
+    цей урок іде на день пізніше: shift_ahead = True, а сьогодні повтор."""
+    before = [d for d in lesson_dates() if d < date]
+    prev = before[-1] if before else None
+    lesson = (read(LESSONS / prev / "am.json") or {}) if prev else {}
+    n = lesson.get("day", 1)
     own = read(LESSONS / date / "am.json")
     if own and own.get("day") and not own.get("trial"):
-        return own["day"], own.get("repeat_of"), None
-    before = [d for d in lesson_dates() if d < date]
-    if not before:
-        return 1, None, None
-    prev = before[-1]
-    lesson = read(LESSONS / prev / "am.json") or {}
-    n = lesson.get("day", 1)
+        if prev and own["day"] > n and not walked(prev):
+            return n, lesson.get("repeat_of") or prev, prev, True
+        return own["day"], own.get("repeat_of"), prev, False
+    if not prev:
+        return 1, None, None, False
     if walked(prev):
-        return n + 1, None, prev
-    return n, lesson.get("repeat_of") or prev, prev
+        return n + 1, None, prev, False
+    return n, lesson.get("repeat_of") or prev, prev, False
+
+
+def shift_ahead(date: str):
+    """Зсуває теки уроків від date (включно) на наступний робочий день, з кінця, щоб не накластись."""
+    for d in sorted((x for x in lesson_dates() if x >= date), reverse=True):
+        new = next_working(d, True)
+        (LESSONS / d).rename(LESSONS / new)
+        for slot in ("am", "pm"):
+            f = LESSONS / new / f"{slot}.json"
+            if f.exists():
+                data = json.loads(f.read_text("utf-8"))
+                data["date"] = new
+                f.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
+        print(f"{d} → {new}")
 
 
 def locate(n: int):
@@ -182,7 +203,13 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     date = args[0] if args else dt.datetime.now(ZoneInfo("Asia/Nicosia")).date().isoformat()
     working = is_working(date)
-    n, repeat_of, prev = program_day(date)
+    n, repeat_of, prev, ahead = program_day(date)
+    if "--shift-ahead" in sys.argv:
+        if not ahead:
+            print("зсувати нічого: урок на цю дату не випереджає програму")
+            return
+        shift_ahead(date)
+        return
     if "--update-dates" in sys.argv:
         update_dates(date if is_working(date, False) else next_working(date), n)
         print("дати тем оновлено від дня", n)
@@ -198,6 +225,7 @@ def main():
         "why_not": None if working else ("вихідний (позначено)" if is_off(date) else "до старту програми" if date < PROGRAM["start"] else "субота/неділя чи свято"),
         "day": n,
         "repeat_of": repeat_of,
+        "shift_ahead": ahead,
         "previous_lesson": prev,
         "previous_walked": {"am": walked(prev), "pm": walked(prev, "pm")} if prev else None,
         "week": week,

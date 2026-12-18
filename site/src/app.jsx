@@ -148,8 +148,9 @@ export function App() {
     const failed = await prefetch(urls, (done, total, failed) => (!quiet || failed) && setDl({ state: 'loading', done, total, failed }));
     lastDl = failed ? 'partial' : 'ready';
     setDl({ state: failed ? 'partial' : 'ready', done: urls.length - failed, total: urls.length, failed });
-    // старі дні прибираємо, лише коли все нове вже на телефоні
-    if (!failed && navigator.onLine) cleanup(urls);
+    // старі дні прибираємо завжди, коли є інтернет: аудіо поточних плейлистів лишається,
+    // а один недоступний трек не тримає на телефоні десятки мегабайт минулих днів
+    if (navigator.onLine) cleanup(urls);
   };
 
   useEffect(() => {

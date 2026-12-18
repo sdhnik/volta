@@ -17,7 +17,7 @@
   * пропущене не змінює нічого: картка лишається на свою дату.
 
 Темп нових слів: старт words_per_day.start; після кожного завершеного тижня програми
-частка «важко» < hard_low додає step, > hard_high знімає step, у межах min…max.
+частка «важко» серед слів (частини words і review, без реплік діалогів) < hard_low додає step, > hard_high знімає step, у межах min…max.
 
 Запуск:
   python tools/cards.py              перерахувати state/cards.json
@@ -27,6 +27,7 @@ import datetime as dt
 import json
 import pathlib
 import sys
+from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROGRESS = ROOT / "progress"
@@ -125,15 +126,17 @@ def build():
                 if c["level"] == LEARNED:
                     c["learned"] = True
             c["last"] = date
-            w = (day(date) - start).days // 7 + 1
-            stat = by_week.setdefault(w, [0, 0])
-            stat[0] += 1
-            stat[1] += hard
+            # темп нових слів рахуємо лише за словами: репліки діалогів рідко позначають «важко»
+            if kinds.get(it.get("part")) in ("words", "review"):
+                w = (day(date) - start).days // 7 + 1
+                stat = by_week.setdefault(w, [0, 0])
+                stat[0] += 1
+                stat[1] += hard
 
     # темп нових слів за завершеними тижнями
     wp = PACE["words_per_day"]
     words = wp["start"]
-    today = dt.date.today()
+    today = dt.datetime.now(ZoneInfo("Asia/Nicosia")).date()  # нічний запуск о 2:47 за Нікосією, не UTC
     current_week = (today - start).days // 7 + 1
     history = []
     for w in sorted(by_week):

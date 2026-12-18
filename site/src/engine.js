@@ -442,8 +442,11 @@ class Engine {
     console.warn('помилка відтворення', seg?.src, this.audio.error);
     if (!seg) return;
     if (seg.external) {
-      this.error = seg.role === 'lt' ? 'Урок LT не грає: перевір інтернет' : 'Епізод не грає: перевір інтернет';
+      this.error = seg.role === 'lt' ? 'Урок LT не грає: перевір інтернет' : seg.role === 'media' ? 'Трек не грає: перевір інтернет' : 'Епізод не грає: перевір інтернет';
       this.emit();
+      // прогулянка не стоїть: якщо за кілька секунд нічого не змінилось, переходимо до наступної частини
+      const token = this.token;
+      if (this.wantPlay || this.playing) setTimeout(() => token === this.token && this.error && this.nextPart(false), 4000);
       return;
     }
     // зламаний файл фрази не повинен зупиняти прогулянку
@@ -480,7 +483,7 @@ class Engine {
     s.walk = updateWalk(s.date, s.slot, (w) => {
       const prev = w.parts[p.id] || {};
       if (prev.status === 'done' && status !== 'done') return;
-      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, ...(p.lt ? { lt: p.lt.lesson } : {}), ...(p.media ? { media: p.media.tracks ? p.media.tracks.map((t) => t.src) : p.media.src } : {}) };
+      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, ...(prev.reached !== undefined ? { reached: prev.reached } : {}), ...(p.lt ? { lt: p.lt.lesson } : {}), ...(p.media ? { media: p.media.tracks ? p.media.tracks.map((t) => t.src) : p.media.src } : {}) };
     });
     // кожна пройдена чи пропущена частина одразу йде в репо
     if (status !== 'partial') syncNowSafe();
@@ -532,9 +535,12 @@ class Engine {
     if (!s || this.done) return;
     this.lastSave = performance.now();
     const p = this.part;
+    const item = this.seg?.item ?? -1;
     s.walk = updateWalk(s.date, s.slot, (w) => {
       if (w.ended) return;
       w.position = { part: this.pi, seg: this.si, t: Math.round(this.audio.currentTime || 0) };
+      // до якого слова чи репліки дійшли: картки рахуються лише до нього (sync.js, heardItem)
+      if (p && item >= 0 && (this.playing || this.wantPlay) && !(w.parts[p.id]?.reached >= item)) w.parts[p.id] = { status: 'partial', ...w.parts[p.id], reached: item };
       if (withHeard && p && this.heard) {
         const prev = w.parts[p.id] || { status: 'partial' };
         w.parts[p.id] = { ...prev, heard: (prev.heard || 0) + Math.round(this.heard) };
