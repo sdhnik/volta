@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { isoDate, loadAudioIndex, loadCards, loadLesson, loadLessonIndex, loadLT, loadProgram } from './data.js';
+import { isoDate, loadTalk, loadTalkRules, loadAudioIndex, loadCards, loadLesson, loadLessonIndex, loadLT, loadProgram } from './data.js';
 import { buildPlaylist, urlsOf } from './timeline.js';
 import { cleanup, persistStorage, prefetch } from './offline.js';
 import { getWalk, onWalkChange } from './store.js';
@@ -12,6 +12,7 @@ import { CheckScreen } from './check.jsx';
 import { Progress } from './progress.jsx';
 import { onSync, syncNow } from './sync.js';
 import { Logo } from './icons.jsx';
+import { TalkScreen } from './talk.jsx';
 
 // ?date=2026-12-21 або ?date=sample: відкрити інший день (для перевірки)
 function currentDate() {
@@ -60,7 +61,10 @@ async function loadDay(date) {
     // прогрес пишемо на сьогоднішню дату, навіть якщо плейлист запасний
     sessions[slot] = { date, slot, lt, lesson: found.lesson, parts, fallback: found.fallback, sourceDate: found.date, walk: getWalk(date, slot) };
   }
-  return { date, sessions, lt, program, cards, built: index.built };
+  // розмова з Claude: бриф на день (якщо є) і правила
+  const talk = await loadTalk(date);
+  const talkRules = talk ? await loadTalkRules() : null;
+  return { date, sessions, lt, program, cards, talk, talkRules, built: index.built };
 }
 
 let loadedDate = null;
@@ -154,6 +158,7 @@ export function App() {
   } else if (route[0] === 'settings') screen = <Settings day={day} reload={reload} />;
   else if (route[0] === 'check' && day.sessions[route[1]]) screen = <CheckScreen key={route[1]} s={day.sessions[route[1]]} />;
   else if (route[0] === 'progress') screen = <Progress date={day.date} program={day.program} cards={day.cards} />;
+  else if (route[0] === 'talk') screen = <TalkScreen date={day.date} talk={day.talk} />;
   else if (route[0] === 'program') screen = <Program program={day.program} date={day.date} />;
   else screen = <Today day={day} dl={dl} open={open} />;
 

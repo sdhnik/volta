@@ -3,6 +3,10 @@
 Читає progress/<дата>-<am|pm>.json (файли з "_" на початку пробні, -off.json — вихідні)
 і пише state/cards.json. Ключ картки — грецький текст (el).
 
+Розмова з Claude (progress/<дата>-talk.json): правильні фрази з errors і doubts з mine: true
+стають картками kind "talk" (одразу «важко»: повтор завтра); нові слова з words — картки kind "word".
+У talk-карток uk порожній, а note = пояснення помилки: переклад пише Claude, коли кладе їх у плейлист.
+
 Правила (program.json → pace):
   * картка з'являється, коли слово чи репліку вперше почуто;
   * «важко» («назад» у дорозі або позначка в перевірці) повертає рівень 0 і повтор на завтра;
@@ -47,8 +51,9 @@ def load_progress():
             continue
         data = json.loads(p.read_text("utf-8"))
         files.append(data)
-    # ранок раніше за вечір
-    files.sort(key=lambda d: (d.get("date", ""), 0 if d.get("slot") == "am" else 1))
+    # ранок, вечір, потім розмова
+    order = {"am": 0, "pm": 1, "talk": 2}
+    files.sort(key=lambda d: (d.get("date", ""), order.get(d.get("slot"), 1)))
     return files
 
 
@@ -61,12 +66,38 @@ def off_days():
     return out
 
 
+def talk_cards(cards, prog):
+    """Картки з підсумку розмови: помилки (і сумнівні, позначені «моя помилка») та нові слова."""
+    date = prog["date"]
+    phrases = [(e.get("right"), e.get("why", "")) for e in prog.get("errors", [])]
+    phrases += [(d.get("maybe"), "") for d in prog.get("doubts", []) if d.get("mine")]
+    for el, why in phrases:
+        if not el:
+            continue
+        c = cards.get(el)
+        if c is None:
+            c = cards[el] = {"uk": "", "kind": "talk", "added": date, "level": 0, "due": date, "seen": 0, "hard": 0}
+        if why:
+            c["note"] = why
+        c["hard"] += 1
+        c["level"] = 0
+        c["due"] = plus(date, 1)
+        c.pop("learned", None)
+    for w in prog.get("words", []):
+        el = w.get("el")
+        if el and el not in cards:
+            cards[el] = {"uk": w.get("uk", ""), "kind": "word", "added": date, "level": 0, "due": plus(date, 1), "seen": 0, "hard": 0}
+
+
 def build():
     cards = {}
     by_week = {}  # тиждень програми → [усього, важко]
     start = day(PROGRAM["start"])
     for prog in load_progress():
         date = prog["date"]
+        if prog.get("slot") == "talk":
+            talk_cards(cards, prog)
+            continue
         kinds = {p["id"]: p["type"] for p in prog.get("parts", [])}
         for it in prog.get("items", []):
             el = it.get("el")
@@ -116,7 +147,7 @@ def build():
         "fields": {
             "level": "0–6; 6 = вивчено",
             "due": "дата наступного повторення",
-            "kind": "word — слово, phrase — репліка діалогу",
+            "kind": "word — слово, phrase — репліка діалогу, talk — виправлена фраза з розмови з Claude (note = чому)",
         },
         "pace": {"words_per_day": words, "weeks": history},
         "off": sorted(off_days()),
@@ -137,7 +168,7 @@ if __name__ == "__main__":
     if "--due" in sys.argv:
         date = sys.argv[sys.argv.index("--due") + 1]
         for el, c in due(state, date, PACE["evening_review_max"]):
-            print(f"{c['due']}  р{c['level']}  {el}  —  {c['uk']}")
+            print(f"{c['due']}  р{c['level']}  {el}  —  {c['uk'] or '(переклад напиши сам) ' + c.get('note', '')}")
         sys.exit(0)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", "utf-8")

@@ -234,3 +234,37 @@ input.val { color-scheme: dark; min-height: 32px; }
 .gate { border: 1.5px dashed var(--line); border-radius: 18px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
 .exam-ic { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; }
 .due { flex: none; display: flex; align-items: center; gap: 6px; background: var(--card2); border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 700; }
+
+/* Розмова з Claude */
+.talk { background: var(--card); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.talk .lbl, .lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+.talk .dim, .dim { color: var(--muted); font-weight: 500; }
+.talk-head { display: flex; align-items: center; gap: 10px; }
+.talk-head .txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.talk-head b { font-size: 16px; font-weight: 800; }
+.talk-head .txt span { font-size: 12px; font-weight: 500; color: var(--muted); }
+.talk-ic { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--text); display: flex; align-items: center; justify-content: center; }
+.talk-n { flex: none; font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+.talk-title { font-size: 20px; line-height: 1.2; font-weight: 800; }
+.talk-parts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.talk-parts li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: var(--card2); border-radius: 14px; }
+.talk-parts .txt { display: flex; flex-direction: column; gap: 2px; font-size: 16px; line-height: 1.3; font-weight: 700; }
+.talk-num { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #5A5A5A; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips > span { background: var(--card2); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; }
+.talk-start { min-height: 52px; border-radius: 999px; border: 0; background: var(--text); color: var(--ink) !important; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 800; }
+.talk-hint { font-size: 12px; line-height: 1.4; font-weight: 500; color: var(--muted); text-align: center; }
+.talk-paste { min-height: 48px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 12px; font-weight: 700; }
+.talk-raw { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 14px 16px; color: #E6E6E6; font: 500 12px/1.6 ui-monospace, Menlo, monospace; resize: vertical; margin-top: -10px; }
+.talk-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.talk-stats > div { background: var(--card); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.talk-stats b { font-size: 28px; line-height: 1.1; font-weight: 800; }
+.talk-stats span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.talk-h { margin: 4px 0 0; font-size: 20px; font-weight: 800; }
+.talk-list { margin: -6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.talk-list li { display: flex; flex-direction: column; gap: 4px; background: var(--card); border-radius: 16px; padding: 12px 14px; font-size: 12px; }
+.talk-list li b { font-size: 16px; font-weight: 800; }
+.talk-list li.doubt { flex-direction: row; align-items: center; gap: 12px; }
+.talk-list li.doubt .txt { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.mine { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); min-width: 64px; min-height: 44px; justify-content: center; }
+.mine input { width: 24px; height: 24px; margin: 0; accent-color: #FFFFFF; }

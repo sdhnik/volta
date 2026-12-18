@@ -1,0 +1,192 @@
+// Розмова з Claude: картка на «Сьогодні» (бриф, «Почати розмову») і екран «Підсумок розмови».
+// Бриф пише Claude у lessons/<дата>/talk.json; підсумок іде в progress/<дата>-talk.json.
+import { useState } from 'preact/hooks';
+import { getWalk, updateWalk } from './store.js';
+import { syncSoon } from './sync.js';
+import { parseSummary, talkText } from './talk.js';
+import { Back, Check, Chevron, Headphones, Mic } from './icons.jsx';
+
+const CLAUDE_URL = 'https://claude.ai/new';
+
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // запасний шлях для старих браузерів
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }
+}
+
+const score = (w) => w?.summary?.scoreN;
+
+export function TalkCard({ talk, rules, date }) {
+  const [copied, setCopied] = useState(false);
+  const w = getWalk(date, 'talk');
+  if (w?.saved) {
+    const s = score(w);
+    return (
+      <a class="row" href="#/talk" style="padding:12px 16px 12px 12px;text-decoration:none">
+        <span class="ic done"><Check size={17} /></span>
+        <span class="txt">
+          <span class="t1" style="font-weight:700">Розмова з Claude{s ? ` · ${s[0]} з ${s[1]}` : ''}</span>
+          <span class="t2">{w.summary?.errors?.length || 0} помилок у картки · {w.summary?.topic || talk.title_uk}</span>
+        </span>
+        <Chevron size={18} color="#B5B5B5" />
+      </a>
+    );
+  }
+  const start = async () => {
+    const ok = await copy(talkText(rules, talk));
+    setCopied(ok ? 'ok' : 'fail');
+    updateWalk(date, 'talk', (x) => { x.opened ||= new Date().toISOString(); });
+    if (ok) window.open(CLAUDE_URL, '_blank', 'noopener');
+  };
+  return (
+    <section class="talk" aria-label="Розмова з Claude">
+      <div class="talk-head">
+        <span class="talk-ic"><Headphones size={18} color="#111111" /></span>
+        <div class="txt">
+          <b>Розмова з Claude{talk.trial ? ' · проба' : ''}</b>
+          <span>{talk.trial ? '' : 'Після прогулянки · '}у навушниках · {talk.minutes || '10–15'} хв</span>
+        </div>
+        {talk.week_n && <span class="talk-n">{talk.week_n}<br />цього тижня</span>}
+      </div>
+      <span class="talk-title"><span lang="el">{talk.title_el}</span>{talk.title_uk && <span class="dim"> · {talk.title_uk}</span>}</span>
+      <ol class="talk-parts">
+        {(talk.parts || []).map((p, i) => (
+          <li key={i}>
+            <span class="talk-num">{i + 1}</span>
+            <span class="txt"><span class="lbl">{p.title}</span><span>{p.text}</span></span>
+          </li>
+        ))}
+      </ol>
+      {talk.watch?.length > 0 && (
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span class="lbl">Claude стежитиме за</span>
+          <div class="chips">{talk.watch.map((x) => <span key={x}>{x}</span>)}</div>
+        </div>
+      )}
+      <button class="talk-start" onClick={start}><Mic size={18} color="#111111" width={2.2} />Почати розмову</button>
+      <span class="talk-hint">
+        {copied === 'fail'
+          ? 'Не вдалося скопіювати. Спробуй ще раз.'
+          : copied
+            ? 'Скопійовано. Встав у новий чат і надішли текстом. Голос вмикай, коли Claude привітається грецькою.'
+            : 'Volta скопіює правила й бриф і відкриє Claude. Встав, надішли текстом, потім вмикай голос.'}
+      </span>
+      <a class="btn ghost talk-paste" href="#/talk">Вставити підсумок</a>
+    </section>
+  );
+}
+
+export function TalkScreen({ date, talk }) {
+  const w = getWalk(date, 'talk');
+  const [raw, setRaw] = useState(w?.raw || '');
+  const [mine, setMine] = useState(() => new Set(w?.mine || []));
+  const [msg, setMsg] = useState('');
+  const sum = parseSummary(raw);
+
+  const paste = async () => {
+    try {
+      const t = await navigator.clipboard.readText();
+      if (!t) return setMsg('Буфер порожній: скопіюй блок у Claude.');
+      setRaw(t);
+      setMsg(parseSummary(t) ? '' : 'У скопійованому тексті немає блоку «ПІДСУМОК VOLTA».');
+    } catch {
+      setMsg('Немає доступу до буфера: встав текст у поле нижче.');
+    }
+  };
+  const flip = (i) => setMine((m) => {
+    const n = new Set(m);
+    n.has(i) ? n.delete(i) : n.add(i);
+    return n;
+  });
+  const save = () => {
+    updateWalk(date, 'talk', (x) => {
+      x.started ||= new Date().toISOString();
+      x.raw = raw;
+      x.summary = sum;
+      x.mine = [...mine].sort();
+      x.saved = new Date().toISOString();
+      x.topic = talk?.title_uk || sum.topic;
+    });
+    syncSoon(0);
+    location.hash = '#/';
+  };
+
+  return (
+    <div class="screen" style="gap:18px">
+      <header class="pl-head">
+        <a href="#/" class="circle" aria-label="Назад"><Back size={20} /></a>
+        <div class="pl-title"><b>Підсумок розмови</b><span class="sub">{talk?.title_uk ? `Розмова з Claude · ${talk.title_uk}` : 'Розмова з Claude'}</span></div>
+        <span style="width:48px;height:48px" />
+      </header>
+      <button class="btn ghost" onClick={paste} style="display:flex;align-items:center;justify-content:center;gap:8px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1" /><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2" /></svg>
+        Вставити з буфера
+      </button>
+      {msg && <span class="talk-hint" role="status">{msg}</span>}
+      <label class="lbl" for="talk-raw">Текст від Claude</label>
+      <textarea id="talk-raw" class="talk-raw" rows={sum ? 3 : 8} value={raw} placeholder="ПІДСУМОК VOLTA…" onInput={(e) => setRaw(e.currentTarget.value)} />
+      {raw && !sum && <span class="talk-hint">Блок «ПІДСУМОК VOLTA» не знайдено. Напиши Claude «підсумок» і скопіюй його відповідь.</span>}
+      {sum && (
+        <>
+          <div class="talk-stats">
+            <div><b>{sum.scoreN ? `${sum.scoreN[0]} з ${sum.scoreN[1]}` : '—'}</b><span>оцінка</span></div>
+            <div><b>{sum.partsN ? `${sum.partsN[0]} з ${sum.partsN[1]}` : '—'}</b><span>частини</span></div>
+            <div><b>{sum.errors.length}</b><span>помилок</span></div>
+          </div>
+          {sum.topic && <span class="talk-hint" style="text-align:left">Тема: {sum.topic}</span>}
+          <h2 class="talk-h">Помилки → картки</h2>
+          {sum.errors.length ? (
+            <ul class="talk-list">
+              {sum.errors.map((e, i) => (
+                <li key={i}>
+                  {e.was && <s lang="el" class="dim">{e.was}</s>}
+                  <b lang="el">{e.right}</b>
+                  {e.why && <span class="dim">{e.why}</span>}
+                </li>
+              ))}
+            </ul>
+          ) : <span class="talk-hint" style="text-align:left">Помилок немає.</span>}
+          {sum.errors.length > 0 && <span class="talk-hint" style="text-align:left">Правильні фрази прийдуть у вечірніх плейлистах.</span>}
+          {sum.doubts.length > 0 && (
+            <>
+              <h2 class="talk-h">Сумнівно</h2>
+              <span class="talk-hint" style="text-align:left;margin-top:-10px">Може бути збій розпізнавання. Картка буде, лише якщо позначиш «моя помилка».</span>
+              <ul class="talk-list">
+                {sum.doubts.map((d, i) => (
+                  <li key={i} class="doubt">
+                    <span class="txt">
+                      {d.heard && <span class="dim">записалось: {d.heard}</span>}
+                      <b lang="el">{d.maybe}</b>
+                    </span>
+                    <label class="mine"><input type="checkbox" checked={mine.has(i)} onChange={() => flip(i)} />моя помилка</label>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {sum.words.length > 0 && (
+            <>
+              <h2 class="talk-h">Нові слова</h2>
+              <div class="chips">{sum.words.map((x) => <span key={x.el}><span lang="el">{x.el}</span>{x.uk ? ` — ${x.uk}` : ''}</span>)}</div>
+            </>
+          )}
+          {sum.next.length > 0 && (
+            <div class="notice"><span class="lbl">Наступного разу</span><b style="font-size:16px;font-weight:600;line-height:1.4">{sum.next.join(' ')}</b></div>
+          )}
+          <button class="btn" onClick={save}>{w?.saved ? 'Зберегти зміни' : 'Зберегти'}</button>
+        </>
+      )}
+    </div>
+  );
+}
