@@ -115,11 +115,13 @@ def shift_ahead(date: str):
             moved.append(d)
         for d, new in zip(src, targets):
             tmp[d].rename(LESSONS / new)
-            for slot in ("am", "pm"):
+            for slot in ("am", "pm", "talk"):
                 f = LESSONS / new / f"{slot}.json"
                 if f.exists():
                     data = json.loads(f.read_text("utf-8"))
                     data["date"] = new
+                    if slot == "talk" and data.get("brief"):  # «дата: …» у брифі розмови
+                        data["brief"] = data["brief"].replace(f"дата: {d}", f"дата: {new}")
                     f.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
     except Exception:
         # відкат: повертаємо теки на старі місця
