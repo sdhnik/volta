@@ -17,14 +17,14 @@
   {
    "id": "p2",
    "type": "words",
-   "status": "partial",
-   "heard": 18
+   "status": "done",
+   "heard": 52
   },
   {
    "id": "p3",
    "type": "dialogue",
    "status": "partial",
-   "heard": 49
+   "heard": 59
   }
  ],
  "items": [
@@ -78,5 +78,5 @@
   }
  ],
  "app": "2026-12-18 · 7ba2111",
- "saved": "2026-12-18T10:55:11.172Z"
+ "saved": "2026-12-18T10:58:40.597Z"
 }
