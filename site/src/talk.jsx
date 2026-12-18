@@ -6,7 +6,10 @@ import { syncSoon } from './sync.js';
 import { parseSummary, talkText } from './talk.js';
 import { Back, Check, Chevron, Headphones, Mic } from './icons.jsx';
 
-const CLAUDE_URL = 'https://claude.ai/new';
+// Проєкт «Volta · розмова» з правилами в інструкціях: туди йде лише бриф.
+// Запасний шлях — звичайний новий чат, куди копіюємо правила разом із брифом.
+const PROJECT_URL = 'https://claude.ai/code/project/chan_01LVMVbQvm5jrigTVcv4de1U';
+const CHAT_URL = 'https://claude.ai/new';
 
 async function copy(text) {
   try {
@@ -43,11 +46,11 @@ export function TalkCard({ talk, rules, date }) {
       </a>
     );
   }
-  const start = async () => {
-    const ok = await copy(talkText(rules, talk));
-    setCopied(ok ? 'ok' : 'fail');
+  const start = async (full) => {
+    const ok = await copy(full ? talkText(rules, talk) : `${(talk.brief || '').trim()}\n`);
+    setCopied(ok ? (full ? 'full' : 'ok') : 'fail');
     updateWalk(date, 'talk', (x) => { x.opened ||= new Date().toISOString(); });
-    if (ok) window.open(CLAUDE_URL, '_blank', 'noopener');
+    if (ok) window.open(full ? CHAT_URL : PROJECT_URL, '_blank', 'noopener');
   };
   return (
     <section class="talk" aria-label="Розмова з Claude">
@@ -74,14 +77,15 @@ export function TalkCard({ talk, rules, date }) {
           <div class="chips">{talk.watch.map((x) => <span key={x}>{x}</span>)}</div>
         </div>
       )}
-      <button class="talk-start" onClick={start}><Mic size={18} color="#111111" width={2.2} />Почати розмову</button>
+      <button class="talk-start" onClick={() => start(false)}><Mic size={18} color="#111111" width={2.2} />Почати розмову</button>
       <span class="talk-hint">
         {copied === 'fail'
           ? 'Не вдалося скопіювати. Спробуй ще раз.'
           : copied
-            ? 'Скопійовано. Встав у новий чат і надішли текстом. Голос вмикай, коли Claude привітається грецькою.'
-            : 'Volta скопіює правила й бриф і відкриє Claude. Встав, надішли текстом, потім вмикай голос.'}
+            ? 'Бриф скопійовано. Встав у нову розмову проєкту й надішли текстом. Голос вмикай, коли Claude привітається грецькою.'
+            : 'Volta скопіює бриф і відкриє проєкт «Volta · розмова». Встав, надішли текстом, потім вмикай голос.'}
       </span>
+      <button class="linkbtn" onClick={() => start(true)}>Без проєкту: правила й бриф у звичайний чат</button>
       <a class="btn ghost talk-paste" href="#/talk">Вставити підсумок</a>
     </section>
   );
