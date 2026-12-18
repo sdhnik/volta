@@ -10,7 +10,7 @@
   {
    "id": "p1",
    "type": "review",
-   "status": "partial",
+   "status": "skipped",
    "heard": 196
   },
   {
@@ -58,8 +58,8 @@
    "id": "p7",
    "type": "media",
    "media": "slow-greek-lessons/006 - How to DESCRIBE Yourself- Very slow Greek lesson.mp3",
-   "status": "none",
-   "heard": 0
+   "status": "partial",
+   "heard": 16
   },
   {
    "id": "p8",
@@ -120,6 +120,6 @@
    "uk": "я живу"
   }
  ],
- "app": "2026-12-18 · 7ba2111",
- "saved": "2026-12-18T10:51:53.033Z"
+ "app": "2026-12-18 · 05d378f",
+ "saved": "2026-12-18T11:09:57.310Z"
 }
