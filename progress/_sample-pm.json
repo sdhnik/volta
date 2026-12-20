@@ -1,0 +1,46 @@
+{
+ "date": "_sample",
+ "slot": "pm",
+ "lesson": "_sample",
+ "title": "Пробні завдання іспиту",
+ "started": "2026-12-20T08:22:16.686Z",
+ "finished": null,
+ "ended": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "exam",
+   "status": "skipped",
+   "heard": 0
+  },
+  {
+   "id": "p2",
+   "type": "exam",
+   "status": "partial",
+   "heard": 66
+  },
+  {
+   "id": "p3",
+   "type": "exam",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "exam",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p5",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [],
+ "device": "ht38vl6e",
+ "app": "2026-12-20 · a6d053f",
+ "saved": "2026-12-20T08:23:56.532Z"
+}
