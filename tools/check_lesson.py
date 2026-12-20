@@ -262,8 +262,8 @@ def check_talk(path: pathlib.Path):
             errors.append(f"частина {i + 1}: kind {'/'.join(TALK_KINDS)} і title обовʼязкові")
         if part.get("kind") == "picture":
             img = part.get("image") or {}
-            if not str(img.get("url", "")).startswith("https://upload.wikimedia.org/"):
-                errors.append(f"частина {i + 1}: picture потребує image.url з upload.wikimedia.org (лише посилання)")
+            if not str(img.get("url", "")).startswith(("https://upload.wikimedia.org/", "https://thumb.wikimedia.org/")):
+                errors.append(f"частина {i + 1}: picture потребує image.url з upload/thumb.wikimedia.org (лише посилання)")
             if not img.get("page"):
                 errors.append(f"частина {i + 1}: picture потребує image.page (сторінка файлу на Commons, ліцензія)")
             if "картинка" not in brief.lower() and "εικόνα" not in brief:

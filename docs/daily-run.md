@@ -83,7 +83,7 @@ gh api repos/sdhnik/volta-media/contents/neohel-a2/transcripts/<n>.json -H "Acce
   - `about`: 3–4 питання з `speaking.questions` (спершу `weight` 3–2, потім `step` поточної теми, по черзі; частіше ті,
     де в минулих підсумках були помилки). Звертання на «ви», як на іспиті.
   - `picture`: тема з `speaking.pictures`, ближча до теми кроку. У частині `image: {url, page, credit, alt}` — вільне фото з
-    Wikimedia Commons лише посиланням (`url` з upload.wikimedia.org, `page` — сторінка файлу з ліцензією). У брифі — опис
+    Wikimedia Commons лише посиланням (`url` з upload.wikimedia.org чи thumb.wikimedia.org, `page` — сторінка файлу з ліцензією). У брифі — опис
     фото для Claude 2–3 реченнями (що, де, хто що робить) і 2–3 питання `after` про життя користувача.
   - `choice`: ситуація з двома варіантами на тему кроку (за зразком «скрипка чи барабани»); у брифі — ситуація й
     нагадування схеми: вступ → плюси й мінуси → «Προσωπικά, θα διάλεγα…, γιατί…».
