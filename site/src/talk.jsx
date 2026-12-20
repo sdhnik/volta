@@ -1,6 +1,6 @@
 // Розмова з Claude: картка на «Сьогодні» (бриф, «Почати розмову») і екран «Підсумок розмови».
 // Бриф пише Claude у lessons/<дата>/talk.json; підсумок іде в progress/<дата>-talk.json.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { getWalk, updateWalk } from './store.js';
 import { syncSoon } from './sync.js';
 import { parseSummary, talkText } from './talk.js';
@@ -30,8 +30,24 @@ async function copy(text) {
 
 const score = (w) => w?.summary?.scoreN;
 
+// Картинка на весь екран: тап по фото відкриває, тап будь-де закриває
+function PicZoom({ image, onClose }) {
+  useEffect(() => {
+    const esc = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, []);
+  return (
+    <div class="pic-zoom" role="dialog" aria-label="Картинка на весь екран" onClick={onClose}>
+      <img src={image.url} alt={image.alt || 'Картинка'} />
+      <button class="circle pic-zoom-x" aria-label="Закрити">✕</button>
+    </div>
+  );
+}
+
 export function TalkCard({ talk, rules, date }) {
   const [copied, setCopied] = useState(false);
+  const [zoom, setZoom] = useState(null);
   const w = getWalk(date, 'talk');
   if (w?.saved) {
     const s = score(w);
@@ -54,6 +70,7 @@ export function TalkCard({ talk, rules, date }) {
   };
   return (
     <section class="talk" aria-label="Розмова з Claude">
+      {zoom && <PicZoom image={zoom} onClose={() => setZoom(null)} />}
       <div class="talk-head">
         <span class="talk-ic"><Headphones size={18} color="#111111" /></span>
         <div class="txt">
@@ -70,10 +87,12 @@ export function TalkCard({ talk, rules, date }) {
             <span class="txt">
               <span class="lbl">{p.title}</span><span>{p.text}</span>
               {p.kind === 'picture' && p.image?.url && (
-                <a href={p.image.page || p.image.url} target="_blank" rel="noopener" class="talk-pic">
-                  <img src={p.image.url} alt={p.image.alt || p.text || 'Картинка для опису'} loading="lazy" />
-                  <span class="dim">{p.image.credit || 'Wikimedia Commons'}</span>
-                </a>
+                <span class="talk-pic">
+                  <button class="talk-pic-btn" onClick={() => setZoom(p.image)} aria-label="Відкрити картинку на весь екран">
+                    <img src={p.image.url} alt={p.image.alt || p.text || 'Картинка для опису'} loading="lazy" />
+                  </button>
+                  <a class="dim" href={p.image.page || p.image.url} target="_blank" rel="noopener">{p.image.credit || 'Wikimedia Commons'}</a>
+                </span>
               )}
             </span>
           </li>
