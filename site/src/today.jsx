@@ -94,6 +94,7 @@ export function partSubtitle(p, lt) {
   if (p.type === 'dialogue') return (p.speeds || ['normal']).length > 1 ? 'Повільно → у звичайному темпі' : 'Діалог';
   if (p.type === 'questions') return `${p.items?.length || 0} запитань, відповідай уголос`;
   if (p.type === 'explain') return 'Пояснення українською';
+  if (p.type === 'exam') return `Формат іспиту · ${p.items?.length || 0} пунктів, запис ${(p.plays ?? 2) === 1 ? 'один раз' : 'двічі'}`;
   if (p.type === 'media') return p.media?.title || '';
   if (p.type === 'podcast') return p.podcast?.source === 'wondergreek4u' ? 'WonderGreek4U · російською' : 'Super Easy Greek · грецькою';
   if (p.type === 'lt') {

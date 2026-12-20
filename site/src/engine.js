@@ -578,7 +578,7 @@ class Engine {
     if (!p) return '';
     if (seg?.item >= 0) {
       const it = (p.items || p.lines || [])[seg.item];
-      if (it) return p.type === 'dialogue' ? it.el : `${it.uk} → ${it.el}`;
+      if (it) return p.type === 'dialogue' || p.type === 'exam' ? it.el : `${it.uk} → ${it.el}`;
     }
     return p.title;
   }

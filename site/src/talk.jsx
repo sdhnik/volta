@@ -67,7 +67,15 @@ export function TalkCard({ talk, rules, date }) {
         {(talk.parts || []).map((p, i) => (
           <li key={i}>
             <span class="talk-num">{i + 1}</span>
-            <span class="txt"><span class="lbl">{p.title}</span><span>{p.text}</span></span>
+            <span class="txt">
+              <span class="lbl">{p.title}</span><span>{p.text}</span>
+              {p.kind === 'picture' && p.image?.url && (
+                <a href={p.image.page || p.image.url} target="_blank" rel="noopener" class="talk-pic">
+                  <img src={p.image.url} alt={p.image.alt || p.text || 'Картинка для опису'} loading="lazy" />
+                  <span class="dim">{p.image.credit || 'Wikimedia Commons'}</span>
+                </a>
+              )}
+            </span>
           </li>
         ))}
       </ol>

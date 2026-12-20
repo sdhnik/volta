@@ -47,6 +47,65 @@ FALLBACKS = {
 }
 WORD_VOICE = "m"  # слова читає Nestoras: звучить краще й стабільніший
 
+# Ефекти для записів завдань іспиту на етапі «Симуляції». Голос із ефектом пишеться як "f+room":
+# card id рахується з повним ключем, тож файл окремий від чистого голосу.
+#   room   тихий гомін аудиторії: наші ж грецькі фрази задом наперед, приглушені, + рожевий шум
+#   phone  «погана колонка»: лише смуга 300–3400 Гц, стиснення
+FX = ("room", "phone")
+
+
+def fx_voice(voice: str, fx: str | None) -> str:
+    return f"{voice}+{fx}" if fx else voice
+
+
+def split_voice(key: str) -> tuple[str, str | None]:
+    voice, _, fx = key.partition("+")
+    return voice, fx or None
+
+
+def babble_sources(text: str, n: int = 3) -> list[pathlib.Path]:
+    """Кілька вже озвучених грецьких фраз для гомону; вибір залежить від тексту, щоб був стабільним."""
+    index = load_index()
+    greek = sorted(e["file"] for e in index.values() if e.get("voice", "").startswith("el-GR") and not e.get("fx"))
+    if not greek:
+        return []
+    h = int(hashlib.sha1(text.encode("utf-8")).hexdigest(), 16)
+    picks = [greek[(h >> (8 * i)) % len(greek)] for i in range(n)]
+    return [CARDS / f for f in picks if (CARDS / f).exists()]
+
+
+def apply_fx(path: pathlib.Path, fx: str, text: str) -> bool:
+    """Накладає ефект на готовий mp3 (ffmpeg). Тривалість фрази не змінюється."""
+    import subprocess
+
+    tmp = path.with_suffix(".fx.mp3")
+    if fx == "phone":
+        args = ["-i", str(path), "-af", "highpass=f=300,lowpass=f=3400,acompressor=threshold=0.1:ratio=4,volume=1.6"]
+    elif fx == "room":
+        src = babble_sources(text)
+        args = ["-i", str(path)]
+        for b in src:
+            args += ["-i", str(b)]
+        n = len(src)
+        chains = [f"anoisesrc=color=pink:amplitude=0.02:sample_rate=24000,lowpass=f=1500[noise]"]
+        mix = ["[0:a]apad=pad_dur=0.3[speech]"]
+        inputs = "[speech][noise]"
+        if n:
+            joined = "".join(f"[{i + 1}:a]" for i in range(n))
+            chains.append(f"{joined}concat=n={n}:v=0:a=1,areverse,lowpass=f=1800,volume=0.18,aloop=loop=-1:size=2000000000[babble]")
+            inputs += "[babble]"
+        graph = ";".join(mix + chains + [f"{inputs}amix=inputs={2 + bool(n)}:duration=first:normalize=0[out]"])
+        args += ["-filter_complex", graph, "-map", "[out]"]
+    else:
+        raise ValueError(f"невідомий ефект {fx}")
+    res = subprocess.run(["ffmpeg", "-v", "error", "-y", *args, "-ac", "1", "-b:a", "48k", str(tmp)], capture_output=True, text=True)
+    if res.returncode:
+        print(f"  ефект {fx} не вдався: {res.stderr.strip()[:200]}")
+        tmp.unlink(missing_ok=True)
+        return False
+    tmp.replace(path)
+    return True
+
 
 def card_id(voice: str, speed: str, text: str) -> str:
     return hashlib.sha1(f"{voice}|{speed}|{text}".encode("utf-8")).hexdigest()[:16]
@@ -80,6 +139,24 @@ def jobs_for_lesson(lesson: dict):
                 if line.get("el"):
                     out.append(("m", "slow", line["el"]))
                     out.append(("m", "normal", line["el"]))
+        elif part["type"] == "exam":
+            # завдання іспиту: як examSegs у site/src/timeline.js
+            if part.get("instruction"):
+                out.append(("m", "normal", part["instruction"]))
+            for o in part.get("options", []):
+                out.append(("m", "slow", o["el"]))
+            for item in part["items"]:
+                out.append(("m", "slow", item["el"]))
+                for opt in item.get("options", []):
+                    out.append(("m", "slow", opt))
+            if part.get("plays", 2):
+                for line in part["recording"]:
+                    out.append((fx_voice(line.get("voice", "f"), line.get("fx", part.get("fx"))), part.get("speed", "normal"), line["el"]))
+            for item in part["items"]:
+                out.append(("m", "normal", item["el"]))
+                out.append(("f", "normal", item.get("say") or item["answer"]))
+                if item.get("why"):
+                    out.append(("uk", "normal", item["why"]))
         elif part["type"] == "questions":
             # запитання читає Nestoras повільно, зразок відповіді Athina
             for item in part["items"]:
@@ -118,27 +195,41 @@ async def google_save(text: str, lang: str, speed: str, path: pathlib.Path, trie
     return False
 
 
-async def primary(voice: str, speed: str, text: str, tries: int) -> dict | None:
-    cid = card_id(voice, speed, text)
+async def primary(key: str, speed: str, text: str, tries: int) -> dict | None:
+    voice, fx = split_voice(key)
+    cid = card_id(key, speed, text)
     path = CARDS / f"{cid}.mp3"
-    if path.exists() or await edge_save(text, VOICES[voice], speed, path, tries):
-        return {"file": path.name, "voice": VOICES[voice], "rate": RATES[speed], "fallback": False}
+    if path.exists():
+        ok = True
+    else:
+        ok = await edge_save(text, VOICES[voice], speed, path, tries) and (not fx or apply_fx(path, fx, text))
+        if not ok:
+            path.unlink(missing_ok=True)
+    if ok:
+        entry = {"file": path.name, "voice": VOICES[voice], "rate": RATES[speed], "fallback": False}
+        return entry | ({"fx": fx} if fx else {})
     return None
 
 
-async def fallback(voice: str, speed: str, text: str) -> dict | None:
+async def fallback(key: str, speed: str, text: str) -> dict | None:
+    voice, fx = split_voice(key)
     for engine, name in FALLBACKS[voice]:
-        fid = file_id(engine, name, speed, text)
+        fid = file_id(engine, f"{name}+{fx}" if fx else name, speed, text)
         path = CARDS / f"{fid}.mp3"
         if path.exists():
-            ok = True
-        elif engine == "edge":
-            ok = await edge_save(text, name, speed, path, tries=3)
+            ok = True  # ефект накладено, коли файл створювали
         else:
-            ok = await google_save(text, name, speed, path)
+            if engine == "edge":
+                ok = await edge_save(text, name, speed, path, tries=3)
+            else:
+                ok = await google_save(text, name, speed, path)
+            if ok and fx and not apply_fx(path, fx, text):
+                path.unlink(missing_ok=True)
+                ok = False
         if ok:
             rate = RATES[speed] if engine == "edge" else speed
-            return {"file": path.name, "voice": f"{engine}:{name}", "rate": rate, "fallback": True}
+            entry = {"file": path.name, "voice": f"{engine}:{name}", "rate": rate, "fallback": True}
+            return entry | ({"fx": fx} if fx else {})
     return None
 
 

@@ -22,9 +22,11 @@ sys.path.insert(0, str(ROOT / "tools"))
 from tts import card_id, jobs_for_lesson  # noqa: E402
 AUDIO = json.loads((ROOT / "audio" / "index.json").read_text("utf-8"))
 WORD_VOICE = "m"
-TYPES = {"explain", "words", "review", "dialogue", "questions", "media", "podcast", "lt"}
+TYPES = {"explain", "words", "review", "dialogue", "questions", "exam", "media", "podcast", "lt"}
+EXAM_TASKS = {"tf", "choice", "fill", "match"}
 CORE_MIN, CORE_MAX = 22 * 60, 32 * 60  # ядро прогулянки: ціль 25–30 хв
-PAUSE = dict(answer=5, slowToNormal=1, afterWord=2, afterIntro=1, dialogueLine=1, betweenSpeeds=2, question=8, afterAnswer=2)
+PAUSE = dict(answer=5, slowToNormal=1, afterWord=2, afterIntro=1, dialogueLine=1, betweenSpeeds=2, question=8, afterAnswer=2,
+             examRead=5, examAnswer=4, examPlays=2)
 TICK, CHIME = 0.24, 1.51
 
 
@@ -81,6 +83,28 @@ def part_seconds(p, i):
             if line.get("el"):
                 t += 0.5 + clip("m", "slow", line["el"]) + 1 + clip("m", "normal", line["el"])
             t += 1
+    elif kind == "exam":
+        if p.get("instruction"):
+            t += clip("m", "normal", p["instruction"]) + 1
+        for o in p.get("options", []):
+            t += TICK + clip("m", "slow", o["el"]) + 0.5
+        for it in p.get("items", []):
+            t += TICK + clip("m", "slow", it["el"])
+            t += sum(0.5 + clip("m", "slow", o) for o in it.get("options", []))
+        t += p.get("read_pause", PAUSE["examRead"])
+        speed = p.get("speed", "normal")
+        for _ in range(p.get("plays", PAUSE["examPlays"])):
+            t += PAUSE["betweenSpeeds"]
+            for line in p.get("recording", []):
+                fx = line.get("fx", p.get("fx"))
+                v = f"{line.get('voice', 'f')}+{fx}" if fx else line.get("voice", "f")
+                t += clip(v, speed, line["el"]) + PAUSE["dialogueLine"] + line.get("pause", 0)
+        t += PAUSE["betweenSpeeds"]
+        for it in p.get("items", []):
+            t += TICK + clip("m", "normal", it["el"]) + p.get("answer_pause", PAUSE["examAnswer"])
+            t += clip("f", "normal", it.get("say") or it["answer"]) + 1
+            if it.get("why"):
+                t += 0.5 + clip("uk", "normal", it["why"])
     elif kind == "media":
         m = p.get("media", {})
         t += sum(x.get("duration") or 300 for x in m.get("tracks", [m])) + TICK * (len(m.get("tracks", [m])) - 1)
@@ -150,6 +174,32 @@ def check(path: pathlib.Path, tracks, pods):
             for it in p.get("items", []):
                 if not all(it.get(k) for k in ("el", "uk", "answer")):
                     errors.append(f"{tag}: запитання без el/uk/answer: {it}")
+        if kind == "exam":
+            task = p.get("task")
+            if task not in EXAM_TASKS:
+                errors.append(f"{tag}: task має бути одним з {sorted(EXAM_TASKS)}")
+            if not p.get("recording") or not p.get("items"):
+                errors.append(f"{tag}: потрібні recording і items")
+            for line in p.get("recording", []):
+                if not line.get("el") or line.get("voice") not in ("m", "f"):
+                    errors.append(f"{tag}: репліка запису без el або voice m/f: {line}")
+                if line.get("fx", p.get("fx")) not in (None, "room", "phone"):
+                    errors.append(f"{tag}: fx лише room або phone")
+            for it in p.get("items", []):
+                if not it.get("el") or not it.get("answer"):
+                    errors.append(f"{tag}: пункт без el/answer: {it}")
+                if task == "tf" and it.get("answer") not in ("Σωστό", "Λάθος"):
+                    errors.append(f"{tag}: відповідь Σωστό/Λάθος має бути «Σωστό» або «Λάθος»: {it.get('el')}")
+                if task == "choice" and len(it.get("options", [])) < 3:
+                    errors.append(f"{tag}: у виборі потрібно 3–4 варіанти: {it.get('el')}")
+                if task == "fill" and "…" not in it.get("el", ""):
+                    errors.append(f"{tag}: у реченні для вписування потрібен пропуск «…»: {it.get('el')}")
+            if task == "match" and len(p.get("options", [])) <= len(p.get("items", [])):
+                warns.append(f"{tag}: у підбиранні місць має бути більше, ніж висловлювань (частина зайва)")
+            if task == "tf" and p.get("items"):
+                share = sum(it.get("answer") == "Σωστό" for it in p["items"]) / len(p["items"])
+                if share in (0, 1):
+                    warns.append(f"{tag}: усі відповіді однакові")
         if kind == "explain":
             for line in p.get("lines", []):
                 if not line.get("uk") and not line.get("el"):
@@ -187,6 +237,9 @@ def missing_audio(path: pathlib.Path):
     return [f"{v} {sp}: {t}" for v, sp, t in dict.fromkeys(jobs) if card_id(v, sp, t) not in AUDIO]
 
 
+TALK_KINDS = ("about", "picture", "choice", "story", "scene", "repeat")
+
+
 def check_talk(path: pathlib.Path):
     """Бриф розмови lessons/<дата>/talk.json (формат у docs/daily-run.md)."""
     errors = []
@@ -205,8 +258,16 @@ def check_talk(path: pathlib.Path):
     if brief and "ПОЧАТОК:" not in brief:
         errors.append("у brief немає рядка «ПОЧАТОК: …»")
     for i, part in enumerate(T.get("parts") or []):
-        if part.get("kind") not in ("about", "story", "scene", "repeat") or not part.get("title"):
-            errors.append(f"частина {i + 1}: kind about/story/scene/repeat і title обовʼязкові")
+        if part.get("kind") not in TALK_KINDS or not part.get("title"):
+            errors.append(f"частина {i + 1}: kind {'/'.join(TALK_KINDS)} і title обовʼязкові")
+        if part.get("kind") == "picture":
+            img = part.get("image") or {}
+            if not str(img.get("url", "")).startswith("https://upload.wikimedia.org/"):
+                errors.append(f"частина {i + 1}: picture потребує image.url з upload.wikimedia.org (лише посилання)")
+            if not img.get("page"):
+                errors.append(f"частина {i + 1}: picture потребує image.page (сторінка файлу на Commons, ліцензія)")
+            if "картинка" not in brief.lower() and "εικόνα" not in brief:
+                errors.append(f"частина {i + 1}: у brief немає опису картинки для Claude")
     return errors
 
 

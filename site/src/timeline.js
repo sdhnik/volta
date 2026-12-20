@@ -26,6 +26,9 @@ export const PAUSE = {
   betweenSpeeds: 2,
   question: 8, // на відповідь уголос після запитання
   afterAnswer: 2, // повторити зразок відповіді
+  examRead: 5, // завдання іспиту: «прочитати» завдання перед записом
+  examAnswer: 4, // відповісти вголос на пункт завдання
+  examPlays: 2, // запис звучить двічі, як на іспиті
 };
 
 export const ALL_UI_URLS = [UI.tick.src, UI.chime.src, ...SILENCE.map((s) => `./audio/ui/silence-${s}.mp3`)];
@@ -112,6 +115,8 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
       }
       segs.push(...gaps(1, b));
     }
+  } else if (part.type === 'exam') {
+    segs.push(...(await examSegs(ctx, audioIndex, part, pi)));
   } else if (part.type === 'media') {
     // один трек (media.src) або кілька поспіль (media.tracks), між ними тік
     const m = part.media || {};
@@ -139,6 +144,59 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
   return segs;
 }
 
+// Голос запису завдання з ефектом: 'f+room' (шум аудиторії), 'm+phone' (погана колонка). Озвучка tts.py.
+export const fxVoice = (voice, fx) => (fx ? `${voice}+${fx}` : voice);
+
+// Завдання іспиту (task: tf | choice | fill | match). Порядок як на іспиті:
+// інструкція → завдання (місця для match, пункти, варіанти) → пауза «прочитати» → запис двічі →
+// відповіді: пункт → пауза → відповідь (жіночий голос) → чому (Поліна). Пункти мають item лише у відповідях,
+// тож «назад» повторює відповідь, а не читання завдання.
+async function examSegs(ctx, audioIndex, part, pi) {
+  const segs = [];
+  const base = { part: pi, item: -1 };
+  if (part.instruction) {
+    segs.push(...(await clip(ctx, audioIndex, 'm', 'normal', part.instruction, { ...base, role: 'instruction' })));
+    segs.push(...gaps(1, base));
+  }
+  for (const [oi, o] of (part.options || []).entries()) {
+    segs.push({ ...base, kind: 'cue', role: 'tick', ...UI.tick });
+    segs.push(...(await clip(ctx, audioIndex, 'm', 'slow', o.el, { ...base, role: 'option', opt: oi })));
+    segs.push(...gaps(0.5, base));
+  }
+  for (const [i, it] of (part.items || []).entries()) {
+    segs.push({ ...base, kind: 'cue', role: 'tick', ...UI.tick });
+    segs.push(...(await clip(ctx, audioIndex, 'm', 'slow', it.el, { ...base, role: 'task', q: i })));
+    for (const opt of it.options || []) {
+      segs.push(...gaps(0.5, { ...base, q: i }));
+      segs.push(...(await clip(ctx, audioIndex, 'm', 'slow', opt, { ...base, role: 'task', q: i })));
+    }
+  }
+  segs.push(...gaps(part.read_pause ?? PAUSE.examRead, { ...base, role: 'read' }));
+  const speed = part.speed || 'normal';
+  for (let pass = 0; pass < (part.plays ?? PAUSE.examPlays); pass++) {
+    segs.push(...gaps(PAUSE.betweenSpeeds, { ...base, role: 'rec', pass }));
+    for (const [li, line] of (part.recording || []).entries()) {
+      const b = { ...base, role: 'rec', pass, line: li };
+      segs.push(...(await clip(ctx, audioIndex, fxVoice(line.voice || 'f', line.fx ?? part.fx), speed, line.el, b)));
+      segs.push(...gaps(PAUSE.dialogueLine + (line.pause || 0), b));
+    }
+  }
+  segs.push(...gaps(PAUSE.betweenSpeeds, base));
+  for (const [i, it] of (part.items || []).entries()) {
+    const b = { part: pi, item: i };
+    segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
+    segs.push(...(await clip(ctx, audioIndex, 'm', 'normal', it.el, { ...b, role: 'q' })));
+    segs.push(...gaps(part.answer_pause ?? PAUSE.examAnswer, { ...b, role: 'answer' }));
+    segs.push(...(await clip(ctx, audioIndex, 'f', 'normal', it.say || it.answer, { ...b, role: 'el' })));
+    if (it.why) {
+      segs.push(...gaps(0.5, b));
+      segs.push(...(await clip(ctx, audioIndex, 'uk', 'normal', it.why, { ...b, role: 'why' })));
+    }
+    segs.push(...gaps(1, b));
+  }
+  return segs;
+}
+
 export async function buildPlaylist(lesson, audioIndex, lt) {
   const parts = [];
   for (const [pi, part] of lesson.parts.entries()) {
@@ -157,7 +215,7 @@ export async function buildPlaylist(lesson, audioIndex, lt) {
 export function partItemsCount(part) {
   if (part.type === 'words' || part.type === 'review') return part.items?.length || 0;
   if (part.type === 'dialogue') return part.lines?.length || 0;
-  if (part.type === 'questions') return part.items?.length || 0;
+  if (part.type === 'questions' || part.type === 'exam') return part.items?.length || 0;
   if (part.type === 'explain') return part.lines?.length || 0;
   return 0;
 }

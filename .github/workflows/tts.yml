@@ -25,6 +25,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install edge-tts gTTS mutagen
+      # ffmpeg — для ефектів записів іспиту (шум аудиторії, «телефон»)
+      - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       # tts.py пропускає зламаний урок (решта озвучується) і завершується з помилкою,
       # тож Action стане червоним, а GitHub надішле лист; аудіо все одно комітиться нижче.
       - name: Озвучити нові фрази й зразки голосів

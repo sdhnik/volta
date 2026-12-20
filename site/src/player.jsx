@@ -38,6 +38,7 @@ function Stage({ part, seg, lt }) {
       </div>
     );
   }
+  if (part.type === 'exam' && (item >= 0 || ['instruction', 'option', 'task', 'read', 'rec'].includes(seg?.role))) return <ExamStage part={part} seg={seg} />;
   if (item < 0) {
     return (
       <div class="stage">
@@ -99,6 +100,46 @@ function Stage({ part, seg, lt }) {
   );
 }
 
+export const EXAM_TASK = { tf: 'Σωστό ή Λάθος', choice: 'Вибери відповідь', fill: 'Впиши слово', match: 'Підбери місце' };
+
+// Завдання іспиту: читання завдання → запис (текст не показуємо) → відповіді з поясненням пастки
+function ExamStage({ part, seg }) {
+  const item = seg?.item ?? -1;
+  const task = EXAM_TASK[part.task] || 'Завдання іспиту';
+  if (item < 0) {
+    const q = seg?.q;
+    const rec = seg?.role === 'rec';
+    const plays = part.plays ?? 2;
+    return (
+      <div class="stage">
+        <span class="lbl">{rec ? `Запис · ${(seg.pass ?? 0) + 1} з ${plays}` : seg?.role === 'read' ? 'Подумай, що треба почути' : `Завдання іспиту · ${task}`}</span>
+        {seg?.role === 'instruction' && <span class="el say" lang="el">{part.instruction}</span>}
+        {seg?.role === 'option' && <span class="el say" lang="el">{part.options?.[seg.opt]?.el}</span>}
+        {seg?.role === 'option' && <span class="lbl" style="font-size:16px">{part.options?.[seg.opt]?.uk}</span>}
+        {q !== undefined && (
+          <>
+            <span class="el say" lang="el" style="color:#FFFFFF">{q + 1}. {part.items[q].el}</span>
+            {(part.items[q].options || []).map((o) => <span key={o} lang="el" style="font-size:16px">{o}</span>)}
+          </>
+        )}
+        {(rec || seg?.role === 'read') && <span class="el say" style="color:#FFFFFF">{rec ? 'Слухай уважно до кінця фрази' : `${part.items?.length || 0} пунктів`}</span>}
+      </div>
+    );
+  }
+  const it = part.items[item];
+  const shown = ['el', 'why'].includes(seg.role) || (seg.kind === 'gap' && seg.role !== 'answer' && seg.role !== 'q');
+  return (
+    <div class="stage">
+      <span class="lbl">{task} · відповідай уголос</span>
+      <span class="el say" lang="el" style="color:#FFFFFF">{item + 1}. {it.el}</span>
+      {(it.options || []).map((o) => <span key={o} lang="el" style="font-size:16px">{o}</span>)}
+      <Down size={20} color="#6A6A6A" />
+      <span class={`el${shown ? '' : ' hidden'}`} lang="el" style="font-size:20px">{shown ? it.answer : '…'}</span>
+      <span class="lbl" style={{ visibility: shown && it.why ? 'visible' : 'hidden', maxWidth: '300px' }}>{it.why || ' '}</span>
+    </div>
+  );
+}
+
 function Bar({ part }) {
   const pos = engine.partPos;
   const dur = Math.max(part.dur, pos);
@@ -117,7 +158,8 @@ function Bar({ part }) {
 }
 
 function TextList({ part, seg }) {
-  const lines = part.type === 'dialogue' ? part.lines : part.type === 'explain' ? part.lines.map((l) => ({ el: l.el || '', uk: l.uk || '' })) : part.type === 'questions' ? (part.items || []).map((q) => ({ el: q.el, uk: q.answer })) : part.items || [];
+  // завдання іспиту: після прогулянки видно і пункти з відповідями, і текст запису
+  const lines = part.type === 'exam' ? [...(part.items || []).map((q) => ({ el: `${q.el}${q.options ? ` (${q.options.join(' · ')})` : ''}`, uk: `→ ${q.answer}${q.why ? ` · ${q.why}` : ''}` })), ...(part.recording || []).map((l) => ({ el: l.el, uk: l.uk || '', rec: true }))] : part.type === 'dialogue' ? part.lines : part.type === 'explain' ? part.lines.map((l) => ({ el: l.el || '', uk: l.uk || '' })) : part.type === 'questions' ? (part.items || []).map((q) => ({ el: q.el, uk: q.answer })) : part.items || [];
   const cur = seg?.item ?? -1;
   return (
     <>
@@ -126,7 +168,7 @@ function TextList({ part, seg }) {
         <span class="sub" style="display:flex;align-items:center;gap:6px"><span class="dot" />позначено як важке</span>
       </div>
       {lines.map((l, i) => (
-        <button key={i} class={`line${i === cur ? ' cur' : i < cur ? ' past' : ''}`} onClick={() => engine.gotoItem(i)}>
+        <button key={i} class={`line${i === cur ? ' cur' : i < cur ? ' past' : ''}`} onClick={() => !l.rec && engine.gotoItem(i)}>
           <span class="a"><b lang="el">{l.el}</b><span>{l.uk}</span></span>
           {i === cur ? <Speaker size={20} color="#FFC700" /> : engine.isHard(i) ? <span class="hd" aria-label="Важке" /> : null}
         </button>
