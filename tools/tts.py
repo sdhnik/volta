@@ -161,7 +161,8 @@ def jobs_for_lesson(lesson: dict):
             # запитання читає Nestoras повільно, зразок відповіді Athina
             for item in part["items"]:
                 out.append(("m", "slow", item["el"]))
-                out.append(("f", "normal", item["answer"]))
+                if not item.get("me"):  # відповідь про користувача озвучує volta-media
+                    out.append(("f", "normal", item["answer"]))
     return out
 
 

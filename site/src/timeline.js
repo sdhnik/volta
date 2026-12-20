@@ -99,7 +99,10 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
       if (i > 0) segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
       segs.push(...(await clip(ctx, audioIndex, 'm', 'slow', it.el, { ...b, role: 'q' })));
       segs.push(...gaps(part.pause ?? PAUSE.question, { ...b, role: 'answer' }));
-      segs.push(...(await clip(ctx, audioIndex, 'f', 'normal', it.answer, { ...b, role: 'el' })));
+      if (it.me) {
+        // відповідь про користувача: текст і озвучка лише в приватному volta-media (about-me/)
+        segs.push({ ...b, kind: 'clip', role: 'el', me: true, external: true, src: mediaUrl(`about-me/audio/${it.me.file}`), dur: it.me.duration || 5 });
+      } else segs.push(...(await clip(ctx, audioIndex, 'f', 'normal', it.answer, { ...b, role: 'el' })));
       segs.push(...gaps(PAUSE.afterAnswer, b));
     }
   } else if (part.type === 'explain') {

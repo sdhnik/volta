@@ -181,7 +181,7 @@ class Engine {
     const seg = this.seg;
     if (!seg?.src) {
       this.loading = false;
-      this.error = seg?.role === 'lt' ? 'Урок LT недоступний: немає звʼязку з сервером LT' : seg?.role === 'media' ? 'Трек недоступний: потрібен інтернет і токен з доступом до volta-media' : seg?.external ? 'Епізод недоступний' : 'Немає файлу';
+      this.error = seg?.role === 'lt' ? 'Урок LT недоступний: немає звʼязку з сервером LT' : (seg?.role === 'media' || seg?.me) ? 'Трек недоступний: потрібен інтернет і токен з доступом до volta-media' : seg?.external ? 'Епізод недоступний' : 'Немає файлу';
       this.emit();
       if (autoplay) setTimeout(() => token === this.token && this.nextPart(false), 2500);
       return;
@@ -192,7 +192,7 @@ class Engine {
     if (token !== this.token) return;
     if (!url) {
       this.urls.delete(seg.src);
-      this.error = seg.role === 'media' ? 'Трек недоступний: потрібен інтернет і токен з доступом до volta-media' : 'Немає файлу';
+      this.error = (seg.role === 'media' || seg.me) ? 'Трек недоступний: потрібен інтернет і токен з доступом до volta-media' : 'Немає файлу';
       this.emit();
       if (autoplay) setTimeout(() => token === this.token && this.nextPart(false), 2500);
       return;
@@ -448,7 +448,7 @@ class Engine {
     console.warn('помилка відтворення', seg?.src, this.audio.error);
     if (!seg) return;
     if (seg.external) {
-      this.error = seg.role === 'lt' ? 'Урок LT не грає: перевір інтернет' : seg.role === 'media' ? 'Трек не грає: перевір інтернет' : 'Епізод не грає: перевір інтернет';
+      this.error = seg.role === 'lt' ? 'Урок LT не грає: перевір інтернет' : (seg.role === 'media' || seg.me) ? 'Трек не грає: перевір інтернет' : 'Епізод не грає: перевір інтернет';
       this.emit();
       // прогулянка не стоїть: якщо за кілька секунд нічого не змінилось, переходимо до наступної частини
       const token = this.token;

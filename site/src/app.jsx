@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { isoDate, loadTalk, loadTalkRules, loadAudioIndex, loadCards, loadLesson, loadLessonIndex, loadLT, loadProgram } from './data.js';
 import { buildPlaylist, urlsOf } from './timeline.js';
-import { cleanup, persistStorage, prefetch } from './offline.js';
+import { cleanup, loadAboutMe, persistStorage, prefetch } from './offline.js';
 import { getLessonSnap, getWalk, lessonKey, onWalkChange, resetWalk } from './store.js';
 import { engine } from './engine.js';
 import { Today } from './today.jsx';
@@ -33,6 +33,7 @@ function useHash() {
 function useEngine() {
   const [, set] = useState(0);
   useEffect(() => engine.subscribe(() => set((n) => n + 1)), []);
+  useEffect(() => { loadAboutMe().then((x) => x && set((n) => n + 1)); }, []);
   useEffect(() => onWalkChange(() => set((n) => n + 1)), []);
   useEffect(() => onSync(() => set((n) => n + 1)), []);
 }

@@ -75,7 +75,7 @@ def part_seconds(p, i):
     elif kind == "questions":
         for it in p.get("items", []):
             t += TICK + clip("m", "slow", it["el"]) + p.get("pause", PAUSE["question"])
-            t += clip("f", "normal", it["answer"]) + PAUSE["afterAnswer"]
+            t += (it["me"].get("duration") or 5 if it.get("me") else clip("f", "normal", it["answer"])) + PAUSE["afterAnswer"]
     elif kind == "explain":
         for line in p.get("lines", []):
             if line.get("uk"):
@@ -172,7 +172,13 @@ def check(path: pathlib.Path, tracks, pods):
                     warns.append(f"{tag}: репліка без перекладу uk: «{line['el']}»")
         if kind == "questions":
             for it in p.get("items", []):
-                if not all(it.get(k) for k in ("el", "uk", "answer")):
+                if it.get("me"):
+                    me = it["me"]
+                    if not all(me.get(k) for k in ("id", "file", "duration")):
+                        errors.append(f"{tag}: me потребує id, file, duration з volta-media about-me/index.json: {it}")
+                    if it.get("answer"):
+                        errors.append(f"{tag}: при me не пиши answer — текст про користувача лише в приватному volta-media")
+                elif not all(it.get(k) for k in ("el", "uk", "answer")):
                     errors.append(f"{tag}: запитання без el/uk/answer: {it}")
         if kind == "exam":
             task = p.get("task")

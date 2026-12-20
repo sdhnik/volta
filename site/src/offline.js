@@ -100,3 +100,18 @@ export async function playableUrl(url) {
 export function persistStorage() {
   navigator.storage?.persist?.().catch(() => {});
 }
+
+// Тексти відповідей про користувача (about-me/index.json у volta-media): уроки знають лише id.
+let aboutMe = null;
+export async function loadAboutMe() {
+  const { token } = getGh();
+  if (!token || aboutMe) return aboutMe;
+  try {
+    const r = await fetch(mediaUrl('about-me/index.json'), { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.raw' } });
+    if (r.ok) aboutMe = await r.json();
+  } catch (e) {
+    console.warn('about-me недоступний', e);
+  }
+  return aboutMe;
+}
+export const aboutMeText = (id) => aboutMe?.[id]?.text || null;

@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { engine } from './engine.js';
+import { aboutMeText } from './offline.js';
 import { fmtTime, gender } from './data.js';
 import { currentPart, isActive, PartRow, SLOT } from './today.jsx';
 import { Back, Bulb, Down, Flag, Headphones, ListIcon, NextIcon, Pause, Play, Speaker, Check } from './icons.jsx';
@@ -80,8 +81,8 @@ function Stage({ part, seg, lt }) {
         <span class="el say" lang="el" style="color:#FFFFFF">{it.el}</span>
         <span class="lbl" style="font-size:16px">{it.uk}</span>
         <Down size={20} color="#6A6A6A" />
-        <span class={`el${shown ? '' : ' hidden'}`} lang="el" style="font-size:20px">{shown ? it.answer : '…'}</span>
-        <span class="lbl" style={{ visibility: shown ? 'visible' : 'hidden' }}>{it.answer_uk || ' '}</span>
+        <span class={`el${shown ? '' : ' hidden'}`} lang="el" style="font-size:20px">{shown ? answerText(it) : '…'}</span>
+        <span class="lbl" style={{ visibility: shown ? 'visible' : 'hidden' }}>{it.answer_uk || (it.me ? 'твоя відповідь' : ' ')}</span>
       </div>
     );
   }
@@ -99,6 +100,8 @@ function Stage({ part, seg, lt }) {
     </div>
   );
 }
+
+const answerText = (it) => (it.me ? aboutMeText(it.me.id) || 'Твоя відповідь (текст у volta-media)' : it.answer);
 
 export const EXAM_TASK = { tf: 'Σωστό ή Λάθος', choice: 'Вибери відповідь', fill: 'Впиши слово', match: 'Підбери місце' };
 
@@ -159,7 +162,7 @@ function Bar({ part }) {
 
 function TextList({ part, seg }) {
   // завдання іспиту: після прогулянки видно і пункти з відповідями, і текст запису
-  const lines = part.type === 'exam' ? [...(part.items || []).map((q) => ({ el: `${q.el}${q.options ? ` (${q.options.join(' · ')})` : ''}`, uk: `→ ${q.answer}${q.why ? ` · ${q.why}` : ''}` })), ...(part.recording || []).map((l) => ({ el: l.el, uk: l.uk || '', rec: true }))] : part.type === 'dialogue' ? part.lines : part.type === 'explain' ? part.lines.map((l) => ({ el: l.el || '', uk: l.uk || '' })) : part.type === 'questions' ? (part.items || []).map((q) => ({ el: q.el, uk: q.answer })) : part.items || [];
+  const lines = part.type === 'exam' ? [...(part.items || []).map((q) => ({ el: `${q.el}${q.options ? ` (${q.options.join(' · ')})` : ''}`, uk: `→ ${q.answer}${q.why ? ` · ${q.why}` : ''}` })), ...(part.recording || []).map((l) => ({ el: l.el, uk: l.uk || '', rec: true }))] : part.type === 'dialogue' ? part.lines : part.type === 'explain' ? part.lines.map((l) => ({ el: l.el || '', uk: l.uk || '' })) : part.type === 'questions' ? (part.items || []).map((q) => ({ el: q.el, uk: answerText(q) })) : part.items || [];
   const cur = seg?.item ?? -1;
   return (
     <>

@@ -609,6 +609,6 @@
    "about_pick": "3–4 питання з speaking.questions: спершу weight 3–2, потім step поточної теми, по черзі; частіше ті, де в минулих підсумках були помилки",
    "picture": "тема з speaking.pictures, ближча до поточної; фото з Wikimedia Commons лише посиланням; опис фото й питання after у брифі"
   },
-  "about_me": "відповіді-зразки про користувача — volta-media/about-me.json (приватно); у публічні уроки лише як озвучені фрази"
+  "about_me": "відповіді про користувача лише через пункт questions з полем me (id/file/duration з volta-media about-me/index.json); текст і факти — тільки в приватному volta-media"
  }
 }
