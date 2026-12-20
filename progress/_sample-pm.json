@@ -29,18 +29,18 @@
   {
    "id": "p4",
    "type": "exam",
-   "status": "partial",
-   "heard": 0
+   "status": "skipped",
+   "heard": 110
   },
   {
    "id": "p5",
    "type": "questions",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   }
  ],
  "items": [],
  "device": "ht38vl6e",
  "app": "2026-12-20 · a6d053f",
- "saved": "2026-12-20T08:26:31.992Z"
+ "saved": "2026-12-20T08:28:22.608Z"
 }
