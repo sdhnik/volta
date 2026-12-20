@@ -4,8 +4,8 @@
  "lesson": "_sample",
  "title": "Пробні завдання іспиту",
  "started": "2026-12-20T08:22:16.686Z",
- "finished": null,
- "ended": null,
+ "finished": "2026-12-20T08:29:47.290Z",
+ "ended": "2026-12-20T08:29:47.291Z",
  "checked": null,
  "parts": [
   {
@@ -35,12 +35,12 @@
   {
    "id": "p5",
    "type": "questions",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 85
   }
  ],
  "items": [],
  "device": "ht38vl6e",
  "app": "2026-12-20 · a6d053f",
- "saved": "2026-12-20T08:28:22.608Z"
+ "saved": "2026-12-20T08:29:47.294Z"
 }
