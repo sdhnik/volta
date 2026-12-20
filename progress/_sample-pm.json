@@ -29,7 +29,7 @@
   {
    "id": "p4",
    "type": "exam",
-   "status": "skipped",
+   "status": "partial",
    "heard": 110
   },
   {
@@ -42,5 +42,5 @@
  "items": [],
  "device": "ht38vl6e",
  "app": "2026-12-20 · a6d053f",
- "saved": "2026-12-20T08:29:47.294Z"
+ "saved": "2026-12-20T08:33:34.238Z"
 }
