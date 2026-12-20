@@ -5,7 +5,7 @@
  "level": "A2",
  "note": "Аудіо до підручника Greek for You A2 (NeoHel): діалоги, тексти, аудіювання 13 кроків. step — крок 1–13; culture — блок «Πολιτισμός» 1–3 (тоді step = null). Межі визначено за розшифровкою треків.",
  "page": "https://neohel.com/project/greek-for-you-a2/",
- "fetched": "2026-12-17",
+ "fetched": "2026-12-20",
  "media_repo": "sdhnik/volta-media",
  "how_to_play": "src — шлях у приватному репо volta-media. Телефон бере файл через GitHub API своїм токеном, кешує на урок, видаляє після.",
  "total_hours": 8.42,

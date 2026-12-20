@@ -5,7 +5,7 @@
  "level": "A1–A2",
  "note": "Аудіо до підручника Πες το Ελληνικά A1–A2 (Deltos).",
  "page": "",
- "fetched": "2026-12-17",
+ "fetched": "2026-12-20",
  "media_repo": "sdhnik/volta-media",
  "how_to_play": "src — шлях у приватному репо volta-media. Телефон бере файл через GitHub API своїм токеном, кешує на урок, видаляє після.",
  "total_hours": 2.45,

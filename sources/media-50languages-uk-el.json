@@ -5,7 +5,7 @@
  "level": "A1–A2",
  "note": "50LANGUAGES: 100 уроків-розмовника, українська фраза, потім грецька, без пауз. Ліцензія: особисте некомерційне використання.",
  "page": "https://50languages.com/uk/learn/phrasebook/el",
- "fetched": "2026-12-17",
+ "fetched": "2026-12-20",
  "media_repo": "sdhnik/volta-media",
  "how_to_play": "src — шлях у приватному репо volta-media. Телефон бере файл через GitHub API своїм токеном, кешує на урок, видаляє після.",
  "total_hours": 5.97,

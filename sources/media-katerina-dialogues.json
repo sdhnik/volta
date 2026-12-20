@@ -5,7 +5,7 @@
  "level": "A1–A2",
  "note": "Learn Greek with Katerina: побутові діалоги (з YouTube, завантажив користувач).",
  "page": "https://www.youtube.com/playlist?list=PLguVy8fxT6zhBHtbs25c5f2sfAn4hbLP8",
- "fetched": "2026-12-17",
+ "fetched": "2026-12-20",
  "media_repo": "sdhnik/volta-media",
  "how_to_play": "src — шлях у приватному репо volta-media. Телефон бере файл через GitHub API своїм токеном, кешує на урок, видаляє після.",
  "total_hours": 1.7,

@@ -237,16 +237,16 @@
   {
    "id": "p7",
    "type": "media",
-   "title": "Дієслово «бути»",
-   "intro": "Linguatree: повільна грецька.",
-   "subtitle": "Linguatree · повільна грецька",
+   "title": "SpeakASAP · урок 1, друга половина",
+   "intro": "Друга половина вчорашнього уроку SpeakASAP, пояснення російською. Коли просять відповісти, відповідай уголос.",
+   "subtitle": "Глагол είμαι (быть)",
    "media": {
-    "source": "linguatree",
-    "n": 17,
-    "title": "What you DON'T know about the verb to BE in Greek #slowgreek #greekgrammar",
-    "src": "slow-greek-lessons/017 - What you DON'T know about the verb to BE in Greek #slowgreek #greekgrammar.mp3",
-    "duration": 390.8,
-    "gain": 3.31
+    "source": "speakasap",
+    "n": 1,
+    "title": "Глагол είμαι (быть), 2/2",
+    "src": "speakasap/lesson1_part2.mp3",
+    "duration": 567.9,
+    "gain": 1.29
    }
   },
   {

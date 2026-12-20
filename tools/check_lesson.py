@@ -120,6 +120,16 @@ def part_seconds(p, i):
     return t
 
 
+LECTURE_SOURCES = ("speakasap/",)  # лекції російською; Linguatree — повільна грецька, це слухання
+
+
+def is_lecture(p):
+    """Лекції SpeakASAP (не вправи)."""
+    m = p.get("media", {})
+    srcs = [t.get("src", "") for t in m.get("tracks", [m])]
+    return any(s.startswith(LECTURE_SOURCES) and "_answer" not in s for s in srcs)
+
+
 def known_before(date):
     words = set()
     for d in sorted((ROOT / "lessons").iterdir()):
@@ -236,6 +246,10 @@ def check(path: pathlib.Path, tracks, pods):
             core += sec
     if not L.get("parts"):
         errors.append("немає частин")
+    lectures = sum(part_seconds(p, i) for i, p in enumerate(L.get("parts", []))
+                   if p.get("type") == "media" and not p.get("bonus") and is_lecture(p))
+    if core and lectures > core / 3 + 120:  # половина уроку SpeakASAP (9–11 хв) — норма
+        warns.append(f"лекції в ядрі {lectures / 60:.0f} хв з {core / 60:.0f}: більше третини (SpeakASAP бери половинами _part1/_part2)")
     if not (CORE_MIN <= core <= CORE_MAX):
         warns.append(f"ядро {core / 60:.0f} хв, ціль 25–30")
     return errors, warns, core, bonus

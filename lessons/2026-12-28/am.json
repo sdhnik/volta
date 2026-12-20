@@ -264,15 +264,16 @@
   {
    "id": "p10",
    "type": "media",
-   "title": "Речення: читати і писати",
-   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
-   "subtitle": "50LANGUAGES · українська → грецька",
+   "title": "SpeakASAP · урок 2, друга половина",
+   "intro": "Друга половина минулого уроку SpeakASAP, пояснення російською. Коли просять відповісти, відповідай уголос.",
+   "subtitle": "Глаголы έχω и κάνω, артикли, винительный падеж",
    "media": {
-    "source": "50languages",
-    "n": 6,
-    "title": "Читати і писати",
-    "src": "50languages/uk-el/UKEL006.mp3",
-    "duration": 217.4
+    "source": "speakasap",
+    "n": 2,
+    "title": "Глаголы έχω и κάνω, 2/2",
+    "src": "speakasap/lesson2_part2.mp3",
+    "duration": 614.2,
+    "gain": 1.14
    }
   },
   {
@@ -288,7 +289,8 @@
     "src": "slow-greek-lessons/019 - 5 Greek phrases with the verb ΛΕΩ to boost your daily conversations (slow Greek lessons).mp3",
     "duration": 418.7,
     "gain": 2.79
-   }
+   },
+   "bonus": true
   },
   {
    "id": "p12",

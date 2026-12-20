@@ -18,6 +18,8 @@
 
 Темп нових слів: старт words_per_day.start; після кожного завершеного тижня програми
 частка «важко» серед слів (частини words і review, без реплік діалогів) < hard_low додає step, > hard_high знімає step, у межах min…max.
+Але якщо за тиждень понад skip_checks_max завершених прогулянок без перевірки, темп не росте: мовчання в дорозі
+без перевірки не означає, що все легко (знизити темп можна й тоді).
 
 Запуск:
   python tools/cards.py              перерахувати state/cards.json
@@ -98,12 +100,16 @@ def talk_cards(cards, prog):
 def build():
     cards = {}
     by_week = {}  # тиждень програми → [усього, важко]
+    unchecked = {}  # тиждень програми → завершені прогулянки без перевірки
     start = day(PROGRAM["start"])
     for prog in load_progress():
         date = prog["date"]
         if prog.get("slot") == "talk":
             talk_cards(cards, prog)
             continue
+        if prog.get("finished") and not prog.get("checked"):
+            w = (day(date) - start).days // 7 + 1
+            unchecked[w] = unchecked.get(w, 0) + 1
         kinds = {p["id"]: p["type"] for p in prog.get("parts", [])}
         for it in prog.get("items", []):
             el = it.get("el")
@@ -144,11 +150,12 @@ def build():
             continue
         total, hard = by_week[w]
         share = hard / total if total else 0
-        if share < wp["hard_low"]:
+        skipped = unchecked.get(w, 0)
+        if share < wp["hard_low"] and skipped <= wp.get("skip_checks_max", 2):
             words = min(wp["max"], words + wp["step"])
         elif share > wp["hard_high"]:
             words = max(wp["min"], words - wp["step"])
-        history.append({"week": w, "items": total, "hard_share": round(share, 2), "words_per_day": words})
+        history.append({"week": w, "items": total, "hard_share": round(share, 2), "unchecked": skipped, "words_per_day": words})
 
     return {
         "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),

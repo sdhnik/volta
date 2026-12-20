@@ -5,7 +5,7 @@
  "level": "A2",
  "note": "Пісні до Greek for You A2.",
  "page": "https://neohel.com/project/greek-for-you-a2/",
- "fetched": "2026-12-17",
+ "fetched": "2026-12-20",
  "media_repo": "sdhnik/volta-media",
  "how_to_play": "src — шлях у приватному репо volta-media. Телефон бере файл через GitHub API своїм токеном, кешує на урок, видаляє після.",
  "total_hours": 1.04,

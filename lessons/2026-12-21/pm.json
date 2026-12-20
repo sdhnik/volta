@@ -122,36 +122,16 @@
   {
    "id": "p4",
    "type": "media",
-   "title": "SpeakASAP 1: вправи",
-   "intro": "Вправи SpeakASAP. Відповідай уголос раніше за диктора.",
-   "subtitle": "Вправи до уроку 1",
+   "title": "Розмови з друзями",
+   "intro": "Короткі побутові діалоги грецькою. Лови знайомі фрази.",
+   "subtitle": "Katerina · діалоги",
    "media": {
-    "source": "speakasap",
-    "n": 1,
-    "title": "SpeakASAP 1: вправи",
-    "tracks": [
-     {
-      "n": 1,
-      "title": "Глагол είμαι (быть) — answer1",
-      "src": "speakasap/lesson1_answer1.mp3",
-      "duration": 33.9,
-      "gain": 1.29
-     },
-     {
-      "n": 1,
-      "title": "Глагол είμαι (быть) — answer2",
-      "src": "speakasap/lesson1_answer2.mp3",
-      "duration": 235.7,
-      "gain": 1.23
-     },
-     {
-      "n": 1,
-      "title": "Глагол είμαι (быть) — answer3",
-      "src": "speakasap/lesson1_answer3.mp3",
-      "duration": 151.3,
-      "gain": 1.22
-     }
-    ]
+    "source": "katerina",
+    "n": 4,
+    "title": "How Greeks Really Talk 🇬🇷 Fun & Easy Greek Dialogues for Beginners! @learngreekwithkaterina​",
+    "src": "learn-greek-with-katerina-dialogues/004 - How Greeks Really Talk 🇬🇷 Fun & Easy Greek Dialogues for Beginners! @learngreekwithkaterina​.mp3",
+    "duration": 407.5,
+    "gain": 1.7
    }
   },
   {
