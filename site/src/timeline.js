@@ -98,11 +98,20 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
       const b = { part: pi, item: i };
       if (i > 0) segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
       segs.push(...(await clip(ctx, audioIndex, 'm', 'slow', it.el, { ...b, role: 'q' })));
-      segs.push(...gaps(part.pause ?? PAUSE.question, { ...b, role: 'answer' }));
       if (it.me) {
-        // відповідь про користувача: текст і озвучка лише в приватному volta-media (about-me/)
-        segs.push({ ...b, kind: 'clip', role: 'el', me: true, external: true, src: mediaUrl(`about-me/audio/${it.me.file}`), dur: it.me.duration || 5 });
-      } else segs.push(...(await clip(ctx, audioIndex, 'f', 'normal', it.answer, { ...b, role: 'el' })));
+        // відповідь про користувача (приватно, volta-media about-me/): довша пауза на свою відповідь,
+        // зразок → пауза повторити його вголос → зразок ще раз
+        const dur = it.me.duration || 5;
+        const me = { ...b, kind: 'clip', role: 'el', me: true, external: true, src: mediaUrl(`about-me/audio/${it.me.file}`), dur };
+        segs.push(...gaps(it.pause ?? part.pause ?? mePause(dur), { ...b, role: 'answer' }));
+        segs.push(me);
+        segs.push(...gaps(Math.ceil(dur) + 2, { ...b, role: 'repeat' }));
+        segs.push({ ...me });
+        segs.push(...gaps(PAUSE.afterAnswer, b));
+        continue;
+      }
+      segs.push(...gaps(part.pause ?? PAUSE.question, { ...b, role: 'answer' }));
+      segs.push(...(await clip(ctx, audioIndex, 'f', 'normal', it.answer, { ...b, role: 'el' })));
       segs.push(...gaps(PAUSE.afterAnswer, b));
     }
   } else if (part.type === 'explain') {
@@ -148,6 +157,9 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
 }
 
 // Голос запису завдання з ефектом: 'f+room' (шум аудиторії), 'm+phone' (погана колонка). Озвучка tts.py.
+// Пауза на відповідь про себе: що довша відповідь-зразок, то більше часу (не менше 12 с)
+export const mePause = (dur) => Math.max(12, Math.ceil(dur) + 8);
+
 export const fxVoice = (voice, fx) => (fx ? `${voice}+${fx}` : voice);
 
 // Завдання іспиту (task: tf | choice | fill | match). Порядок як на іспиті:

@@ -114,4 +114,4 @@ export async function loadAboutMe() {
   }
   return aboutMe;
 }
-export const aboutMeText = (id) => aboutMe?.[id]?.text || null;
+export const aboutMeText = (id, level) => (level === 'short' ? aboutMe?.[id]?.short?.text : null) || aboutMe?.[id]?.text || null;

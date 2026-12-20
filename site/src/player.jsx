@@ -77,7 +77,7 @@ function Stage({ part, seg, lt }) {
     const shown = seg.role === 'el' || (seg.kind === 'gap' && seg.role !== 'answer');
     return (
       <div class="stage">
-        <span class="lbl">Відповідай уголос</span>
+        <span class="lbl">{seg.role === 'repeat' ? 'Повтори відповідь уголос' : 'Відповідай уголос'}</span>
         <span class="el say" lang="el" style="color:#FFFFFF">{it.el}</span>
         <span class="lbl" style="font-size:16px">{it.uk}</span>
         <Down size={20} color="#6A6A6A" />
@@ -101,7 +101,7 @@ function Stage({ part, seg, lt }) {
   );
 }
 
-const answerText = (it) => (it.me ? aboutMeText(it.me.id) || 'Твоя відповідь (текст у volta-media)' : it.answer);
+const answerText = (it) => (it.me ? aboutMeText(it.me.id, it.me.level) || 'Твоя відповідь (текст у volta-media)' : it.answer);
 
 export const EXAM_TASK = { tf: 'Σωστό ή Λάθος', choice: 'Вибери відповідь', fill: 'Впиши слово', match: 'Підбери місце' };
 

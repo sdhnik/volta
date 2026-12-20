@@ -13,6 +13,7 @@ sources/media-*.json, що нові слова справді нові, і оц�
 Код виходу 1, якщо є помилки (попередження не зупиняють).
 """
 import hashlib
+import math
 import json
 import pathlib
 import sys
@@ -74,8 +75,12 @@ def part_seconds(p, i):
                 t += TICK + c + ((int(c) + 2) if p.get("shadow") else PAUSE["dialogueLine"])
     elif kind == "questions":
         for it in p.get("items", []):
-            t += TICK + clip("m", "slow", it["el"]) + p.get("pause", PAUSE["question"])
-            t += (it["me"].get("duration") or 5 if it.get("me") else clip("f", "normal", it["answer"])) + PAUSE["afterAnswer"]
+            t += TICK + clip("m", "slow", it["el"])
+            if it.get("me"):  # як у timeline.js: пауза → зразок → повтор уголос → зразок
+                d = it["me"].get("duration") or 5
+                t += it.get("pause", p.get("pause", max(12, math.ceil(d) + 8))) + d + math.ceil(d) + 2 + d + PAUSE["afterAnswer"]
+            else:
+                t += p.get("pause", PAUSE["question"]) + clip("f", "normal", it["answer"]) + PAUSE["afterAnswer"]
     elif kind == "explain":
         for line in p.get("lines", []):
             if line.get("uk"):
@@ -176,6 +181,8 @@ def check(path: pathlib.Path, tracks, pods):
                     me = it["me"]
                     if not all(me.get(k) for k in ("id", "file", "duration")):
                         errors.append(f"{tag}: me потребує id, file, duration з volta-media about-me/index.json: {it}")
+                    if me.get("level") not in (None, "short", "full"):
+                        errors.append(f"{tag}: me.level лише short або full")
                     if it.get("answer"):
                         errors.append(f"{tag}: при me не пиши answer — текст про користувача лише в приватному volta-media")
                 elif not all(it.get(k) for k in ("el", "uk", "answer")):
