@@ -17,13 +17,13 @@
   {
    "id": "p2",
    "type": "exam",
-   "status": "partial",
-   "heard": 66
+   "status": "done",
+   "heard": 190
   },
   {
    "id": "p3",
    "type": "exam",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -42,5 +42,5 @@
  "items": [],
  "device": "ht38vl6e",
  "app": "2026-12-20 · a6d053f",
- "saved": "2026-12-20T08:24:05.400Z"
+ "saved": "2026-12-20T08:25:27.718Z"
 }
