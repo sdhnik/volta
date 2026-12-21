@@ -27,6 +27,7 @@
 """
 import datetime as dt
 import json
+import re
 import pathlib
 import sys
 from zoneinfo import ZoneInfo
@@ -74,13 +75,16 @@ def off_days():
     return out
 
 
+GREEK = re.compile("[\u0370-\u03ff\u1f00-\u1fff]")
+
+
 def talk_cards(cards, prog):
     """Картки з підсумку розмови: помилки (і сумнівні, позначені «моя помилка») та нові слова."""
     date = prog["date"]
     phrases = [(e.get("right"), e.get("why", "")) for e in prog.get("errors", [])]
     phrases += [(d.get("maybe"), "") for d in prog.get("doubts", []) if d.get("mine")]
     for el, why in phrases:
-        if not el:
+        if not el or not GREEK.search(el):  # «maybe» буває поясненням, а не фразою
             continue
         c = cards.get(el)
         if c is None:
