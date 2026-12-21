@@ -1,0 +1,118 @@
+{
+ "date": "2026-12-21",
+ "slot": "pm",
+ "lesson": "2026-12-21",
+ "title": "У поліції: повторення",
+ "started": "2026-12-21T17:32:32.644Z",
+ "finished": null,
+ "ended": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "review",
+   "status": "partial",
+   "heard": 0
+  },
+  {
+   "id": "p2",
+   "type": "review",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p3",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/1.mp3",
+    "neohel-a2/cd/5.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p5",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p6",
+   "type": "media",
+   "media": "learn-greek-with-katerina-dialogues/004 - How Greeks Really Talk 🇬🇷 Fun & Easy Greek Dialogues for Beginners! @learngreekwithkaterina​.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p7",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL001.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p8",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL003.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p9",
+   "type": "media",
+   "media": "learn-greek-with-katerina-dialogues/002 - HOW GREEKS REALLY TALK A Friendly Conversation in Greek 2 @learngreekwithkaterina.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p10",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/3.mp3",
+    "neohel-a2/cd/4.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p11",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p12",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:2",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p13",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p14",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:37",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [],
+ "device": "ht38vl6e",
+ "app": "2026-12-21 · a892fed",
+ "saved": "2026-12-21T17:32:33.772Z"
+}
