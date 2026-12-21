@@ -67,8 +67,8 @@
    "id": "p9",
    "type": "media",
    "media": "learn-greek-with-katerina-dialogues/002 - HOW GREEKS REALLY TALK A Friendly Conversation in Greek 2 @learngreekwithkaterina.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 112
   },
   {
    "id": "p10",
@@ -77,7 +77,7 @@
     "neohel-a2/cd/3.mp3",
     "neohel-a2/cd/4.mp3"
    ],
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -355,5 +355,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-21 · a892fed",
- "saved": "2026-12-21T18:02:40.465Z"
+ "saved": "2026-12-21T18:04:32.430Z"
 }
