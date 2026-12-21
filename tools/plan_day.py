@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import cards as cardslib  # noqa: E402
+import word_echo  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LESSONS = ROOT / "lessons"
@@ -363,6 +364,7 @@ def main():
         "duties": duties(date, working),
         "used_media": used_media(date),
         "known_words": known_words(date),
+        "recent_words": word_echo.recent_words(date),
     }
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
