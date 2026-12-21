@@ -46,14 +46,14 @@
    "id": "p6",
    "type": "media",
    "media": "learn-greek-with-katerina-dialogues/004 - How Greeks Really Talk 🇬🇷 Fun & Easy Greek Dialogues for Beginners! @learngreekwithkaterina​.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 412
   },
   {
    "id": "p7",
    "type": "media",
    "media": "50languages/uk-el/UKEL001.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -355,5 +355,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-21 · a892fed",
- "saved": "2026-12-21T17:48:58.921Z"
+ "saved": "2026-12-21T17:55:54.656Z"
 }
