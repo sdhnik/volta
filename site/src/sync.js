@@ -123,6 +123,7 @@ const LISTS = { words: 'items', review: 'items', dialogue: 'lines' };
 export function buildProgress(date, slot, w, lesson) {
   if (slot === 'off') return { date, slot, off: !!w.off, changed: w.changed || null, app: BUILD, saved: new Date().toISOString() };
   if (slot === 'talk') return buildTalk(date, w);
+  if (slot === 'desk') return buildDesk(date, w);
   const parts = [];
   const items = [];
   for (const p of lesson?.parts || []) {
@@ -216,6 +217,24 @@ function buildTalk(date, w) {
   };
 }
 
+// «За столом»: відповіді й результат (після «Перевірити»). Не картки: tools/cards.py їх не читає, читає tools/report.py.
+export function buildDesk(date, w) {
+  return {
+    date,
+    slot: 'desk',
+    kind: w.kind || 'pictures',
+    title: w.title || null,
+    started: w.started || null,
+    ended: w.ended || null,
+    checked: w.checked || null,
+    answers: w.answers || {},
+    ...(w.result ? { items: w.result.total, right: w.result.right, wrong: w.result.wrong } : {}),
+    device: DEVICE,
+    app: BUILD,
+    saved: new Date().toISOString(),
+  };
+}
+
 // частину чули, якщо вона пройдена або в ній є прослухані секунди
 export const heardPart = (st) => !!st && (st.status === 'done' || st.status === 'partial' || st.heard > 5);
 // слово чи репліку чули: частина пройдена до кінця або ти дійшов до цього елемента
@@ -262,7 +281,7 @@ async function pushOne({ key, date, slot }, token, keepalive) {
   const w = getWalk(date, slot);
   const rev = w.rev || 0;
   // урок, з яким почато прогулянку (копія на телефоні), а не переписаний пізніше
-  const lesson = slot === 'off' || slot === 'talk' ? null : getLessonSnap(date, slot) || (await loadLesson(w.source || date, slot));
+  const lesson = slot === 'off' || slot === 'talk' || slot === 'desk' ? null : getLessonSnap(date, slot) || (await loadLesson(w.source || date, slot));
   const body = buildProgress(date, slot, w, lesson);
   const path = `progress/${key}.json`;
   const rec = getRec(key);
@@ -281,7 +300,7 @@ async function pushOne({ key, date, slot }, token, keepalive) {
       method: 'PUT',
       keepalive,
       body: JSON.stringify({
-        message: slot === 'off' ? `progress: ${date} ${w.off ? 'вихідний' : 'не вихідний'}` : slot === 'talk' ? `progress: ${date} розмова` : `progress: ${date} ${slot}`,
+        message: slot === 'off' ? `progress: ${date} ${w.off ? 'вихідний' : 'не вихідний'}` : slot === 'talk' ? `progress: ${date} розмова` : slot === 'desk' ? `progress: ${date} за столом` : `progress: ${date} ${slot}`,
         content: b64(JSON.stringify(body, null, 1) + '\n'),
         branch: 'main',
         ...(sha ? { sha } : {}),

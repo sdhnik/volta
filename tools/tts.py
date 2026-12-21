@@ -166,6 +166,22 @@ def jobs_for_lesson(lesson: dict):
     return out
 
 
+# «За столом»: номери діалогів, як DLG_NAMES у site/src/desk.js
+DESK_DLG = ["Πρώτος διάλογος.", "Δεύτερος διάλογος.", "Τρίτος διάλογος.", "Τέταρτος διάλογος.", "Πέμπτος διάλογος.", "Έκτος διάλογος."]
+
+
+def desk_jobs(desk: dict):
+    """Фрази вправи за столом (lessons/<дата>/desk.json), як deskJobs у site/src/desk.js."""
+    out = []
+    if desk.get("instruction"):
+        out.append(("m", "normal", desk["instruction"]))
+    for i, d in enumerate(desk.get("dialogues", [])):
+        out.append(("m", "normal", DESK_DLG[i]))
+        for line in d.get("lines", []):
+            out.append((fx_voice(line.get("voice", "f"), line.get("fx", desk.get("fx"))), desk.get("speed", "normal"), line["el"]))
+    return out
+
+
 async def edge_save(text: str, voice: str, speed: str, path: pathlib.Path, tries: int) -> bool:
     import edge_tts  # тут, щоб check_lesson міг брати jobs_for_lesson без edge-tts
 
@@ -254,10 +270,11 @@ def all_jobs():
     """Фрази всіх уроків і список зламаних файлів (їх пропускаємо, решта озвучується)."""
     seen, broken = {}, []
     for lesson_path in sorted((ROOT / "lessons").rglob("*.json")):
-        if lesson_path.stem not in ("am", "pm"):  # talk.json — бриф розмови, озвучувати нічого
+        if lesson_path.stem not in ("am", "pm", "desk"):  # talk.json — бриф розмови, озвучувати нічого
             continue
         try:
-            jobs = jobs_for_lesson(json.loads(lesson_path.read_text("utf-8")))
+            data = json.loads(lesson_path.read_text("utf-8"))
+            jobs = desk_jobs(data) if lesson_path.stem == "desk" else jobs_for_lesson(data)
         except Exception as exc:  # зламаний JSON чи немає поля: не зупиняти озвучку решти
             rel = lesson_path.relative_to(ROOT)
             print(f"ПОМИЛКА {rel}: {type(exc).__name__}: {exc} — урок пропущено")

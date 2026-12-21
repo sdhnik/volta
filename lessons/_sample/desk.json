@@ -1,0 +1,173 @@
+{
+ "date": "_sample",
+ "kind": "pictures",
+ "title": "Місто й море",
+ "instruction": "Ακούστε και ταιριάξτε κάθε διάλογο με μια εικόνα. Μία εικόνα περισσεύει.",
+ "instruction_uk": "Зістав кожен діалог з фото. Одне фото зайве.",
+ "speed": "normal",
+ "look": 30,
+ "pause": 20,
+ "pictures": [
+  {
+   "id": "Α",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/%CE%93%CE%BB%CF%85%CE%BA%CE%AC_%CF%86%CE%BF%CF%8D%CF%81%CE%BD%CE%BF%CF%85_20261114_085411470.jpg/500px-%CE%93%CE%BB%CF%85%CE%BA%CE%AC_%CF%86%CE%BF%CF%8D%CF%81%CE%BD%CE%BF%CF%85_20261114_085411470.jpg",
+   "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/%CE%93%CE%BB%CF%85%CE%BA%CE%AC_%CF%86%CE%BF%CF%8D%CF%81%CE%BD%CE%BF%CF%85_20261114_085411470.jpg/960px-%CE%93%CE%BB%CF%85%CE%BA%CE%AC_%CF%86%CE%BF%CF%8D%CF%81%CE%BD%CE%BF%CF%85_20261114_085411470.jpg",
+   "alt": "пекарня",
+   "credit": "C messier · CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:%CE%93%CE%BB%CF%85%CE%BA%CE%AC_%CF%86%CE%BF%CF%8D%CF%81%CE%BD%CE%BF%CF%85_20261114_085411470.jpg"
+  },
+  {
+   "id": "Β",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Bus_stop_on_Makariou_III_Avenue_in_Geroskipou%2C_Cyprus-DSC00567.jpg/500px-Bus_stop_on_Makariou_III_Avenue_in_Geroskipou%2C_Cyprus-DSC00567.jpg",
+   "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Bus_stop_on_Makariou_III_Avenue_in_Geroskipou%2C_Cyprus-DSC00567.jpg/960px-Bus_stop_on_Makariou_III_Avenue_in_Geroskipou%2C_Cyprus-DSC00567.jpg",
+   "alt": "зупинка",
+   "credit": "Arjuno3 · CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bus_stop_on_Makariou_III_Avenue_in_Geroskipou%2C_Cyprus-DSC00567.jpg",
+   "pos": "top"
+  },
+  {
+   "id": "Γ",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Nea_agathupoli_pharmacy.jpg/500px-Nea_agathupoli_pharmacy.jpg",
+   "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Nea_agathupoli_pharmacy.jpg/960px-Nea_agathupoli_pharmacy.jpg",
+   "alt": "аптека",
+   "credit": "Lemur12 · GFDL",
+   "page": "https://commons.wikimedia.org/wiki/File:Nea_agathupoli_pharmacy.jpg"
+  },
+  {
+   "id": "Δ",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Fig_Tree_Bay.jpg/500px-Fig_Tree_Bay.jpg",
+   "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Fig_Tree_Bay.jpg/960px-Fig_Tree_Bay.jpg",
+   "alt": "пляж",
+   "credit": "Catauggie · CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Fig_Tree_Bay.jpg"
+  },
+  {
+   "id": "Ε",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Obst-_und_Gem%C3%BCsemarkt_-_panoramio.jpg/500px-Obst-_und_Gem%C3%BCsemarkt_-_panoramio.jpg",
+   "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Obst-_und_Gem%C3%BCsemarkt_-_panoramio.jpg/960px-Obst-_und_Gem%C3%BCsemarkt_-_panoramio.jpg",
+   "alt": "ринок",
+   "credit": "Arnold Schott · CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Obst-_und_Gem%C3%BCsemarkt_-_panoramio.jpg"
+  },
+  {
+   "id": "ΣΤ",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Cafe_in_Larnaca_%2815193539218%29.jpg/500px-Cafe_in_Larnaca_%2815193539218%29.jpg",
+   "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Cafe_in_Larnaca_%2815193539218%29.jpg/960px-Cafe_in_Larnaca_%2815193539218%29.jpg",
+   "alt": "кав’ярня",
+   "credit": "Sergiy Galyonkin · CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cafe_in_Larnaca_%2815193539218%29.jpg"
+  }
+ ],
+ "dialogues": [
+  {
+   "key": "Δ",
+   "hint": "«ήλιος», «κολυμπήσουμε», «αντηλιακό» — це пляж.",
+   "lines": [
+    {
+     "voice": "f",
+     "el": "Τι ωραία μέρα! Ο ήλιος είναι πολύ ζεστός.",
+     "uk": "Який гарний день! Сонце дуже гаряче."
+    },
+    {
+     "voice": "m",
+     "el": "Ναι. Θέλεις να κολυμπήσουμε πριν φάμε;",
+     "uk": "Так. Хочеш поплавати, перш ніж поїмо?"
+    },
+    {
+     "voice": "f",
+     "el": "Ναι, αλλά πρώτα βάζω αντηλιακό.",
+     "uk": "Так, але спершу намажуся кремом від сонця."
+    }
+   ]
+  },
+  {
+   "key": "Ε",
+   "hint": "«το κιλό», «ντομάτες», «πορτοκάλια» — овочі й фрукти, отже ринок.",
+   "lines": [
+    {
+     "voice": "m",
+     "el": "Πόσο κάνουν οι ντομάτες;",
+     "uk": "Скільки коштують помідори?"
+    },
+    {
+     "voice": "f",
+     "el": "Δύο ευρώ το κιλό. Είναι φρέσκες, από το χωριό.",
+     "uk": "Два євро за кіло. Свіжі, із села."
+    },
+    {
+     "voice": "m",
+     "el": "Δώστε μου ένα κιλό και λίγα πορτοκάλια.",
+     "uk": "Дайте мені кіло і трохи апельсинів."
+    }
+   ]
+  },
+  {
+   "key": "Β",
+   "hint": "«το επόμενο» тут про автобус; ключові слова «έρχεται» і «πάει στο κέντρο».",
+   "lines": [
+    {
+     "voice": "f",
+     "el": "Συγγνώμη, πότε έρχεται το επόμενο;",
+     "uk": "Перепрошую, коли приїде наступний?"
+    },
+    {
+     "voice": "m",
+     "el": "Σε δέκα λεπτά. Πάει στο κέντρο.",
+     "uk": "За десять хвилин. Він їде в центр."
+    },
+    {
+     "voice": "f",
+     "el": "Ευχαριστώ. Θα περιμένω εδώ.",
+     "uk": "Дякую. Я почекаю тут."
+    }
+   ]
+  },
+  {
+   "key": "Α",
+   "hint": "«ψωμί», «κουλουράκια», «μισό κιλό» — пекарня.",
+   "lines": [
+    {
+     "voice": "m",
+     "el": "Καλημέρα. Έχετε ψωμί ολικής;",
+     "uk": "Доброго ранку. Є цільнозерновий хліб?"
+    },
+    {
+     "voice": "f",
+     "el": "Ναι, είναι ζεστό ακόμα. Θέλετε και κουλουράκια;",
+     "uk": "Так, ще теплий. Хочете ще печива?"
+    },
+    {
+     "voice": "m",
+     "el": "Ναι, μισό κιλό, παρακαλώ.",
+     "uk": "Так, пів кіло, будь ласка."
+    }
+   ]
+  },
+  {
+   "key": "Γ",
+   "hint": "Пастка: чути «καφέ», але «πονοκέφαλο» і «χάπια» — це аптека, а не кав’ярня.",
+   "lines": [
+    {
+     "voice": "f",
+     "el": "Καλησπέρα. Έχω πονοκέφαλο από το πρωί.",
+     "uk": "Добрий вечір. У мене болить голова з ранку."
+    },
+    {
+     "voice": "m",
+     "el": "Πάρτε αυτά τα χάπια, ένα κάθε οκτώ ώρες.",
+     "uk": "Візьміть ці таблетки, одну кожні вісім годин."
+    },
+    {
+     "voice": "f",
+     "el": "Μπορώ να τα πάρω με καφέ;",
+     "uk": "Можна запивати кавою?"
+    },
+    {
+     "voice": "m",
+     "el": "Καλύτερα με νερό.",
+     "uk": "Краще водою."
+    }
+   ]
+  }
+ ]
+}

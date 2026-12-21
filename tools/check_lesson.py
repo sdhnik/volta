@@ -20,7 +20,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from tts import card_id, jobs_for_lesson  # noqa: E402
+from tts import DESK_DLG, card_id, desk_jobs, jobs_for_lesson  # noqa: E402
 AUDIO = json.loads((ROOT / "audio" / "index.json").read_text("utf-8"))
 WORD_VOICE = "m"
 TYPES = {"explain", "words", "review", "dialogue", "questions", "exam", "media", "podcast", "lt"}
@@ -272,7 +272,8 @@ def check(path: pathlib.Path, tracks, pods):
 def missing_audio(path: pathlib.Path):
     """Фрази уроку, яких ще немає в audio/index.json."""
     try:
-        jobs = jobs_for_lesson(json.loads(path.read_text("utf-8")))
+        data = json.loads(path.read_text("utf-8"))
+        jobs = desk_jobs(data) if path.stem == "desk" else jobs_for_lesson(data)
     except Exception as e:  # noqa: BLE001 — зламаний урок уже показує check()
         return []
     return [f"{v} {sp}: {t}" for v, sp, t in dict.fromkeys(jobs) if card_id(v, sp, t) not in AUDIO]
@@ -318,18 +319,69 @@ def check_talk(path: pathlib.Path):
     return errors
 
 
+DESK_LETTERS = ["Α", "Β", "Γ", "Δ", "Ε", "ΣΤ", "Ζ", "Η"]
+
+
+def check_desk(path: pathlib.Path):
+    """Вправа за столом lessons/<дата>/desk.json (формат у docs/daily-run.md, розділ «За столом»)."""
+    try:
+        D = json.loads(path.read_text("utf-8"))
+    except Exception as e:  # noqa: BLE001
+        return [f"не JSON: {e}"]
+    errors = []
+    if D.get("kind", "pictures") != "pictures":
+        errors.append("kind: поки є лише pictures (повне аудіювання за столом ще не зроблено)")
+    if not D.get("title"):
+        errors.append("немає title")
+    pics, dlgs = D.get("pictures") or [], D.get("dialogues") or []
+    ids = [p.get("id") for p in pics]
+    if ids != DESK_LETTERS[: len(pics)]:
+        errors.append(f"pictures[].id мають іти по черзі {' '.join(DESK_LETTERS[:len(pics)])}, а є {ids}")
+    if not 3 <= len(dlgs) <= len(DESK_DLG):
+        errors.append(f"dialogues: від 3 до {len(DESK_DLG)}")
+    if len(pics) <= len(dlgs):
+        errors.append("фото має бути більше, ніж діалогів (хоча б одне зайве)")
+    for i, p in enumerate(pics):
+        if not str(p.get("url", "")).startswith(("https://upload.wikimedia.org/", "https://thumb.wikimedia.org/")):
+            errors.append(f"фото {i + 1}: url лише з upload/thumb.wikimedia.org (посилання, не копія)")
+        if not p.get("page") or not p.get("credit"):
+            errors.append(f"фото {i + 1}: потрібні page (сторінка файлу на Commons) і credit (автор · ліцензія)")
+    keys = [d.get("key") for d in dlgs]
+    for i, d in enumerate(dlgs):
+        if d.get("key") not in ids:
+            errors.append(f"діалог {i + 1}: key {d.get('key')!r} не з pictures")
+        if not d.get("lines") or any(not ln.get("el") for ln in d["lines"]):
+            errors.append(f"діалог {i + 1}: lines з el обовʼязкові")
+    if len(set(keys)) != len(keys):
+        errors.append("ключі діалогів повторюються: кожне фото — щонайбільше один діалог")
+    if keys and keys == ids[: len(keys)]:
+        errors.append("ключі йдуть по черзі Α, Β, Γ…: перемішай фото")
+    return errors
+
+
 def main():
     audio = "--audio" in sys.argv
     files = []
     for a in [x for x in sys.argv[1:] if not x.startswith("--")]:
         p = pathlib.Path(a)
-        files += sorted(x for x in p.glob("*.json") if x.stem in ("am", "pm", "talk")) if p.is_dir() else [p]
+        files += sorted(x for x in p.glob("*.json") if x.stem in ("am", "pm", "talk", "desk")) if p.is_dir() else [p]
     tracks, pods = media_tracks(), podcasts()
     bad = False
     for f in files:
         if f.stem == "talk":
             errors = check_talk(f)
             print(f"{f}: бриф розмови")
+            for e in errors:
+                print("  ПОМИЛКА", e)
+            bad |= bool(errors)
+            continue
+        if f.stem == "desk":
+            errors = check_desk(f)
+            if audio and not errors:
+                miss = missing_audio(f)
+                if miss:
+                    errors.append(f"без озвучки {len(miss)} фраз: " + "; ".join(miss[:5]) + (" …" if len(miss) > 5 else ""))
+            print(f"{f}: за столом")
             for e in errors:
                 print("  ПОМИЛКА", e)
             bad |= bool(errors)

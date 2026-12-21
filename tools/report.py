@@ -49,8 +49,26 @@ def collect(until: str):
     for prog in cardslib.load_progress():
         if prog.get("date", "") > until or prog.get("date", "") < PROGRAM["start"]:
             continue
+        if prog.get("slot") == "desk":  # за столом: окремо, див. desk_section
+            continue
         (talks if prog.get("slot") == "talk" else walks).append(prog)
     return walks, talks
+
+
+def collect_desk(until: str):
+    return [p for p in cardslib.load_progress() if p.get("slot") == "desk" and PROGRAM["start"] <= p.get("date", "") <= until]
+
+
+def desk_section(desks):
+    out = ["## За столом: аудіювання з фото", ""]
+    done = [d for d in desks if d.get("checked") and d.get("items")]
+    if not done:
+        return out + ["Вправ за столом ще не було (або відповіді не перевірено).", ""]
+    out += ["| Дата | Вправа | Правильно | Діалоги з помилкою |", "|---|---|---|---|"]
+    for d in done:
+        out.append(f"| {d['date']} | {d.get('title') or d.get('kind', '')} | {d['right']} з {d['items']} | {', '.join(str(i + 1) for i in d.get('wrong', [])) or '—'} |")
+    tot, ok = sum(d["items"] for d in done), sum(d["right"] for d in done)
+    return out + ["", f"Разом {ok} з {tot} ({ok / tot:.0%}).", ""]
 
 
 def load_section(walks, until):
@@ -166,7 +184,7 @@ def main():
     lines = [f"# Volta · {title}", "", f"Дані від {PROGRAM['start']} до {until}: прогулянок {len(walks)}, розмов {len(talks)}.", ""]
     lines += load_section(walks, until)
     if review:
-        lines += exam_section(walks) + talk_section(talks)
+        lines += exam_section(walks) + desk_section(collect_desk(until)) + talk_section(talks)
     text = "\n".join(lines).rstrip() + "\n"
     if out_file:
         pathlib.Path(out_file).parent.mkdir(parents=True, exist_ok=True)

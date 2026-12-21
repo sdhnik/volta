@@ -3,6 +3,7 @@ import { fmtMin, fmtTime, isoDate } from './data.js';
 import { getTimes, getWalk, isOff, minutesOf, partStatus, setOff } from './store.js';
 import { needsCheck } from './check.jsx';
 import { TalkCard } from './talk.jsx';
+import { DeskCard } from './desk.jsx';
 import { getGh, pending, syncNow, syncSoon, syncState, tokenDaysLeft } from './sync.js';
 import { Bars, CheckList, Lock, Check, Chevron, Home, Logo, MapIcon, Moon, Pause, Play, Star, Sun, typeIcon } from './icons.jsx';
 
@@ -308,6 +309,7 @@ export function Today({ day, dl, open }) {
           </div>
         )}
         {!s && weekend && <Weekend date={day.date} />}
+        {day.desk && (weekend || !s || talkFirst) && <DeskCard desk={day.desk} date={day.date} />}
         {day.talk && (weekend || !s || talkFirst) && <TalkCard talk={day.talk} rules={day.talkRules} date={day.date} />}
         {off && <DayOff date={day.date} />}
         {!s && !weekend && !off && (
@@ -327,6 +329,7 @@ export function Today({ day, dl, open }) {
             ))}
           </section>
         )}
+        {day.desk && s && !weekend && !talkFirst && <DeskCard desk={day.desk} date={day.date} />}
         {day.talk && s && !weekend && !talkFirst && <TalkCard talk={day.talk} rules={day.talkRules} date={day.date} />}
         {s && canOff && (
           <button class="btn ghost" onClick={() => { setOff(day.date, true); syncSoon(); }}>Сьогодні вихідний</button>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { isoDate, loadTalk, loadTalkRules, loadAudioIndex, loadCards, loadLesson, loadLessonIndex, loadLT, loadProgram } from './data.js';
+import { isoDate, loadDesk, loadTalk, loadTalkRules, loadAudioIndex, loadCards, loadLesson, loadLessonIndex, loadLT, loadProgram } from './data.js';
 import { buildPlaylist, urlsOf } from './timeline.js';
 import { cleanup, loadAboutMe, persistStorage, prefetch } from './offline.js';
 import { getLessonSnap, getWalk, lessonKey, onWalkChange, resetWalk } from './store.js';
@@ -13,6 +13,8 @@ import { Progress } from './progress.jsx';
 import { onSync, syncNow } from './sync.js';
 import { Logo } from './icons.jsx';
 import { TalkScreen } from './talk.jsx';
+import { DeskScreen } from './desk.jsx';
+import { buildDesk } from './desk.js';
 
 // ?date=2026-12-21 або ?date=sample: відкрити інший день (для перевірки)
 function currentDate() {
@@ -89,7 +91,10 @@ async function loadDay(date) {
   // розмова з Claude: бриф на день (якщо є) і правила
   const talk = await loadTalk(date);
   const talkRules = talk ? await loadTalkRules() : null;
-  return { date, sessions, lt, program, cards, talk, talkRules, built: index.built };
+  // за столом: вправа з фото (звук будуємо одразу, щоб підвантажити його разом з плейлистами)
+  const deskData = await loadDesk(date);
+  const desk = deskData ? { data: deskData, ...(await buildDesk(deskData, audioIndex)) } : null;
+  return { date, sessions, lt, program, cards, talk, talkRules, desk, built: index.built };
 }
 
 let lastDl = null;
@@ -141,6 +146,7 @@ export function App() {
 
   const download = async (d) => {
     const urls = Object.values(d.sessions).flatMap((s) => urlsOf(s.parts));
+    if (d.desk) urls.push(...new Set(d.desk.segs.map((x) => x.src).filter((u) => !urls.includes(u))));
     if (!urls.length) return;
     persistStorage();
     // повторна перевірка при поверненні в застосунок: не мигати «завантажую», поки все вже є
@@ -202,6 +208,7 @@ export function App() {
   } else if (route[0] === 'settings') screen = <Settings day={day} reload={reload} />;
   else if (route[0] === 'check' && day.sessions[route[1]]) screen = <CheckScreen key={route[1]} s={day.sessions[route[1]]} />;
   else if (route[0] === 'progress') screen = <Progress date={day.date} program={day.program} cards={day.cards} />;
+  else if (route[0] === 'desk') screen = <DeskScreen desk={day.desk} date={day.date} />;
   else if (route[0] === 'talk') screen = <TalkScreen date={day.date} talk={day.talk} />;
   else if (route[0] === 'program') screen = <Program program={day.program} date={day.date} />;
   else screen = <Today day={day} dl={dl} open={open} />;

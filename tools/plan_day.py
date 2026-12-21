@@ -115,7 +115,7 @@ def shift_ahead(date: str):
             moved.append(d)
         for d, new in zip(src, targets):
             tmp[d].rename(LESSONS / new)
-            for slot in ("am", "pm", "talk"):
+            for slot in ("am", "pm", "talk", "desk"):
                 f = LESSONS / new / f"{slot}.json"
                 if f.exists():
                     data = json.loads(f.read_text("utf-8"))
@@ -262,7 +262,7 @@ def duties(date: str, working: bool):
     desk_week = bool(per and per.get("desk_pictures") == ab)
     if desk_week and dow == per.get("desk_pictures_day"):
         out["desk"] = {"kind": "pictures", "minutes": "5–7",
-                       "what": "аудіювання з картинками за столом: кілька зображень, новий запис двічі, зіставити описи; поки екрана немає — окремий бланк + запис у Volta"}
+                       "what": "аудіювання з фото за столом: lessons/<дата>/desk.json (docs/daily-run.md, «За столом»)"}
     for e in out["events"]:
         if e.get("desk"):
             out["desk"] = {"kind": e["desk"], "what": e["what"]}

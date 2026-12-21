@@ -96,7 +96,7 @@ export function allWalks() {
   const out = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    const m = k && k.match(/^volta\.walk\.(.+)-(am|pm|off|talk)$/);
+    const m = k && k.match(/^volta\.walk\.(.+)-(am|pm|off|talk|desk)$/);
     if (!m) continue;
     const walk = getWalk(m[1], m[2]);
     if (walk) out.push({ key: `${m[1]}-${m[2]}`, date: m[1], slot: m[2], walk });

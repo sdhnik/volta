@@ -111,6 +111,8 @@ def build():
         if prog.get("slot") == "talk":
             talk_cards(cards, prog)
             continue
+        if prog.get("slot") == "desk":  # за столом: результат для звіту, не картки
+            continue
         if prog.get("finished") and not prog.get("checked"):
             w = (day(date) - start).days // 7 + 1
             unchecked[w] = unchecked.get(w, 0) + 1
