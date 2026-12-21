@@ -271,6 +271,63 @@
   },
   {
    "id": "p8",
+   "type": "media",
+   "title": "Ще розмова й біографія",
+   "intro": "Ще треки NeoHel цього кроку. Просто слухай і лови знайомі слова.",
+   "subtitle": "NeoHel A2 · крок 1 · треки 6, 10",
+   "media": {
+    "source": "neohel",
+    "n": 6,
+    "title": "Ще розмова й біографія",
+    "tracks": [
+     {
+      "n": 6,
+      "title": "6",
+      "src": "neohel-a2/cd/6.mp3",
+      "duration": 137.0,
+      "gain": 0.79
+     },
+     {
+      "n": 10,
+      "title": "10",
+      "src": "neohel-a2/cd/10.mp3",
+      "duration": 105.2,
+      "gain": 1.06
+     }
+    ]
+   }
+  },
+  {
+   "id": "p9",
+   "type": "media",
+   "title": "Речення: коротка розмова 3",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "subtitle": "50LANGUAGES · українська → грецька",
+   "media": {
+    "source": "50languages",
+    "n": 22,
+    "title": "Коротка розмова 3",
+    "src": "50languages/uk-el/UKEL022.mp3",
+    "duration": 208.7
+   }
+  },
+  {
+   "id": "p10",
+   "type": "media",
+   "title": "Друзі домовляються",
+   "intro": "Короткі побутові діалоги грецькою. Лови знайомі фрази.",
+   "subtitle": "Katerina · діалоги",
+   "media": {
+    "source": "katerina",
+    "n": 12,
+    "title": "Greek Dialogues Two Friends Make Plans! #greekdialogues",
+    "src": "learn-greek-with-katerina-dialogues/012 - Greek Dialogues Two Friends Make Plans! #greekdialogues.mp3",
+    "duration": 27.6,
+    "gain": 0.71
+   }
+  },
+  {
+   "id": "p11",
    "type": "podcast",
    "bonus": true,
    "title": "Μεγάλα ταξίδια",

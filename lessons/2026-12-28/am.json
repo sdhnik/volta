@@ -235,21 +235,6 @@
   {
    "id": "p8",
    "type": "media",
-   "title": "Як запамʼятати рід",
-   "intro": "Linguatree: повільна грецька про рід іменників.",
-   "subtitle": "Linguatree · повільна грецька",
-   "media": {
-    "source": "linguatree",
-    "n": 80,
-    "title": "how to remember easier the Greek grammatical genders (slow Greek with Linguatree)",
-    "src": "slow-greek-lessons/080 - how to remember easier the Greek grammatical genders (slow Greek with Linguatree).mp3",
-    "duration": 285.0,
-    "gain": 2.11
-   }
-  },
-  {
-   "id": "p9",
-   "type": "media",
    "title": "Речення: в школі",
    "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
    "subtitle": "50LANGUAGES · українська → грецька",
@@ -262,7 +247,7 @@
    }
   },
   {
-   "id": "p10",
+   "id": "p9",
    "type": "media",
    "title": "SpeakASAP · урок 2, друга половина",
    "intro": "Друга половина минулого уроку SpeakASAP, пояснення російською. Коли просять відповісти, відповідай уголос.",
@@ -277,23 +262,70 @@
    }
   },
   {
+   "id": "p10",
+   "type": "media",
+   "title": "Речення: сім’я",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "subtitle": "50LANGUAGES · українська → грецька",
+   "media": {
+    "source": "50languages",
+    "n": 2,
+    "title": "Сім’я",
+    "src": "50languages/uk-el/UKEL002.mp3",
+    "duration": 181.3
+   }
+  },
+  {
    "id": "p11",
    "type": "media",
-   "title": "Фрази з дієсловом λέω",
-   "intro": "Linguatree: повільна грецька.",
-   "subtitle": "Linguatree · повільна грецька",
+   "title": "Ще дві біографії",
+   "intro": "Ще треки NeoHel цього кроку. Просто слухай і лови знайомі слова.",
+   "subtitle": "NeoHel A2 · крок 1 · треки 4, 10",
    "media": {
-    "source": "linguatree",
-    "n": 19,
-    "title": "5 Greek phrases with the verb ΛΕΩ to boost your daily conversations (slow Greek lessons)",
-    "src": "slow-greek-lessons/019 - 5 Greek phrases with the verb ΛΕΩ to boost your daily conversations (slow Greek lessons).mp3",
-    "duration": 418.7,
-    "gain": 2.79
-   },
-   "bonus": true
+    "source": "neohel",
+    "n": 4,
+    "title": "Ще дві біографії",
+    "tracks": [
+     {
+      "n": 4,
+      "title": "4",
+      "src": "neohel-a2/cd/4.mp3",
+      "duration": 80.8,
+      "gain": 0.9
+     },
+     {
+      "n": 10,
+      "title": "10",
+      "src": "neohel-a2/cd/10.mp3",
+      "duration": 105.2,
+      "gain": 1.06
+     }
+    ]
+   }
   },
   {
    "id": "p12",
+   "type": "media",
+   "title": "Дані особи: усі способи спитати",
+   "intro": "Ще треки NeoHel цього кроку. Просто слухай і лови знайомі слова.",
+   "subtitle": "NeoHel A2 · крок 1 · треки 13",
+   "media": {
+    "source": "neohel",
+    "n": 13,
+    "title": "Дані особи: усі способи спитати",
+    "tracks": [
+     {
+      "n": 13,
+      "title": "13",
+      "src": "neohel-a2/cd/13.mp3",
+      "duration": 288.5,
+      "gain": 0.94
+     }
+    ]
+   }
+  },
+  {
+   "id": "p13",
    "type": "podcast",
    "bonus": true,
    "title": "Το γραφείο μου",

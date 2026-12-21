@@ -323,6 +323,89 @@
   },
   {
    "id": "p10",
+   "type": "media",
+   "title": "Сотос та Індіра",
+   "intro": "Ще треки NeoHel цього кроку. Просто слухай і лови знайомі слова.",
+   "subtitle": "NeoHel A2 · крок 1 · треки 2, 7",
+   "media": {
+    "source": "neohel",
+    "n": 2,
+    "title": "Сотос та Індіра",
+    "tracks": [
+     {
+      "n": 2,
+      "title": "2",
+      "src": "neohel-a2/cd/2.mp3",
+      "duration": 47.3
+     },
+     {
+      "n": 7,
+      "title": "7",
+      "src": "neohel-a2/cd/7.mp3",
+      "duration": 66.5,
+      "gain": 0.9
+     }
+    ]
+   }
+  },
+  {
+   "id": "p11",
+   "type": "media",
+   "title": "Речення: коротка розмова 3",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "subtitle": "50LANGUAGES · українська → грецька",
+   "media": {
+    "source": "50languages",
+    "n": 22,
+    "title": "Коротка розмова 3",
+    "src": "50languages/uk-el/UKEL022.mp3",
+    "duration": 208.7
+   }
+  },
+  {
+   "id": "p12",
+   "type": "media",
+   "title": "Короткі розмови",
+   "intro": "Короткі побутові діалоги грецькою. Лови знайомі фрази.",
+   "subtitle": "Katerina · діалоги",
+   "media": {
+    "source": "katerina",
+    "n": 1,
+    "title": "Understand Greek Faster! Real Greek Dialogues for beginners",
+    "src": "learn-greek-with-katerina-dialogues/001 - Understand Greek Faster! Real Greek Dialogues for beginners.mp3",
+    "duration": 62.1,
+    "gain": 3.72
+   }
+  },
+  {
+   "id": "p13",
+   "type": "media",
+   "title": "Два листи про людей",
+   "intro": "Ще треки NeoHel цього кроку. Просто слухай і лови знайомі слова.",
+   "subtitle": "NeoHel A2 · крок 1 · треки 14, 15",
+   "media": {
+    "source": "neohel",
+    "n": 14,
+    "title": "Два листи про людей",
+    "tracks": [
+     {
+      "n": 14,
+      "title": "14",
+      "src": "neohel-a2/cd/14.mp3",
+      "duration": 65.3,
+      "gain": 1.12
+     },
+     {
+      "n": 15,
+      "title": "15",
+      "src": "neohel-a2/cd/15.mp3",
+      "duration": 87.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "p14",
    "type": "podcast",
    "bonus": true,
    "title": "Οι εποχές του χρόνου",

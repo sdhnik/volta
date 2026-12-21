@@ -25,7 +25,8 @@ AUDIO = json.loads((ROOT / "audio" / "index.json").read_text("utf-8"))
 WORD_VOICE = "m"
 TYPES = {"explain", "words", "review", "dialogue", "questions", "exam", "media", "podcast", "lt"}
 EXAM_TASKS = {"tf", "choice", "fill", "match"}
-CORE_MIN, CORE_MAX = 22 * 60, 32 * 60  # ядро прогулянки: ціль 25–30 хв
+CORE_MIN, CORE_MAX = 30 * 60, 37 * 60  # ядро прогулянки: ціль 32–35 хв
+TOTAL_MIN, TOTAL_MAX = 40 * 60, 48 * 60  # з бонусом: ціль 40–45 хв (прогулянка 35–45 хв, тиші в кінці не має бути)
 PAUSE = dict(answer=5, slowToNormal=1, afterWord=2, afterIntro=1, dialogueLine=1, betweenSpeeds=2, question=8, afterAnswer=2,
              examRead=5, examAnswer=4, examPlays=2)
 TICK, CHIME = 0.24, 1.51
@@ -251,7 +252,13 @@ def check(path: pathlib.Path, tracks, pods):
     if core and lectures > core / 3 + 120:  # половина уроку SpeakASAP (9–11 хв) — норма
         warns.append(f"лекції в ядрі {lectures / 60:.0f} хв з {core / 60:.0f}: більше третини (SpeakASAP бери половинами _part1/_part2)")
     if not (CORE_MIN <= core <= CORE_MAX):
-        warns.append(f"ядро {core / 60:.0f} хв, ціль 25–30")
+        warns.append(f"ядро {core / 60:.0f} хв, ціль 32–35")
+    if core and not (TOTAL_MIN <= core + bonus <= TOTAL_MAX):
+        warns.append(f"разом з бонусом {(core + bonus) / 60:.0f} хв, ціль 40–45")
+    parts = L.get("parts", [])
+    first_bonus = next((i for i, p in enumerate(parts) if p.get("bonus")), len(parts))
+    if any(not p.get("bonus") for p in parts[first_bonus:]):
+        errors.append("бонусні частини мають іти в кінці, після всього ядра")
     return errors, warns, core, bonus
 
 

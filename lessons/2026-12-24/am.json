@@ -166,21 +166,138 @@
   {
    "id": "p6",
    "type": "media",
-   "title": "Дружня розмова",
-   "intro": "Бонус: Linguatree, повільна грецька.",
-   "subtitle": "Linguatree · повільна грецька",
+   "title": "Ще текст: Індіра",
+   "intro": "Супутній текст цього кроку. Просто слухай.",
+   "subtitle": "NeoHel A2 · крок 1 · треки 7",
    "media": {
-    "source": "linguatree",
-    "n": 73,
-    "title": "A friendly chat in Greek (slow Greek with Linguatree)",
-    "src": "slow-greek-lessons/073 - A friendly chat in Greek (slow Greek with Linguatree).mp3",
-    "duration": 710.7,
-    "gain": 1.48
-   },
-   "why": "Розмова повільною грецькою, 12 хв"
+    "source": "neohel",
+    "n": 7,
+    "title": "Ще текст: Індіра",
+    "tracks": [
+     {
+      "n": 7,
+      "title": "7",
+      "src": "neohel-a2/cd/7.mp3",
+      "duration": 66.5,
+      "gain": 0.9
+     }
+    ]
+   }
   },
   {
    "id": "p7",
+   "type": "media",
+   "title": "Речення: в школі",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "subtitle": "50LANGUAGES · українська → грецька",
+   "media": {
+    "source": "50languages",
+    "n": 4,
+    "title": "В школі",
+    "src": "50languages/uk-el/UKEL004.mp3",
+    "duration": 227.8
+   }
+  },
+  {
+   "id": "p8",
+   "type": "media",
+   "title": "Дружня розмова",
+   "intro": "Короткі побутові діалоги грецькою. Лови знайомі фрази.",
+   "subtitle": "Katerina · діалоги",
+   "media": {
+    "source": "katerina",
+    "n": 2,
+    "title": "HOW GREEKS REALLY TALK A Friendly Conversation in Greek 2 @learngreekwithkaterina",
+    "src": "learn-greek-with-katerina-dialogues/002 - HOW GREEKS REALLY TALK A Friendly Conversation in Greek 2 @learngreekwithkaterina.mp3",
+    "duration": 103.7,
+    "gain": 0.89
+   }
+  },
+  {
+   "id": "p9",
+   "type": "media",
+   "title": "Два листи про людей",
+   "intro": "Ще треки NeoHel цього кроку. Просто слухай і лови знайомі слова.",
+   "subtitle": "NeoHel A2 · крок 1 · треки 14, 15",
+   "media": {
+    "source": "neohel",
+    "n": 14,
+    "title": "Два листи про людей",
+    "tracks": [
+     {
+      "n": 14,
+      "title": "14",
+      "src": "neohel-a2/cd/14.mp3",
+      "duration": 65.3,
+      "gain": 1.12
+     },
+     {
+      "n": 15,
+      "title": "15",
+      "src": "neohel-a2/cd/15.mp3",
+      "duration": 87.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "p10",
+   "type": "media",
+   "title": "Речення: види діяльності",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "subtitle": "50LANGUAGES · українська → грецька",
+   "media": {
+    "source": "50languages",
+    "n": 13,
+    "title": "Види діяльності",
+    "src": "50languages/uk-el/UKEL013.mp3",
+    "duration": 173.4
+   }
+  },
+  {
+   "id": "p11",
+   "type": "media",
+   "title": "Розмови в дорозі",
+   "intro": "Короткі побутові діалоги грецькою. Лови знайомі фрази.",
+   "subtitle": "Katerina · діалоги",
+   "media": {
+    "source": "katerina",
+    "n": 3,
+    "title": "🗣️ Must-Know Greek Dialogues for Travelers Speak with Confidence! @learngreekwithkaterina",
+    "src": "learn-greek-with-katerina-dialogues/003 - 🗣️ Must-Know Greek Dialogues for Travelers Speak with Confidence! @learngreekwithkaterina.mp3",
+    "duration": 129.3,
+    "gain": 1.24
+   }
+  },
+  {
+   "id": "p12",
+   "type": "media",
+   "title": "Хто що каже",
+   "intro": "Ще треки NeoHel цього кроку. Просто слухай і лови знайомі слова.",
+   "subtitle": "NeoHel A2 · крок 1 · треки 8, 9",
+   "media": {
+    "source": "neohel",
+    "n": 8,
+    "title": "Хто що каже",
+    "tracks": [
+     {
+      "n": 8,
+      "title": "8",
+      "src": "neohel-a2/cd/8.mp3",
+      "duration": 41.1
+     },
+     {
+      "n": 9,
+      "title": "9",
+      "src": "neohel-a2/cd/9.mp3",
+      "duration": 127.8,
+      "gain": 0.86
+     }
+    ]
+   }
+  },
+  {
+   "id": "p13",
    "type": "podcast",
    "bonus": true,
    "title": "Μέσα μεταφοράς",

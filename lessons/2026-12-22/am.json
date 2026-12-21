@@ -265,6 +265,68 @@
   },
   {
    "id": "p9",
+   "type": "media",
+   "title": "Хто що каже",
+   "intro": "Ще треки NeoHel цього кроку. Просто слухай і лови знайомі слова.",
+   "subtitle": "NeoHel A2 · крок 1 · треки 5, 8",
+   "media": {
+    "source": "neohel",
+    "n": 5,
+    "title": "Хто що каже",
+    "tracks": [
+     {
+      "n": 5,
+      "title": "5",
+      "src": "neohel-a2/cd/5.mp3",
+      "duration": 39.4,
+      "gain": 0.92
+     },
+     {
+      "n": 8,
+      "title": "8",
+      "src": "neohel-a2/cd/8.mp3",
+      "duration": 41.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "p10",
+   "type": "media",
+   "title": "Ще розмова",
+   "intro": "Ще треки NeoHel цього кроку. Просто слухай і лови знайомі слова.",
+   "subtitle": "NeoHel A2 · крок 1 · треки 9",
+   "media": {
+    "source": "neohel",
+    "n": 9,
+    "title": "Ще розмова",
+    "tracks": [
+     {
+      "n": 9,
+      "title": "9",
+      "src": "neohel-a2/cd/9.mp3",
+      "duration": 127.8,
+      "gain": 0.86
+     }
+    ]
+   }
+  },
+  {
+   "id": "p11",
+   "type": "media",
+   "title": "Речення: читати і писати",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "subtitle": "50LANGUAGES · українська → грецька",
+   "media": {
+    "source": "50languages",
+    "n": 6,
+    "title": "Читати і писати",
+    "src": "50languages/uk-el/UKEL006.mp3",
+    "duration": 217.4
+   }
+  },
+  {
+   "id": "p12",
    "type": "podcast",
    "bonus": true,
    "title": "Привітання і фрази при зустрічі",

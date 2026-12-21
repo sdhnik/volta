@@ -299,6 +299,47 @@
   },
   {
    "id": "p8",
+   "type": "media",
+   "title": "Дві біографії",
+   "intro": "Ще треки NeoHel цього кроку. Просто слухай і лови знайомі слова.",
+   "subtitle": "NeoHel A2 · крок 1 · треки 11, 12",
+   "media": {
+    "source": "neohel",
+    "n": 11,
+    "title": "Дві біографії",
+    "tracks": [
+     {
+      "n": 11,
+      "title": "11",
+      "src": "neohel-a2/cd/11.mp3",
+      "duration": 125.1,
+      "gain": 0.94
+     },
+     {
+      "n": 12,
+      "title": "12",
+      "src": "neohel-a2/cd/12.mp3",
+      "duration": 161.9
+     }
+    ]
+   }
+  },
+  {
+   "id": "p9",
+   "type": "media",
+   "title": "Речення: коротка розмова 2",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "subtitle": "50LANGUAGES · українська → грецька",
+   "media": {
+    "source": "50languages",
+    "n": 21,
+    "title": "Коротка розмова 2",
+    "src": "50languages/uk-el/UKEL021.mp3",
+    "duration": 204.3
+   }
+  },
+  {
+   "id": "p10",
    "type": "podcast",
    "bonus": true,
    "title": "Βόλτα στη γειτονιά",

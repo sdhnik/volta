@@ -335,6 +335,68 @@
   },
   {
    "id": "p8",
+   "type": "media",
+   "title": "Головний текст ще раз",
+   "intro": "Ранковий текст в оригіналі. Тепер ти знаєш майже всі слова.",
+   "subtitle": "NeoHel A2 · крок 1 · треки 1",
+   "media": {
+    "source": "neohel",
+    "n": 1,
+    "title": "Головний текст ще раз",
+    "tracks": [
+     {
+      "n": 1,
+      "title": "1",
+      "src": "neohel-a2/cd/1.mp3",
+      "duration": 127.5,
+      "gain": 0.91
+     }
+    ]
+   }
+  },
+  {
+   "id": "p9",
+   "type": "media",
+   "title": "Хто що каже",
+   "intro": "Ще треки NeoHel цього кроку. Просто слухай і лови знайомі слова.",
+   "subtitle": "NeoHel A2 · крок 1 · треки 5, 8",
+   "media": {
+    "source": "neohel",
+    "n": 5,
+    "title": "Хто що каже",
+    "tracks": [
+     {
+      "n": 5,
+      "title": "5",
+      "src": "neohel-a2/cd/5.mp3",
+      "duration": 39.4,
+      "gain": 0.92
+     },
+     {
+      "n": 8,
+      "title": "8",
+      "src": "neohel-a2/cd/8.mp3",
+      "duration": 41.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "p10",
+   "type": "media",
+   "title": "Речення: години доби",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "subtitle": "50LANGUAGES · українська → грецька",
+   "media": {
+    "source": "50languages",
+    "n": 8,
+    "title": "Години доби",
+    "src": "50languages/uk-el/UKEL008.mp3",
+    "duration": 205.6
+   }
+  },
+  {
+   "id": "p11",
    "type": "podcast",
    "bonus": true,
    "title": "Καθημερινές συνήθειες",
