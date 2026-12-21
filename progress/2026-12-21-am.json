@@ -5,7 +5,7 @@
  "title": "У поліції: розбір",
  "started": "2026-12-21T07:43:40.994Z",
  "finished": "2026-12-21T08:08:52.065Z",
- "ended": null,
+ "ended": "2026-12-21T08:14:15.626Z",
  "checked": null,
  "parts": [
   {
@@ -58,8 +58,8 @@
    "type": "podcast",
    "bonus": true,
    "podcast": "super-easy-greek:6",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 321
   }
  ],
  "items": [
@@ -210,5 +210,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-21 · 3247fd5",
- "saved": "2026-12-21T08:08:56.763Z"
+ "saved": "2026-12-21T08:14:32.673Z"
 }
