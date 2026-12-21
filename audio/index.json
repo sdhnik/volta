@@ -849,6 +849,13 @@
   "fallback": false,
   "duration": 1.87
  },
+ "2e8ef4b19154b79d": {
+  "file": "2e8ef4b19154b79d.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "duration": 3.05
+ },
  "2ea8ac1ca82f16b7": {
   "file": "2ea8ac1ca82f16b7.mp3",
   "voice": "el-GR-AthinaNeural",
