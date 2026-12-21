@@ -3148,11 +3148,11 @@
   "duration": 1.92
  },
  "904709e33cea01cf": {
-  "file": "6a0b54cd754d7f78.mp3",
-  "voice": "google:el",
-  "rate": "normal",
-  "fallback": true,
-  "duration": 2.83
+  "file": "904709e33cea01cf.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 3.6
  },
  "90bb369902a69745": {
   "file": "90bb369902a69745.mp3",
