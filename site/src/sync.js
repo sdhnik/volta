@@ -149,6 +149,7 @@ export function buildProgress(date, slot, w, lesson) {
       items.push({ part: p.id, item: i, el: it.el, uk: it.uk, ...(n ? { back: n } : {}), ...(c ? { check: c } : {}) });
     });
   }
+  const { exam, open } = examResults(w, lesson);
   return {
     date,
     slot,
@@ -160,10 +161,36 @@ export function buildProgress(date, slot, w, lesson) {
     checked: w.checked || null,
     parts,
     items,
+    ...(exam.length ? { exam } : {}),
+    ...(open.length ? { open } : {}),
     device: DEVICE,
     app: BUILD,
     saved: new Date().toISOString(),
   };
+}
+
+// Результати завдань іспиту й непідготовлених запитань з перевірки після прогулянки (лише якщо перевірку зроблено).
+// Не картки: tools/cards.py їх не читає, їх читає tools/report.py (діагностики, перегляд програми).
+export function examResults(w, lesson) {
+  const exam = [];
+  const open = [];
+  if (!w.checked) return { exam, open };
+  const miss = w.exam || {};
+  for (const p of lesson?.parts || []) {
+    const st = w.parts?.[p.id];
+    if (!heardPart(st)) continue;
+    if (p.type === 'exam') {
+      const heard = (p.items || []).map((_, i) => i).filter((i) => heardItem(st, i));
+      if (!heard.length) continue;
+      const wrong = heard.filter((i) => miss[`${p.id}:${i}`]);
+      exam.push({ part: p.id, task: p.task, ...(p.diagnostic ? { diagnostic: p.diagnostic } : {}), ...(p.check ? { check: p.check } : {}), items: (p.items || []).length, heard: heard.length, right: heard.length - wrong.length, wrong });
+    }
+    if (p.type === 'questions')
+      (p.items || []).forEach((it, i) => {
+        if (it.open && heardItem(st, i)) open.push({ part: p.id, item: i, el: it.el, ok: !miss[`${p.id}:${i}`], ...(p.diagnostic ? { diagnostic: p.diagnostic } : {}) });
+      });
+  }
+  return { exam, open };
 }
 
 // Розмова з Claude: розібраний підсумок; tools/cards.py робить картки з errors і doubts з mine: true
@@ -176,6 +203,7 @@ function buildTalk(date, w) {
     topic: s.topic || w.topic || null,
     score: s.scoreN || null,
     parts: s.partsN || null,
+    ...(s.recovery ? { recovery: s.recovery } : {}),
     errors: s.errors || [],
     doubts: (s.doubts || []).map((d, i) => ({ ...d, mine: mine.has(i) })),
     words: s.words || [],

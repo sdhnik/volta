@@ -45,6 +45,21 @@ function PicZoom({ image, onClose }) {
   );
 }
 
+// Рольова гра: на екрані лише твоя картка. Картка Claude (інша мета) є тільки в брифі,
+// який копіюється кнопкою без показу: у чаті бриф не розгортай.
+function RoleCard({ card, prep }) {
+  return (
+    <span class="role-card">
+      <span class="lbl">Твоя картка{prep ? ` · ${Math.round(prep / 60)} хв на підготовку` : ''}</span>
+      {card.role && <b>{card.role}</b>}
+      {card.goal && <span>Мета: {card.goal}</span>}
+      {(card.limits || []).map((x) => <span key={x}>• {x}</span>)}
+      {card.el && <span lang="el" class="dim">{card.el}</span>}
+      <span class="dim">Картку Claude не видно: у нього інша мета, треба домовитися.</span>
+    </span>
+  );
+}
+
 export function TalkCard({ talk, rules, date }) {
   const [copied, setCopied] = useState(false);
   const [zoom, setZoom] = useState(null);
@@ -86,6 +101,7 @@ export function TalkCard({ talk, rules, date }) {
             <span class="talk-num">{i + 1}</span>
             <span class="txt">
               <span class="lbl">{p.title}</span><span>{p.text}</span>
+              {p.card && <RoleCard card={p.card} prep={p.prep} />}
               {p.kind === 'picture' && p.image?.url && (
                 <span class="talk-pic">
                   <button class="talk-pic-btn" onClick={() => setZoom(p.image)} aria-label="Відкрити картинку на весь екран">
@@ -176,6 +192,7 @@ export function TalkScreen({ date, talk }) {
             <div><b>{sum.errors.length}</b><span>помилок</span></div>
           </div>
           {sum.topic && <span class="talk-hint" style="text-align:left">Тема: {sum.topic}</span>}
+          {sum.recovery && <span class="talk-hint" style="text-align:left">Взаєморозуміння: {sum.recovery}</span>}
           <h2 class="talk-h">Помилки → картки</h2>
           {sum.errors.length ? (
             <ul class="talk-list">

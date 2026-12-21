@@ -25,6 +25,7 @@ export const PAUSE = {
   dialogueLine: 1,
   betweenSpeeds: 2,
   question: 8, // на відповідь уголос після запитання
+  open: 15, // непідготовлене запитання (open: true): лише пауза на свою відповідь, зразка немає
   afterAnswer: 2, // повторити зразок відповіді
   examRead: 5, // завдання іспиту: «прочитати» завдання перед записом
   examAnswer: 4, // відповісти вголос на пункт завдання
@@ -108,6 +109,11 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
         segs.push(...gaps(Math.ceil(dur) + 2, { ...b, role: 'repeat' }));
         segs.push({ ...me });
         segs.push(...gaps(PAUSE.afterAnswer, b));
+        continue;
+      }
+      if (it.open) {
+        // непідготовлене запитання (діагностика, уточнення): відповідаєш сам, зразка немає
+        segs.push(...gaps(it.pause ?? PAUSE.open, { ...b, role: 'answer' }));
         continue;
       }
       segs.push(...gaps(part.pause ?? PAUSE.question, { ...b, role: 'answer' }));
@@ -233,6 +239,17 @@ export function partItemsCount(part) {
   if (part.type === 'questions' || part.type === 'exam') return part.items?.length || 0;
   if (part.type === 'explain') return part.lines?.length || 0;
   return 0;
+}
+
+// Завдання іспиту в списку: ключ пункту видно лише тоді, коли його вже назвали вголос,
+// а текст запису з перекладом — лише після завершення частини (перевірка без підказок)
+export function examLines(part, cur, done) {
+  const items = (part.items || []).map((q, i) => {
+    const open = done || (cur >= 0 && i <= cur);
+    return { el: `${q.el}${q.options ? ` (${q.options.join(' · ')})` : ''}`, uk: open ? `→ ${q.answer}${q.why ? ` · ${q.why}` : ''}` : '→ …' };
+  });
+  const rec = done ? (part.recording || []).map((l) => ({ el: l.el, uk: l.uk || '', rec: true })) : [{ el: 'Текст запису', uk: 'з’явиться після завершення завдання', rec: true }];
+  return [...items, ...rec];
 }
 
 export function urlsOf(parts) {

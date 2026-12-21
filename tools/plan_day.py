@@ -227,6 +227,100 @@ def morning(date: str):
     }
 
 
+DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+
+def week_ab(date: str, anchor: str) -> str:
+    """Тиждень «A» або «B» для речей раз на два тижні (A — тиждень anchor)."""
+    d, a = dt.date.fromisoformat(date), dt.date.fromisoformat(anchor)
+    weeks = ((d - dt.timedelta(days=d.weekday())) - (a - dt.timedelta(days=a.weekday()))).days // 7
+    return "A" if weeks % 2 == 0 else "B"
+
+
+def period(date: str):
+    cal = PROGRAM.get("calendar") or {}
+    return next((x for x in cal.get("periods", []) if x["from"] <= date <= x["to"]), None)
+
+
+def duties(date: str, working: bool):
+    """Що з календаря редакції 2 (program.json → calendar) припадає на дату: перевірка ввечері, діагностика,
+    розмова, картки, ядро, робота за столом, події. Плейлисти — лише в робочі дні; розмова в суботу
+    і робота за столом у неділю — поза ними (бриф суботньої розмови пише денний запуск пʼятниці)."""
+    cal = PROGRAM.get("calendar")
+    if not cal:
+        return None
+    dow = DOW[dt.date.fromisoformat(date).weekday()]
+    per = period(date)
+    ab = week_ab(date, cal["biweekly_anchor"])
+    out = {"edition": PROGRAM.get("edition", {}).get("n"), "weekday": dow, "period": per and per["id"],
+           "period_title": per and per["title"], "week_ab": ab, "evening_check": None, "full_listening_am": False,
+           "diagnostic": None, "talk": None, "talk_brief_for_saturday": None, "desk": None,
+           "new_cards": {}, "core_sources_max": None, "events": [], "notes": []}
+    out["events"] = [e for e in cal.get("events", []) if e["date"] == date]
+    if per and per.get("note"):
+        out["notes"].append(per["note"])
+    desk_week = bool(per and per.get("desk_pictures") == ab)
+    if desk_week and dow == per.get("desk_pictures_day"):
+        out["desk"] = {"kind": "pictures", "minutes": "5–7",
+                       "what": "аудіювання з картинками за столом: кілька зображень, новий запис двічі, зіставити описи; поки екрана немає — окремий бланк + запис у Volta"}
+    for e in out["events"]:
+        if e.get("desk"):
+            out["desk"] = {"kind": e["desk"], "what": e["what"]}
+    # діагностика стоїть замість перевірки того тижня
+    diag = cal.get("diagnostics", {}).get(date)
+    if diag:
+        out["diagnostic"] = {"n": diag, "slot": "pm", "file": "sources/diagnostics.json",
+                             "how": "вечір: частини з diagnostics.json #n як є, замість одного треку NeoHel і роботи з текстом дня"}
+    d0 = dt.date.fromisoformat(date)
+    monday = (d0 - dt.timedelta(days=d0.weekday())).isoformat()
+    sunday = (d0 + dt.timedelta(days=6 - d0.weekday())).isoformat()
+    diag_week = any(monday <= k <= sunday for k in cal.get("diagnostics", {}))
+    if working and per and not diag and not diag_week:
+        days = list(per.get("checks", []))
+        if desk_week and per.get("drop_check_on_desk_week") in days:
+            days.remove(per["drop_check_on_desk_week"])
+        # перевірка, що випала на вихідний чи свято, переходить на наступний робочий день того ж тижня
+        moved = False
+        for k, name in enumerate(DOW[:5]):
+            day_k = (dt.date.fromisoformat(monday) + dt.timedelta(days=k)).isoformat()
+            if name in days and day_k < date and not is_working(day_k):
+                nxt = next_working(day_k, True)
+                moved |= nxt == date and nxt <= sunday
+        if dow in days or moved:
+            el = date >= cal["greek_instructions_from"]
+            out["evening_check"] = {
+                "kind": "новий сюжет без підказок",
+                "tasks": ["tf", "choice", "fill", "match"] if per.get("all_tasks") else (["tf", "choice"] if per["id"] == "feb" else ["tf"]),
+                "instruction": "грецькою (instruction), без intro" if el else "українською (intro) + instruction",
+                "speed": "normal" if per.get("all_tasks") else "slow",
+                "noise": bool(per.get("noise") == ab and dow == days[0]),
+                "where": "вечір замість одного треку NeoHel",
+            }
+        if dow in per.get("full_walk", []):
+            out["full_listening_am"] = True
+    if per and dow in per.get("talks", []) and date >= per.get("talks_from", per["from"]):
+        out["talk"] = {"minutes": per.get("talk_minutes"), "parts": per.get("talk_parts", 3 if per["id"] == "sim" else 2 if per["id"] == "jan" else 3),
+                       "optional": bool(per.get("talks_optional")),
+                       "saturday": dow == "Sat"}
+        if dow == "Sat":
+            out["talk"]["only_if"] = "того тижня не було усної симуляції з викладачем (calendar.teacher_sims)"
+    if dow == "Fri" and per:
+        sat = (d0 + dt.timedelta(days=1)).isoformat()
+        sp = period(sat)
+        if sp and "Sat" in sp.get("talks", []):
+            out["talk_brief_for_saturday"] = sat
+    if working:
+        fixed = cal.get("fixed_cards", {}).get(date)
+        if fixed:
+            out["new_cards"]["fixed"] = fixed
+            out["notes"].append("fixed — у нових словах дня, у межах words_per_day (не понад)")
+        if date >= cal["collocations_from"]:
+            out["new_cards"]["collocations"] = "2–3 з нових карток дня — словосполучення з тексту (κλείνω ένα ραντεβού)"
+        if date >= cal["core_sources_max_from"]:
+            out["core_sources_max"] = cal["core_sources_max"]
+    return out
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     date = args[0] if args else dt.datetime.now(ZoneInfo("Asia/Nicosia")).date().isoformat()
@@ -266,6 +360,7 @@ def main():
                               for el, c in cardslib.due(state, date, PROGRAM["pace"]["evening_review_max"])],
         "morning": morning(date),
         "lessons_exist": {s: (LESSONS / date / f"{s}.json").exists() for s in ("am", "pm")},
+        "duties": duties(date, working),
         "used_media": used_media(date),
         "known_words": known_words(date),
     }

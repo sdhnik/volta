@@ -19,6 +19,10 @@
 | `sources/media-*.json` | треки з приватного репо `volta-media` (NeoHel A2, SpeakASAP, 50LANGUAGES uk-el, Deltos, Linguatree, «Греческий на слух» А2, Katerina): лише метадані й шлях `src`; оновлює `tools/media_lists.py` |
 | `audio/samples/` | зразки голосів для вибору |
 | `tools/tts.py` | озвучка |
+| `tools/plan_day.py` | довідка на день для щоденного запуску; `duties` — календар редакції 2 (`program.json` → `calendar`) |
+| `tools/report.py` | звіт за фактичними результатами: `--load` (навантаження карток, 8 січня), `--review` (перегляд програми 29–31 січня) |
+| `sources/diagnostics.json` | дві діагностики однакової будови (30 грудня, 29 січня) |
+| `sources/talk-rules.txt` | правила розмови з Claude (ті самі, що в інструкціях проєкту «Volta · розмова») |
 | `tools/compare_voices.py` | зразки для порівняння голосів (`audio/compare/`) |
 | `audio/ui/` | службові звуки плеєра: тік, дзвіночок, тиша для пауз (`tools/ui_sounds.py`) |
 | `site/` | PWA на Preact: `npm run build` збирає `site/dist` разом з даними, Action `pages.yml` публікує на Pages |

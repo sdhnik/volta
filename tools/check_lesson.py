@@ -28,7 +28,7 @@ EXAM_TASKS = {"tf", "choice", "fill", "match"}
 CORE_MIN, CORE_MAX = 30 * 60, 37 * 60  # ядро прогулянки: ціль 32–35 хв
 TOTAL_MIN, TOTAL_MAX = 40 * 60, 48 * 60  # з бонусом: ціль 40–45 хв (прогулянка 35–45 хв, тиші в кінці не має бути)
 PAUSE = dict(answer=5, slowToNormal=1, afterWord=2, afterIntro=1, dialogueLine=1, betweenSpeeds=2, question=8, afterAnswer=2,
-             examRead=5, examAnswer=4, examPlays=2)
+             examRead=5, examAnswer=4, examPlays=2, open=15)
 TICK, CHIME = 0.24, 1.51
 
 
@@ -80,6 +80,8 @@ def part_seconds(p, i):
             if it.get("me"):  # як у timeline.js: пауза → зразок → повтор уголос → зразок
                 d = it["me"].get("duration") or 5
                 t += it.get("pause", p.get("pause", max(12, math.ceil(d) + 8))) + d + math.ceil(d) + 2 + d + PAUSE["afterAnswer"]
+            elif it.get("open"):  # непідготовлене запитання: лише пауза, зразка немає
+                t += it.get("pause", PAUSE["open"])
             else:
                 t += p.get("pause", PAUSE["question"]) + clip("f", "normal", it["answer"]) + PAUSE["afterAnswer"]
     elif kind == "explain":
@@ -196,8 +198,13 @@ def check(path: pathlib.Path, tracks, pods):
                         errors.append(f"{tag}: me.level лише short або full")
                     if it.get("answer"):
                         errors.append(f"{tag}: при me не пиши answer — текст про користувача лише в приватному volta-media")
+                elif it.get("open"):
+                    if not it.get("el") or not it.get("uk"):
+                        errors.append(f"{tag}: непідготовлене запитання без el/uk: {it}")
+                    if it.get("answer"):
+                        errors.append(f"{tag}: у непідготовленого запитання (open) немає зразка: прибери answer")
                 elif not all(it.get(k) for k in ("el", "uk", "answer")):
-                    errors.append(f"{tag}: запитання без el/uk/answer: {it}")
+                    errors.append(f"{tag}: запитання без el/uk/answer (або open: true для непідготовленого): {it}")
         if kind == "exam":
             task = p.get("task")
             if task not in EXAM_TASKS:
@@ -302,6 +309,12 @@ def check_talk(path: pathlib.Path):
                 errors.append(f"частина {i + 1}: picture потребує image.page (сторінка файлу на Commons, ліцензія)")
             if "картинка" not in brief.lower() and "εικόνα" not in brief:
                 errors.append(f"частина {i + 1}: у brief немає опису картинки для Claude")
+        if part.get("card") is not None:
+            card = part["card"]
+            if part.get("kind") != "scene" or not isinstance(card, dict) or not card.get("goal"):
+                errors.append(f"частина {i + 1}: card лише в scene і з goal (картка користувача)")
+            if "картка Claude:" not in brief:
+                errors.append(f"частина {i + 1}: рольова гра з двома картками — у brief потрібен рядок «картка Claude: …»")
     return errors
 
 
