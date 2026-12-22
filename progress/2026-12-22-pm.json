@@ -57,8 +57,8 @@
     "speakasap/lesson1_answer2.mp3",
     "speakasap/lesson1_answer3.mp3"
    ],
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 426
   },
   {
    "id": "p8",
@@ -67,7 +67,7 @@
     "neohel-a2/cd/11.mp3",
     "neohel-a2/cd/12.mp3"
    ],
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -424,5 +424,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-22 · 0c7444f",
- "saved": "2026-12-22T18:29:07.661Z"
+ "saved": "2026-12-22T18:36:17.420Z"
 }
