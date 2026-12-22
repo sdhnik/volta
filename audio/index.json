@@ -97,6 +97,13 @@
   "fallback": false,
   "duration": 5.16
  },
+ "06fc9747e9df3c53": {
+  "file": "06fc9747e9df3c53.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 7.82
+ },
  "073acd7fd19e482b": {
   "file": "073acd7fd19e482b.mp3",
   "voice": "el-GR-NestorasNeural",
@@ -1368,6 +1375,13 @@
   "fallback": false,
   "duration": 3.34
  },
+ "469495be3ade4fc1": {
+  "file": "469495be3ade4fc1.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 8.5
+ },
  "470aad9963ec842e": {
   "file": "470aad9963ec842e.mp3",
   "voice": "el-GR-NestorasNeural",
@@ -2348,6 +2362,13 @@
   "rate": "-25%",
   "fallback": false,
   "duration": 3.5
+ },
+ "6b3a27e32973c114": {
+  "file": "6b3a27e32973c114.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 5.69
  },
  "6bbf89bf0ef703d8": {
   "file": "6bbf89bf0ef703d8.mp3",
@@ -4137,6 +4158,13 @@
   "fallback": false,
   "duration": 2.54
  },
+ "bbdce95309146934": {
+  "file": "bbdce95309146934.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 10.78
+ },
  "bc16293511b0ee1f": {
   "file": "bc16293511b0ee1f.mp3",
   "voice": "el-GR-NestorasNeural",
@@ -4391,6 +4419,13 @@
   "fallback": false,
   "duration": 3.05
  },
+ "c836251a25bfe9ef": {
+  "file": "c836251a25bfe9ef.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 8.45
+ },
  "c8f5831f6c205239": {
   "file": "c8f5831f6c205239.mp3",
   "voice": "uk-UA-PolinaNeural",
@@ -4572,6 +4607,13 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 2.42
+ },
+ "d2a4a8315cced1b1": {
+  "file": "d2a4a8315cced1b1.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 6.91
  },
  "d321c983ebbdf57c": {
   "file": "d321c983ebbdf57c.mp3",
@@ -4825,6 +4867,13 @@
   "fallback": false,
   "duration": 2.35
  },
+ "dff5b984689d51d5": {
+  "file": "dff5b984689d51d5.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 7.25
+ },
  "e00534cc1a2316a4": {
   "file": "e00534cc1a2316a4.mp3",
   "voice": "el-GR-NestorasNeural",
@@ -4965,6 +5014,13 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 4.54
+ },
+ "e5171cf0bb336505": {
+  "file": "e5171cf0bb336505.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 9.77
  },
  "e5d2eb5690ee56ed": {
   "file": "e5d2eb5690ee56ed.mp3",
