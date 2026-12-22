@@ -4,7 +4,7 @@
  "lesson": "2026-12-22",
  "title": "У поліції: шедоуінг",
  "started": "2026-12-22T07:46:22.518Z",
- "finished": null,
+ "finished": "2026-12-22T08:20:41.183Z",
  "ended": null,
  "checked": null,
  "parts": [
@@ -87,15 +87,15 @@
    "id": "p11",
    "type": "media",
    "media": "50languages/uk-el/UKEL006.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 225
   },
   {
    "id": "p12",
    "type": "podcast",
    "bonus": true,
    "podcast": "wondergreek4u:14",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -262,5 +262,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-22 · 2a6b3b2",
- "saved": "2026-12-22T08:16:54.260Z"
+ "saved": "2026-12-22T08:20:41.245Z"
 }
