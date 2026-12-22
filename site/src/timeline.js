@@ -143,6 +143,10 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
       if (i > 0) segs.push({ ...base, kind: 'cue', role: 'tick', ...UI.tick });
       segs.push({ ...base, kind: 'clip', role: 'media', src: mediaUrl(t.src), dur: t.duration || 300, external: true, gain: t.gain || m.gain || 1, track: t.n, trackIndex: i });
     });
+  } else if (part.type === 'story') {
+    // сцена серіалу: один зведений файл з volta-media; part.scene підставляє story.js
+    const s = part.scene;
+    segs.push({ ...base, kind: 'clip', role: 'story', src: s ? mediaUrl(`story/audio/${s.file}`) : null, dur: s?.duration || part.story?.duration || 300, external: true });
   } else if (part.type === 'podcast') {
     const e = part.podcast || {};
     segs.push({ ...base, kind: 'clip', role: 'podcast', src: e.url || null, dur: e.duration || 300, external: true, gain: e.gain || 1 });

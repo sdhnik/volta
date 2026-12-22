@@ -42,6 +42,12 @@ gh api repos/sdhnik/volta-media/contents/neohel-a2/transcripts/<n>.json -H "Acce
 * **29 січня** денний запуск: `python tools/report.py --review 2027-01-29 --out reports/2027-01-29-review.md`, закоміть.
   Перегляд програми 29–31 січня — з користувачем.
 
+## Серіал «Η Σκιά» (лише з 28 грудня 2026)
+
+До 27 грудня включно цей розділ не діє: уроки звичайні. З 28 грудня після кроку 4 (урок написано) виконай
+`docs/story.md`: сцени стають у готовий урок **замість** частини наповнювачів. Урок спершу пишеш повністю, як завжди:
+якщо зі сценами щось не вийшло, він і лишається. Помилка серіалу ніколи не зупиняє урок.
+
 ## Загальні кроки
 
 1. `git pull` у `main`. Дата = сьогодні за Нікосією: `TZ=Asia/Nicosia date +%F`.
@@ -180,6 +186,7 @@ gh api repos/sdhnik/volta-media/contents/neohel-a2/transcripts/<n>.json -H "Acce
 | `questions` | `title`, `intro`, `items: [{el, uk, answer, answer_uk}]` | запитання (m, повільно) → 8 с → відповідь (f) |
 | `exam` | `task` (tf/choice/fill/match), `title`, `intro`, `instruction` (el), `options: [{el, uk}]` (лише match: місця, більше ніж пунктів), `recording: [{voice, el, uk, pause?, fx?}]`, `items: [{el, options?: [3–4 el], answer, say?, why?}]`; необовʼязково `plays` (2), `read_pause` (5), `answer_pause` (4), `speed` (normal), `fx` (room/phone) | інструкція → завдання (m, повільно) → пауза «прочитати» → запис `plays` разів → пункт → пауза → відповідь (f) → чому (Поліна) |
 | `media` | `title`, `intro`, `subtitle`, `media: {source, n, title, src, duration, gain}` або `media: {source, n, title, tracks: [...]}` | чужий трек з volta-media |
+| `story` | `title: "Η Σκιά"`, `story: {id, duration}`, `instead: [частини]` | сцена серіалу з volta-media; ставить `tools/story.py`, руками не пиши (`docs/story.md`) |
 | `podcast` | `bonus: true`, `title`, `intro`, `why`, `podcast: {source, n, title, url, duration}` | епізод з `sources/super-easy-greek.json`, `wondergreek4u.json` |
 
 `bonus: true` — частини після ядра, для довшої прогулянки (разом 8–10 хв): «Про що історія» + подкаст, у кінці можна review «Слова дня ще раз». Об'єкти треків копіюй зі списків

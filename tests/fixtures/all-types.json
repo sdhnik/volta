@@ -20,6 +20,9 @@
   {"id": "p7", "type": "media", "title": "Трек", "media": {"source": "x", "n": 1, "src": "a/1.mp3", "duration": 61.5}},
   {"id": "p8", "type": "media", "title": "Треки", "media": {"source": "x", "tracks": [{"n": 1, "src": "a/1.mp3", "duration": 40}, {"n": 2, "src": "a/2.mp3", "duration": 50}]}},
   {"id": "p9", "type": "podcast", "bonus": true, "title": "Подкаст", "podcast": {"source": "x", "n": 1, "url": "https://example.com/1.mp3", "duration": 300}},
-  {"id": "p10", "type": "lt", "title": "LT", "lt": {"lesson": 14}}
+  {"id": "p10", "type": "lt", "title": "LT", "lt": {"lesson": 14}},
+  {"id": "p11", "type": "story", "title": "Η Σκιά · сцена 1", "story": {"id": "p1-am-1", "duration": 480}, "instead": [
+   {"id": "p11a", "type": "review", "title": "Повторення", "items": [{"uk": "хліб", "el": "το ψωμί"}]},
+   {"id": "p11b", "type": "media", "title": "Трек", "media": {"source": "x", "n": 1, "src": "a/1.mp3", "duration": 61.5}}]}
  ]
 }

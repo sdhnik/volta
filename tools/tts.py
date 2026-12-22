@@ -128,6 +128,9 @@ def jobs_for_lesson(lesson: dict):
                 out.append(("uk", "normal", item["uk"]))
                 out.append((voice, "slow", item["el"]))
                 out.append((voice, "normal", item["el"]))
+        elif part["type"] == "story":
+            # сцена серіалу озвучується у volta-media; тут лише частини, які грають, якщо сцени немає
+            out += jobs_for_lesson({"parts": part.get("instead", [])})
         elif part["type"] == "dialogue":
             for speed in part.get("speeds", ["normal"]):
                 for line in part["lines"]:

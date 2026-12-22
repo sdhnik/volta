@@ -46,9 +46,11 @@ export const Repeat = (p) => <S {...p}><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20
 export const Mic = (p) => <S {...p}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></S>;
 export const Plus = (p) => <S {...p}><path d="M12 5v14M5 12h14" /></S>;
 
+export const Film = (p) => <S {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M8 5v14M16 5v14M3 10h5M3 14h5M16 10h5M16 14h5" /></S>;
+
 export const typeIcon = (part) => {
   if (part.bonus) return Plus;
-  return { lt: Headphones, words: Book, dialogue: Chat, review: Repeat, questions: Mic, exam: Flag, podcast: Headphones, media: Headphones, explain: Bulb }[part.type] || Headphones;
+  return { lt: Headphones, words: Book, dialogue: Chat, review: Repeat, questions: Mic, exam: Flag, story: Film, podcast: Headphones, media: Headphones, explain: Bulb }[part.type] || Headphones;
 };
 
 export const Logo = ({ size = 30 }) => (

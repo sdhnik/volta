@@ -135,6 +135,8 @@ export function buildProgress(date, slot, w, lesson) {
       ...(p.bonus ? { bonus: true } : {}),
       ...(p.lt ? { lt: p.lt.lesson } : {}),
       ...(p.podcast ? { podcast: `${p.podcast.source}:${p.podcast.n}` } : {}),
+      ...(p.story ? { story: p.story.id } : {}),
+      ...(p.instead_of ? { instead_of: p.instead_of } : {}),
       ...(p.media ? { media: p.media.tracks ? p.media.tracks.map((t) => t.src) : p.media.src } : {}),
       status: st?.status || 'none',
       heard: st?.heard || 0,
@@ -151,6 +153,7 @@ export function buildProgress(date, slot, w, lesson) {
     });
   }
   const { exam, open } = examResults(w, lesson);
+  const asks = askResults(w, lesson);
   return {
     date,
     slot,
@@ -164,6 +167,7 @@ export function buildProgress(date, slot, w, lesson) {
     items,
     ...(exam.length ? { exam } : {}),
     ...(open.length ? { open } : {}),
+    ...(asks.length ? { asks } : {}),
     device: DEVICE,
     app: BUILD,
     saved: new Date().toISOString(),
@@ -192,6 +196,45 @@ export function examResults(w, lesson) {
       });
   }
   return { exam, open };
+}
+
+// Запитання й пригадування, на які відповідаєш уголос: у сценах серіалу (part.scene.cues) і в частинах questions.
+// Не картки: з них tools/practice.py рахує складність цілих конструкцій і спроби пригадати важкі слова.
+// check є лише після перевірки: саме прослуховування нічого не доводить.
+export function askItems(part) {
+  if (part.type === 'story') return (part.scene?.cues || []).map((c, i) => ({ ...c, i })).filter((c) => c.kind === 'question' || c.kind === 'recall');
+  if (part.type === 'questions') return (part.items || []).map((q, i) => ({ i, kind: 'question', el: q.el, uk: q.uk, open: q.open })).filter((q) => !q.open);
+  return [];
+}
+// Оцінювати запитання просимо лише в уроках із серіалом
+export const asksChecked = (lesson) => !!lesson?.parts?.some((p) => p.type === 'story' || p.instead_of);
+
+export function askResults(w, lesson) {
+  const out = [];
+  const graded = !!w.checked && asksChecked(lesson);
+  for (const p of lesson?.parts || []) {
+    const st = w.parts?.[p.id];
+    if (!heardPart(st)) continue;
+    for (const q of askItems(p)) {
+      const n = (w.hard || []).filter((h) => h.part === p.id && h.item === q.i).reduce((t, h) => t + (h.count || 1), 0);
+      if (!n && !heardItem(st, q.i)) continue;
+      out.push({
+        part: p.id,
+        item: q.i,
+        kind: q.kind,
+        ...(p.story ? { story: p.story.id } : {}),
+        ...(q.key ? { key: q.key } : {}),
+        ...(q.level ? { level: q.level } : {}),
+        ...(q.dir ? { dir: q.dir } : {}),
+        ...(q.hint !== undefined ? { hint: q.hint } : {}),
+        el: q.el,
+        uk: q.uk,
+        ...(n ? { back: n } : {}),
+        ...(graded ? { check: w.ask?.[`${p.id}:${q.i}`] ? 'hard' : 'ok' } : {}),
+      });
+    }
+  }
+  return out;
 }
 
 // Розмова з Claude: розібраний підсумок; tools/cards.py робить картки з errors і doubts з mine: true

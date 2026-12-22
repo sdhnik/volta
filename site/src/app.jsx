@@ -15,6 +15,8 @@ import { Logo } from './icons.jsx';
 import { TalkScreen } from './talk.jsx';
 import { DeskScreen } from './desk.jsx';
 import { buildDesk } from './desk.js';
+import { resolveStory } from './story.js';
+import { StoryScreen } from './story.jsx';
 
 // ?date=2026-12-21 або ?date=sample: відкрити інший день (для перевірки)
 function currentDate() {
@@ -74,13 +76,16 @@ function pickLesson(date, slot, lesson) {
   return snap;
 }
 
+// Урок, з яким уже почато сьогоднішню прогулянку: його сцени серіалу не міняємо посеред дороги
+const startedLesson = (date, slot) => (getWalk(date, slot)?.started ? getLessonSnap(date, slot) : null);
+
 async function loadDay(date) {
   const [index, audioIndex, lt, program, cards] = await Promise.all([loadLessonIndex(), loadAudioIndex(), loadLT(), loadProgram(), loadCards()]);
   const sessions = {};
   for (const slot of ['am', 'pm']) {
     const found = await findLesson(date, slot, index);
     if (!found) continue;
-    const lesson = pickLesson(date, slot, found.lesson);
+    const lesson = pickLesson(date, slot, await resolveStory(found.lesson, startedLesson(date, slot)));
     const parts = await buildPlaylist(lesson, audioIndex, lt);
     const missing = parts.reduce((n, p) => n + (p.missing || 0), 0);
     // прогрес пишемо на сьогоднішню дату, навіть якщо плейлист запасний
@@ -209,6 +214,7 @@ export function App() {
   else if (route[0] === 'check' && day.sessions[route[1]]) screen = <CheckScreen key={route[1]} s={day.sessions[route[1]]} />;
   else if (route[0] === 'progress') screen = <Progress date={day.date} program={day.program} cards={day.cards} />;
   else if (route[0] === 'desk') screen = <DeskScreen desk={day.desk} date={day.date} />;
+  else if (route[0] === 'story') screen = <StoryScreen dl={dl} />;
   else if (route[0] === 'talk') screen = <TalkScreen date={day.date} talk={day.talk} />;
   else if (route[0] === 'program') screen = <Program program={day.program} date={day.date} />;
   else screen = <Today day={day} dl={dl} open={open} />;

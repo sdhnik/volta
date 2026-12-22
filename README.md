@@ -21,6 +21,8 @@
 | `tools/tts.py` | озвучка |
 | `tools/plan_day.py` | довідка на день для щоденного запуску; `duties` — календар редакції 2 (`program.json` → `calendar`) |
 | `tools/report.py` | звіт за фактичними результатами: `--load` (навантаження карток, 8 січня), `--review` (перегляд програми 29–31 січня) |
+| `docs/story.md`, `tools/story.py` | серіал: як сцени з приватного `volta-media` стають у урок, черга після пропусків (сюжету тут немає) |
+| `tools/practice.py` | важкі слова, рівні цілих запитань (`sources/constructions.json`, `sources/hard-words.json`), справжні факти навчання для реплік |
 | `sources/diagnostics.json` | дві діагностики однакової будови (30 грудня, 29 січня) |
 | `sources/talk-rules.txt` | правила розмови з Claude (ті самі, що в інструкціях проєкту «Volta · розмова») |
 | `tools/compare_voices.py` | зразки для порівняння голосів (`audio/compare/`) |

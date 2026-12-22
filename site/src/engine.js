@@ -9,6 +9,7 @@
 import { playableUrl } from './offline.js';
 import { getRate, saveLessonSnap, setRate, updateWalk } from './store.js';
 import { syncNow } from './sync.js';
+import { cueAt, cuesPassed } from './story.js';
 
 // Відправити прогрес одразу: на заблокованому екрані таймери гальмують, тож без затримки
 const syncNowSafe = () => syncNow({ keepalive: document.visibilityState === 'hidden' });
@@ -149,7 +150,7 @@ class Engine {
     this.si = Math.min(si, this.part.segs.length - 1);
     this.error = null;
     this.done = false;
-    if (this.si === 0 && offset === 0 && autoplay && !this.locked) this.markPart('partial');
+    if (this.si === 0 && offset === 0 && autoplay && !this.noWrite) this.markPart('partial');
     return this.playSeg(offset, autoplay);
   }
 
@@ -163,6 +164,10 @@ class Engine {
   // Грає тільки сьогоднішній урок і ?date=sample.
   get locked() {
     return !!this.session?.locked;
+  }
+  // Повтор пройдених епізодів серіалу (#/story): грає, але нічого не пише в прогрес
+  get noWrite() {
+    return this.locked || !!this.session?.replay;
   }
   lockedNote() {
     this.error = 'Цей урок не на сьогодні: його можна лише переглянути. Для перевірки відкрий ?date=sample';
@@ -181,7 +186,7 @@ class Engine {
     const seg = this.seg;
     if (!seg?.src) {
       this.loading = false;
-      this.error = seg?.role === 'lt' ? 'Урок LT недоступний: немає звʼязку з сервером LT' : (seg?.role === 'media' || seg?.me) ? 'Трек недоступний: потрібен інтернет і токен з доступом до volta-media' : seg?.external ? 'Епізод недоступний' : 'Немає файлу';
+      this.error = seg?.role === 'lt' ? 'Урок LT недоступний: немає звʼязку з сервером LT' : (seg?.role === 'media' || seg?.role === 'story' || seg?.me) ? 'Трек недоступний: потрібен інтернет і токен з доступом до volta-media' : seg?.external ? 'Епізод недоступний' : 'Немає файлу';
       this.emit();
       if (autoplay) setTimeout(() => token === this.token && this.nextPart(false), 2500);
       return;
@@ -192,7 +197,7 @@ class Engine {
     if (token !== this.token) return;
     if (!url) {
       this.urls.delete(seg.src);
-      this.error = (seg.role === 'media' || seg.me) ? 'Трек недоступний: потрібен інтернет і токен з доступом до volta-media' : 'Немає файлу';
+      this.error = (seg.role === 'media' || seg.role === 'story' || seg.me) ? 'Трек недоступний: потрібен інтернет і токен з доступом до volta-media' : 'Немає файлу';
       this.emit();
       if (autoplay) setTimeout(() => token === this.token && this.nextPart(false), 2500);
       return;
@@ -365,6 +370,13 @@ class Engine {
       this.markHard({ t: Math.round(this.partPos) });
       return this.seekBy(-LT_BACK);
     }
+    // у сцені серіалу «назад» під час запитання (або одразу після нього) = «важко» і запитання ще раз
+    if (seg.role === 'story') {
+      const i = cueAt(p.scene, this.audio.currentTime || 0);
+      if (i < 0) return this.seekBy(-LT_BACK);
+      this.markHard({ item: i });
+      return this.seekPart(seg.start + Math.max(0, p.scene.cues[i].start - 0.3));
+    }
     // у подкасті «назад» лише відмотує
     if (seg.external) return this.seekBy(-LT_BACK);
     let item = seg.item;
@@ -415,7 +427,7 @@ class Engine {
       this.audio.pause();
       return this.lockedNote();
     }
-    if (v && s && !s.walk?.started) {
+    if (v && s && !s.replay && !s.walk?.started) {
       saveLessonSnap(s.date, s.slot, s.lesson);
       s.walk = updateWalk(s.date, s.slot, (w) => {
         w.started = new Date().toISOString();
@@ -448,7 +460,7 @@ class Engine {
     console.warn('помилка відтворення', seg?.src, this.audio.error);
     if (!seg) return;
     if (seg.external) {
-      this.error = seg.role === 'lt' ? 'Урок LT не грає: перевір інтернет' : (seg.role === 'media' || seg.me) ? 'Трек не грає: перевір інтернет' : 'Епізод не грає: перевір інтернет';
+      this.error = seg.role === 'lt' ? 'Урок LT не грає: перевір інтернет' : (seg.role === 'media' || seg.role === 'story' || seg.me) ? 'Трек не грає: перевір інтернет' : 'Епізод не грає: перевір інтернет';
       this.emit();
       // прогулянка не стоїть: якщо за кілька секунд нічого не змінилось, переходимо до наступної частини
       const token = this.token;
@@ -480,7 +492,7 @@ class Engine {
   }
 
   markPart(status) {
-    if (this.locked) return; // перегляд іншої дати нічого не записує
+    if (this.noWrite) return; // перегляд іншої дати й повтор епізоду нічого не записують
     const s = this.session;
     const p = this.part;
     if (!s || !p) return;
@@ -490,7 +502,7 @@ class Engine {
       const prev = w.parts[p.id] || {};
       if (prev.status === 'done' && status !== 'done') return;
       // reached −1: частину почато, але жодного слова ще не чули (вступ)
-      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, reached: prev.reached ?? -1, ...(p.lt ? { lt: p.lt.lesson } : {}), ...(p.media ? { media: p.media.tracks ? p.media.tracks.map((t) => t.src) : p.media.src } : {}) };
+      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, reached: prev.reached ?? -1, ...(p.lt ? { lt: p.lt.lesson } : {}), ...(p.story ? { story: p.story.id } : {}), ...(p.media ? { media: p.media.tracks ? p.media.tracks.map((t) => t.src) : p.media.src } : {}) };
     });
     // кожна пройдена чи пропущена частина одразу йде в репо
     if (status !== 'partial') syncNowSafe();
@@ -499,7 +511,7 @@ class Engine {
   // finished: пройдено ядро (бонус може грати далі, позиція зберігається);
   // ended: дограно до кінця, позицію прибираємо, наступний Play почне спочатку
   markFinished(ended = false) {
-    if (this.locked) return; // перегляд іншої дати нічого не записує
+    if (this.noWrite) return; // перегляд іншої дати й повтор епізоду нічого не записують
     const s = this.session;
     if (!s) return;
     s.walk = updateWalk(s.date, s.slot, (w) => {
@@ -513,10 +525,10 @@ class Engine {
   }
 
   markHard({ item, t }) {
-    if (this.locked) return; // перегляд іншої дати нічого не записує
+    if (this.noWrite) return; // перегляд іншої дати й повтор епізоду нічого не записують
     const s = this.session;
     const p = this.part;
-    const src = item >= 0 ? (p.items || p.lines || [])[item] : null;
+    const src = item >= 0 ? (p.items || p.lines || p.scene?.cues || [])[item] : null;
     s.walk = updateWalk(s.date, s.slot, (w) => {
       const same = w.hard.find((h) => h.part === p.id && h.item === item && item !== undefined);
       if (same) same.count = (same.count || 1) + 1;
@@ -537,12 +549,12 @@ class Engine {
   }
 
   savePosition(withHeard = false) {
-    if (this.locked) return; // перегляд іншої дати нічого не записує
+    if (this.noWrite) return; // перегляд іншої дати й повтор епізоду нічого не записують
     const s = this.session;
     if (!s || this.done) return;
     this.lastSave = performance.now();
     const p = this.part;
-    const item = this.seg?.item ?? -1;
+    const item = p?.type === 'story' && this.seg?.role === 'story' ? cuesPassed(p.scene, this.audio.currentTime || 0) : this.seg?.item ?? -1;
     s.walk = updateWalk(s.date, s.slot, (w) => {
       if (w.ended) return;
       w.position = { part: this.pi, seg: this.si, t: Math.round(this.audio.currentTime || 0) };
@@ -588,7 +600,7 @@ class Engine {
     const title = this.nowText();
     if (title === this.lastMetaTitle) return;
     this.lastMetaTitle = title;
-    const slot = this.session.slot === 'am' ? 'Ранок' : 'Вечір';
+    const slot = this.session.replay ? 'Η Σκιά' : this.session.slot === 'am' ? 'Ранок' : 'Вечір';
     navigator.mediaSession.metadata = new MediaMetadata({
       title,
       artist: `Volta · ${slot} · ${this.part.title}`,
