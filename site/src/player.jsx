@@ -7,7 +7,7 @@ import { currentPart, isActive, PartRow, SLOT } from './today.jsx';
 import { Back, Bulb, Down, Flag, Headphones, ListIcon, NextIcon, Pause, Play, Speaker, Check } from './icons.jsx';
 
 const VOICE = { f: 'Жінка', m: 'Чоловік' };
-const PODCAST = { wondergreek4u: 'WonderGreek4U', 'super-easy-greek': 'Super Easy Greek', speakasap: 'SpeakASAP', '50languages': '50LANGUAGES', neohel: 'NeoHel A2', deltos: 'Πες το Ελληνικά', linguatree: 'Linguatree', katerina: 'Katerina', 'greek-na-sluh': 'Греческий на слух', 'youtube-a2': 'YouTube A2' };
+const PODCAST = { wondergreek4u: 'WonderGreek4U', 'super-easy-greek': 'Super Easy Greek', speakasap: 'SpeakASAP', '50languages': '50LANGUAGES', neohel: 'NeoHel A2', deltos: 'Πες το Ελληνικά', linguatree: 'Linguatree', katerina: 'Katerina', 'greek-na-sluh': 'Греческий на слух', 'youtube-a2': 'YouTube A2', 'greek-vo-sne': 'Греческий во сне' };
 const srcName = (part) => PODCAST[(part.podcast || part.media)?.source] || (part.type === 'media' ? 'Аудіо' : 'Подкаст');
 const LT_TIP = 'Коли викладач ставить запитання, відповідай уголос до того, як відповість студент.';
 
@@ -32,7 +32,7 @@ function Stage({ part, seg, lt }) {
     return (
       <div class="stage lt">
         <div style="display:flex;flex-direction:column;gap:4px">
-          <span class="lbl">{srcName(part)}{(seg?.track ?? e.n) ? ` · ${part.type === 'media' ? 'трек' : 'епізод'} ${seg?.track ?? e.n}${e.tracks ? ` (${e.tracks.findIndex((t) => t.n === seg?.track) + 1} з ${e.tracks.length})` : ''}` : ''}</span>
+          <span class="lbl">{srcName(part)}{(seg?.track ?? e.n) ? ` · ${part.type === 'media' ? 'трек' : 'епізод'} ${seg?.track ?? e.n}${e.tracks ? ` (${(seg?.trackIndex ?? 0) + 1} з ${e.tracks.length})` : ''}` : ''}</span>
           <span class="ttl">{part.title}</span>
           {part.subtitle && <span style="font-size:16px;font-weight:700">{part.subtitle}</span>}
         </div>
