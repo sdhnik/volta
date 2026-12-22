@@ -233,11 +233,17 @@ def attach(lesson, group, seconds_of, part_seconds):
     plan, last = [], 0
     for n, (sid, place) in enumerate(group, 1):
         at = place_index(parts, place)
+        if place == "middle":  # не далі за сцену, прив'язану до запису, яка звучить після неї
+            at = min([at] + [place_index(parts, p) for _, p in group[n:] if ":" in p])
         if at < last:
             warns.append(f"{sid}: {place} стоїть раніше за попередню сцену, ставлю після неї")
             at = last
         last = at
         plan.append((at, n, sid, place))
+    # завдання перед одним записом, а розбір після іншого: між ними не має бути нічого зайвого
+    for (a, _, sid, one), (b, _, _, two) in zip(plan, plan[1:]):
+        if one.startswith("before:") and two.startswith("after:") and "/" in one + two and b - a > 1:
+            warns.append(f"{sid}: між завданням і розбором {b - a} частини; з'єднай записи однією частиною (media.tracks)")
     if total > TOTAL_MAX:
         warns.append(f"разом {total / 60:.0f} хв: скороти сцени, картки й NeoHel не чіпай")
     out = []
