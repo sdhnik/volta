@@ -309,16 +309,29 @@
   {
    "id": "p9",
    "type": "media",
-   "title": "Розмови в дорозі",
-   "intro": "Короткі побутові діалоги грецькою. Лови знайомі фрази.",
-   "subtitle": "Katerina · діалоги",
+   "title": "Нові знайомі",
+   "intro": "Знайомі діалоги з підручника. Цього разу встигни почути, хто одружений і хто де живе.",
+   "subtitle": "Πες το Ελληνικά · діалоги",
    "media": {
-    "source": "katerina",
-    "n": 3,
-    "title": "🗣️ Must-Know Greek Dialogues for Travelers Speak with Confidence! @learngreekwithkaterina",
-    "src": "learn-greek-with-katerina-dialogues/003 - 🗣️ Must-Know Greek Dialogues for Travelers Speak with Confidence! @learngreekwithkaterina.mp3",
-    "duration": 129.3,
-    "gain": 1.24
+    "source": "deltos",
+    "n": 56,
+    "title": "Нові знайомі",
+    "tracks": [
+     {
+      "n": 56,
+      "title": "Троє з групи знайомляться",
+      "src": "deltos/pes-to-ellinika/56.mp3",
+      "duration": 85.5,
+      "gain": 0.52
+     },
+     {
+      "n": 54,
+      "title": "Знайомство: звідки, робота, де живеш",
+      "src": "deltos/pes-to-ellinika/54.mp3",
+      "duration": 43.1,
+      "gain": 0.52
+     }
+    ]
    }
   },
   {
@@ -365,16 +378,16 @@
   {
    "id": "p12",
    "type": "media",
-   "title": "Короткі розмови",
-   "intro": "Короткі побутові діалоги грецькою. Лови знайомі фрази.",
-   "subtitle": "Katerina · діалоги",
+   "title": "Хто це?",
+   "intro": "Розмова на вечірці з підручника. Друзі питають одне одного: хто цей чоловік і хто ця дівчина?",
+   "subtitle": "Πες το Ελληνικά · діалоги",
    "media": {
-    "source": "katerina",
-    "n": 1,
-    "title": "Understand Greek Faster! Real Greek Dialogues for beginners",
-    "src": "learn-greek-with-katerina-dialogues/001 - Understand Greek Faster! Real Greek Dialogues for beginners.mp3",
-    "duration": 62.1,
-    "gain": 3.72
+    "source": "deltos",
+    "n": 61,
+    "title": "На вечірці: хто це?",
+    "src": "deltos/pes-to-ellinika/61.mp3",
+    "duration": 69.0,
+    "gain": 0.54
    }
   },
   {

@@ -285,20 +285,89 @@
   {
    "id": "p7",
    "type": "media",
-   "title": "Щоденні розмови",
-   "intro": "Короткі побутові діалоги грецькою. Лови знайомі фрази.",
-   "subtitle": "Katerina · діалоги",
+   "title": "Різдво і вечір удома",
+   "intro": "Двоє друзів розповідають, де святкуватимуть Різдво. А потім двоє вибирають, який фільм подивитися ввечері.",
+   "subtitle": "Πες το Ελληνικά · діалоги",
    "media": {
-    "source": "katerina",
-    "n": 5,
-    "title": "Learn Daily Greek Dialogues 🇬🇷 Practice Real Conversations in Greek @learngreekwithkaterina",
-    "src": "learn-greek-with-katerina-dialogues/005 - Learn Daily Greek Dialogues 🇬🇷 Practice Real Conversations in Greek @learngreekwithkaterina.mp3",
-    "duration": 480.5,
-    "gain": 2.24
+    "source": "deltos",
+    "n": 111,
+    "title": "Різдво і вечір удома",
+    "tracks": [
+     {
+      "n": 111,
+      "title": "Плани на Різдво",
+      "src": "deltos/pes-to-ellinika/111.mp3",
+      "duration": 57.4,
+      "gain": 0.52
+     },
+     {
+      "n": 63,
+      "title": "Який фільм подивитися ввечері",
+      "src": "deltos/pes-to-ellinika/63.mp3",
+      "duration": 75.0,
+      "gain": 0.5
+     }
+    ]
    }
   },
   {
    "id": "p8",
+   "type": "media",
+   "title": "Шестеро людей",
+   "intro": "Розповіді з підручника про шістьох людей. Злови, хто де живе і що робить щодня.",
+   "subtitle": "Πες το Ελληνικά · тексти",
+   "media": {
+    "source": "deltos",
+    "n": 35,
+    "title": "Шестеро людей",
+    "tracks": [
+     {
+      "n": 35,
+      "title": "Сільвіо вчить грецьку",
+      "src": "deltos/pes-to-ellinika/35.mp3",
+      "duration": 45.7,
+      "gain": 0.6
+     },
+     {
+      "n": 47,
+      "title": "Маргарита з Аргентини",
+      "src": "deltos/pes-to-ellinika/47.mp3",
+      "duration": 36.6,
+      "gain": 0.5
+     },
+     {
+      "n": 50,
+      "title": "День на курсах грецької",
+      "src": "deltos/pes-to-ellinika/50.mp3",
+      "duration": 55.9,
+      "gain": 0.53
+     },
+     {
+      "n": 39,
+      "title": "Пілар вчить грецьку",
+      "src": "deltos/pes-to-ellinika/39.mp3",
+      "duration": 39.9,
+      "gain": 0.5
+     },
+     {
+      "n": 75,
+      "title": "День учительки",
+      "src": "deltos/pes-to-ellinika/75.mp3",
+      "duration": 100.5,
+      "gain": 0.5
+     },
+     {
+      "n": 68,
+      "title": "Лист з Нью-Йорка",
+      "src": "deltos/pes-to-ellinika/68.mp3",
+      "duration": 81.6,
+      "gain": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "p9",
    "type": "media",
    "title": "Дві біографії",
    "intro": "Ще треки NeoHel цього кроку. Просто слухай і лови знайомі слова.",
@@ -325,7 +394,7 @@
    }
   },
   {
-   "id": "p9",
+   "id": "p10",
    "type": "media",
    "title": "Речення: коротка розмова 2",
    "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
@@ -339,7 +408,7 @@
    }
   },
   {
-   "id": "p10",
+   "id": "p11",
    "type": "explain",
    "bonus": true,
    "title": "Про що історія",
@@ -373,7 +442,7 @@
    ]
   },
   {
-   "id": "p11",
+   "id": "p12",
    "type": "podcast",
    "bonus": true,
    "title": "Βόλτα στη γειτονιά",
@@ -388,7 +457,7 @@
    }
   },
   {
-   "id": "p12",
+   "id": "p13",
    "type": "explain",
    "bonus": true,
    "title": "Про що історія",
@@ -422,7 +491,7 @@
    ]
   },
   {
-   "id": "p13",
+   "id": "p14",
    "type": "podcast",
    "bonus": true,
    "title": "Μέρες και μήνες",

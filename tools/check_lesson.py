@@ -30,6 +30,8 @@ TOTAL_MIN, TOTAL_MAX = 40 * 60, 48 * 60  # з бонусом: ціль 40–45 �
 PAUSE = dict(answer=5, slowToNormal=1, afterWord=2, afterIntro=1, dialogueLine=1, betweenSpeeds=2, question=8, afterAnswer=2,
              examRead=5, examAnswer=4, examPlays=2, open=15)
 TICK, CHIME = 0.24, 1.51
+# Джерела, від яких користувач відмовився: тека у volta-media → останній день, коли вони ще могли звучати
+RETIRED = {"learn-greek-with-katerina-dialogues/": "2026-12-22"}
 
 
 def media_tracks():
@@ -239,7 +241,11 @@ def check(path: pathlib.Path, tracks, pods):
             m = p.get("media", {})
             for t in m.get("tracks", [m]):
                 src = t.get("src")
-                if src not in tracks:
+                retired = next((r for r in RETIRED if (src or "").startswith(r)), None)
+                if retired:
+                    if str(L.get("date", "")) > RETIRED[retired]:
+                        errors.append(f"{tag}: джерело {retired} прибрано з уроків, постав інше аудіо")
+                elif src not in tracks:
                     errors.append(f"{tag}: трека {src!r} немає в sources/media-*.json")
                 elif abs((t.get("duration") or 0) - (tracks[src].get("duration") or 0)) > 1:
                     warns.append(f"{tag}: тривалість {src} не збігається зі списком")

@@ -201,16 +201,36 @@
   {
    "id": "p8",
    "type": "media",
-   "title": "Дружня розмова",
-   "intro": "Короткі побутові діалоги грецькою. Лови знайомі фрази.",
-   "subtitle": "Katerina · діалоги",
+   "title": "Троє людей",
+   "intro": "Короткі розповіді з підручника. Про кожну людину злови три речі: звідки вона, де живе, що робить.",
+   "subtitle": "Πες το Ελληνικά · тексти",
    "media": {
-    "source": "katerina",
-    "n": 2,
-    "title": "HOW GREEKS REALLY TALK A Friendly Conversation in Greek 2 @learngreekwithkaterina",
-    "src": "learn-greek-with-katerina-dialogues/002 - HOW GREEKS REALLY TALK A Friendly Conversation in Greek 2 @learngreekwithkaterina.mp3",
-    "duration": 103.7,
-    "gain": 0.89
+    "source": "deltos",
+    "n": 30,
+    "title": "Троє людей",
+    "tracks": [
+     {
+      "n": 30,
+      "title": "Ренате працює у Греції",
+      "src": "deltos/pes-to-ellinika/30.mp3",
+      "duration": 38.2,
+      "gain": 0.54
+     },
+     {
+      "n": 43,
+      "title": "Ева, медсестра",
+      "src": "deltos/pes-to-ellinika/43.mp3",
+      "duration": 35.0,
+      "gain": 0.5
+     },
+     {
+      "n": 49,
+      "title": "Подруга з Сербії гарно співає",
+      "src": "deltos/pes-to-ellinika/49.mp3",
+      "duration": 41.5,
+      "gain": 0.5
+     }
+    ]
    }
   },
   {
@@ -257,16 +277,29 @@
   {
    "id": "p11",
    "type": "media",
-   "title": "Розмови в дорозі",
-   "intro": "Короткі побутові діалоги грецькою. Лови знайомі фрази.",
-   "subtitle": "Katerina · діалоги",
+   "title": "Нові знайомі",
+   "intro": "Діалоги з підручника. Троє з курсів грецької знайомляться, а потім ще двоє. Лови, хто звідки й ким працює.",
+   "subtitle": "Πες το Ελληνικά · діалоги",
    "media": {
-    "source": "katerina",
-    "n": 3,
-    "title": "🗣️ Must-Know Greek Dialogues for Travelers Speak with Confidence! @learngreekwithkaterina",
-    "src": "learn-greek-with-katerina-dialogues/003 - 🗣️ Must-Know Greek Dialogues for Travelers Speak with Confidence! @learngreekwithkaterina.mp3",
-    "duration": 129.3,
-    "gain": 1.24
+    "source": "deltos",
+    "n": 56,
+    "title": "Нові знайомі",
+    "tracks": [
+     {
+      "n": 56,
+      "title": "Троє з групи знайомляться",
+      "src": "deltos/pes-to-ellinika/56.mp3",
+      "duration": 85.5,
+      "gain": 0.52
+     },
+     {
+      "n": 54,
+      "title": "Знайомство: звідки, робота, де живеш",
+      "src": "deltos/pes-to-ellinika/54.mp3",
+      "duration": 43.1,
+      "gain": 0.52
+     }
+    ]
    }
   },
   {

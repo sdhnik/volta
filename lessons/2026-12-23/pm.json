@@ -314,16 +314,16 @@
   {
    "id": "p10",
    "type": "media",
-   "title": "Друзі домовляються",
-   "intro": "Короткі побутові діалоги грецькою. Лови знайомі фрази.",
-   "subtitle": "Katerina · діалоги",
+   "title": "Знайомство",
+   "intro": "Коротке знайомство з підручника. Встигни відповісти про себе.",
+   "subtitle": "Πες το Ελληνικά · діалоги",
    "media": {
-    "source": "katerina",
-    "n": 12,
-    "title": "Greek Dialogues Two Friends Make Plans! #greekdialogues",
-    "src": "learn-greek-with-katerina-dialogues/012 - Greek Dialogues Two Friends Make Plans! #greekdialogues.mp3",
-    "duration": 27.6,
-    "gain": 0.71
+    "source": "deltos",
+    "n": 17,
+    "title": "Знайомство: як звати, звідки",
+    "src": "deltos/pes-to-ellinika/17.mp3",
+    "duration": 29.2,
+    "gain": 0.5
    }
   },
   {
