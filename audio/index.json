@@ -1207,6 +1207,13 @@
   "fallback": false,
   "duration": 3.26
  },
+ "3d3f96c274002f1b": {
+  "file": "3d3f96c274002f1b.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 4.75
+ },
  "3d9a8a3df9fcc4fa": {
   "file": "3d9a8a3df9fcc4fa.mp3",
   "voice": "uk-UA-PolinaNeural",
