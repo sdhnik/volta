@@ -234,7 +234,7 @@ def talk_section(talks):
     for t in talks:
         sc = f"{t['score'][0]} з {t['score'][1]}" if t.get("score") else "—"
         pa = f"{t['parts'][0]} з {t['parts'][1]}" if t.get("parts") else "—"
-        out.append(f"| {t['date']} | {t.get('topic') or ''} | {sc} | {pa} | {len(t.get('errors', []))} | {t.get('recovery') or '—'} |")
+        out.append(f"| {t['date']} | {t.get('topic') or {'mikhalis': 'з Міхалісом', 'character': 'сюжетна', 'exam': 'як на іспиті'}.get(t.get('kind'), '')} | {sc} | {pa} | {len(t.get('errors', []))} | {t.get('recovery') or '—'} |")
     ex = [e for t in talks for e in t.get("errors", [])][-6:]
     if ex:
         out += ["", "Приклади виправлених відповідей (останні): " + "; ".join(f"«{e.get('was', '')}» → «{e.get('right', '')}»" for e in ex) + "."]

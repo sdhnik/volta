@@ -79,3 +79,50 @@ export function parseSummary(raw) {
   r.partsN = num(r.parts);
   return r;
 }
+
+// ---- розмова на сторінці «Volta: розмова» (talk-page/) ----
+export const PAGE_URL = 'https://claude.ai/artifact/3GWNghBB5tqs5JhsSfqGck';
+// На Android посилання claude.ai перехоплює застосунок Claude, а мікрофон сторінки працює лише в Chrome
+export function pageLink(date, android) {
+  const url = `${PAGE_URL}#talk-${String(date).replace(/_/g, '')}`;
+  return android ? `${url.replace('https://', 'intent://')}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end` : url;
+}
+
+const text = (x, n = 300) => (typeof x === 'string' ? x.slice(0, n) : '');
+const rows = (x, keys) => (Array.isArray(x) ? x.slice(0, 12).filter((r) => r && typeof r === 'object').map((r) => Object.fromEntries(keys.map((k) => [k, text(r[k])]))) : []);
+const texts = (x) => (Array.isArray(x) ? x.slice(0, 12).map((s) => text(s)).filter(Boolean) : []);
+const count = (x) => (Number.isFinite(x) && x >= 0 ? Math.min(Math.round(x), 9999) : 0);
+
+// Підсумок із посилання «Зберегти у Volta». Беремо лише відомі поля; null, якщо це не він.
+export function readImport(code) {
+  try {
+    const bin = atob(String(code).replace(/-/g, '+').replace(/_/g, '/'));
+    const v = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+    if (v.v !== 1 || !/^(\d{4}-\d\d-\d\d|_sample)$/.test(v.date) || !['mikhalis', 'character', 'exam'].includes(v.kind)) return null;
+    const ids = (x) => texts(x).filter((g) => /^g\d$/.test(g));
+    return {
+      date: v.date,
+      summary: {
+        kind: v.kind,
+        errors: rows(v.errors, ['was', 'right', 'uk', 'why']).filter((e) => e.right),
+        doubts: rows(v.doubts, ['heard', 'maybe']).filter((d) => d.maybe),
+        words: rows(v.words, ['el', 'uk']).filter((w) => w.el),
+        hard_words: rows(v.hard_words, ['el', 'uk']).filter((w) => w.el),
+        constructions: texts(v.constructions),
+        keys: texts(v.keys).filter((k) => /^[\w-]+$/.test(k)),
+        good: texts(v.good),
+        next: texts(v.next),
+        got: ids(v.got),
+        missed: ids(v.missed),
+        unclear: count(v.unclear),
+        help: Object.fromEntries(['hint', 'repeat', 'slow', 'simpler', 'word', 'text'].filter((k) => count(v.help?.[k])).map((k) => [k, count(v.help[k])])),
+        seconds: count(v.seconds),
+        turns: count(v.turns),
+        scoreN: v.score >= 1 && v.score <= 5 ? [Math.round(v.score), 5] : null,
+        partsN: null,
+      },
+    };
+  } catch {
+    return null;
+  }
+}

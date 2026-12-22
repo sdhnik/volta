@@ -6,7 +6,8 @@
 
 Розмова з Claude (progress/<дата>-talk.json): правильні фрази з errors і doubts з mine: true
 стають картками kind "talk" (одразу «важко»: повтор завтра); нові слова з words — картки kind "word".
-У talk-карток uk порожній, а note = пояснення помилки: переклад пише Claude, коли кладе їх у плейлист.
+Слова з hard_words (розмова на сторінці) повертаються на завтра як важкі.
+У talk-карток uk може бути порожній, а note = пояснення помилки: переклад пише Claude, коли кладе їх у плейлист.
 
 Правила (program.json → pace):
   * картка з'являється, коли слово чи репліку вперше почуто;
@@ -81,9 +82,9 @@ GREEK = re.compile("[\u0370-\u03ff\u1f00-\u1fff]")
 def talk_cards(cards, prog):
     """Картки з підсумку розмови: помилки (і сумнівні, позначені «моя помилка») та нові слова."""
     date = prog["date"]
-    phrases = [(e.get("right"), e.get("why", "")) for e in prog.get("errors", [])]
-    phrases += [(d.get("maybe"), "") for d in prog.get("doubts", []) if d.get("mine")]
-    for el, why in phrases:
+    phrases = [(e.get("right"), e.get("why", ""), e.get("uk", "")) for e in prog.get("errors", [])]
+    phrases += [(d.get("maybe"), "", "") for d in prog.get("doubts", []) if d.get("mine")]
+    for el, why, uk in phrases:
         if not el or not GREEK.search(el):  # «maybe» буває поясненням, а не фразою
             continue
         c = cards.get(el)
@@ -91,6 +92,19 @@ def talk_cards(cards, prog):
             c = cards[el] = {"uk": "", "kind": "talk", "added": date, "level": 0, "due": date, "seen": 0, "hard": 0}
         if why:
             c["note"] = why
+        if uk and not c["uk"]:
+            c["uk"] = uk
+        c["hard"] += 1
+        c["level"] = 0
+        c["due"] = plus(date, 1)
+        c.pop("learned", None)
+    # слова, на яких розмова спинилася: відома картка стає важкою, невідома з'являється
+    for w in prog.get("hard_words", []):
+        el = w.get("el")
+        if not el or not GREEK.search(el):
+            continue
+        key = next((k for k in cards if k.lower() == el.lower()), el)
+        c = cards.setdefault(key, {"uk": w.get("uk", ""), "kind": "word", "added": date, "level": 0, "due": date, "seen": 0, "hard": 0})
         c["hard"] += 1
         c["level"] = 0
         c["due"] = plus(date, 1)

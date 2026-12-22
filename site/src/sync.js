@@ -237,6 +237,20 @@ export function askResults(w, lesson) {
   return out;
 }
 
+// Поля розмови зі сторінки «Volta: розмова»; так само пише tools/talk.py, progress(): тримай однаковими
+const talkExtra = (s) => ({
+  kind: s.kind,
+  hard_words: s.hard_words || [],
+  constructions: s.constructions || [],
+  asks: (s.keys || []).map((key) => ({ kind: 'question', key, check: 'hard' })),
+  got: s.got || [],
+  missed: s.missed || [],
+  unclear: s.unclear || 0,
+  help: s.help || {},
+  seconds: s.seconds || 0,
+  turns: s.turns || 0,
+});
+
 // Розмова з Claude: розібраний підсумок; tools/cards.py робить картки з errors і doubts з mine: true
 function buildTalk(date, w) {
   const s = w.summary || {};
@@ -253,6 +267,7 @@ function buildTalk(date, w) {
     words: s.words || [],
     good: s.good || [],
     next: s.next || [],
+    ...(s.kind ? talkExtra(s) : {}),
     opened: w.opened || null,
     // сирий текст розмови лишається на телефоні: репо публічне
     app: BUILD,

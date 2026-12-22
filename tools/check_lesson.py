@@ -338,6 +338,15 @@ def check_talk(path: pathlib.Path):
         T = json.loads(path.read_text("utf-8"))
     except Exception as e:  # noqa: BLE001
         return [f"не JSON: {e}"]
+    if T.get("mode") == "page":  # розмова на сторінці: завдання лежить там, у публічному репо подробиць немає
+        import talk
+        if set(T) != {"date", "mode", "kind", "title", "minutes"}:
+            errors.append(f"розмова на сторінці: лише date, mode, kind, title, minutes, а є {sorted(T)}")
+        if T.get("kind") not in talk.KINDS or T.get("title") != talk.KINDS.get(T.get("kind")):
+            errors.append("kind і title пише tools/talk.py build: власних назв не став")
+        if T.get("date") != path.parent.name:
+            errors.append(f"date {T.get('date')} не збігається з текою {path.parent.name}")
+        return errors
     for k in ("date", "title_el", "title_uk", "parts", "brief"):
         if not T.get(k):
             errors.append(f"немає поля {k}")

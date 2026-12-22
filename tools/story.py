@@ -97,6 +97,8 @@ def is_heard(media, sid, script, seen):
 
 def state(media):
     """Усе виводиться з прогресу й сценаріїв, тож стан не може розійтися з тим, що справді звучало."""
+    import talk
+    talks = talk.state(media)  # що герой дізнався в розмовах сам, а що ще має подати сцена
     seen, all_scenes = progress_scenes(), scenes(media)
     heard = {i: seen[i]["date"] for i, s in all_scenes.items() if is_heard(media, i, s, seen)}
     waiting = [i for i in all_scenes if i not in heard]
@@ -105,6 +107,8 @@ def state(media):
         for c in s.get("clues", []):
             if i in heard:
                 clues.setdefault(c, {"scene": i, "date": heard[i]})
+    for c, x in talks["clues"].items():
+        clues.setdefault(c, x)
     for i in waiting:
         open_clues += [c for c in all_scenes[i].get("clues", []) if c not in clues and c not in open_clues]
     groups = list(dict.fromkeys(group_of(i) for i in waiting))
@@ -116,7 +120,7 @@ def state(media):
         for f in all_scenes[i].get("findings", []):
             found.setdefault(f["clue"], {"scene": i, "date": heard[i], "src": f["src"]})
     return {"heard": heard, "waiting": waiting, "needs": needs, "found_in_records": found, "next_group": groups[0] if groups else None, "groups_ready": groups,
-            "last_heard": last, "clues_given": clues, "clues_waiting": open_clues,
+            "talks": talks, "last_heard": last, "clues_given": clues, "clues_waiting": open_clues,
             "partly_heard": [i for i in waiting if i in seen and seen[i]["heard"] > 30]}
 
 

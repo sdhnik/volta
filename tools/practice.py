@@ -245,6 +245,38 @@ def facts(past, cards, date, slot):
     return out
 
 
+def talks(date, slot):
+    """Розмови з Claude, які вже відбулися: незрозумілі запитання (asks) рахуються конструкціям як «важко»."""
+    return [dict(p, asks=p.get("asks", [])) for p in cardslib.load_progress() if p.get("slot") == "talk" and before(p, date, slot)]
+
+
+def talk_facts(date, slot):
+    """Остання розмова: лише те, що записано в підсумку. Вимову не згадуємо ніколи: Claude бачив тільки текст."""
+    out = []
+    past = talks(date, slot)
+    planned = sorted(f.parent.name for f in (ROOT / "lessons").glob("20*/talk.json")
+                     if f.parent.name < date and json.loads(f.read_text("utf-8")).get("mode") == "page")
+    if planned and planned[-1] not in {p["date"] for p in past}:
+        out.append({"id": f"talk_missed:{planned[-1]}", "text": f"Розмова {day_uk(planned[-1])} не відбулася або її підсумку немає: не кажи, що герой щось дізнався. Не дорікай."})
+    if not past or not past[-1].get("kind"):
+        return out
+    p = past[-1]
+    d, h = p["date"], p.get("help") or {}
+    total = len(p.get("got", [])) + len(p.get("missed", []))
+    add = lambda i, text: out.append({"id": f"{i}:{d}", "text": text})  # noqa: E731
+    add("talk", f"Розмова {day_uk(d)}: приблизно {max(1, round(p.get('seconds', 0) / 60))} хв, реплік героя {p.get('turns', 0)}"
+        + (f", дізнався {len(p['got'])} з {total}" if total else "") + f"; підказок {h.get('hint', 0)}, прохань повторити чи сповільнити {h.get('repeat', 0) + h.get('slow', 0)}.")
+    for name, key, text in (("talk_words", "hard_words", "Складні слова в розмові"), ("talk_errors", "errors", "Виправлено після розмови")):
+        rows = [x.get("el") or x.get("right") for x in p.get(key, [])]
+        if rows:
+            add(name, f"{text}: {'; '.join(rows)}.")
+    if p.get("constructions"):
+        add("talk_good", f"Правильно вжито в розмові: {'; '.join(p['constructions'])}.")
+    if p.get("next"):
+        add("talk_next", f"Порада після розмови: {' '.join(p['next'])}")
+    return out
+
+
 def vocabulary(cards, date, slot):
     """Слова, які Міхаліс може вставляти без перекладу, і нові слова дня, яких до карток вживати не можна."""
     today = []
@@ -263,8 +295,8 @@ def brief(date, slot):
     cards = cardslib.build()["cards"]
     return {"date": date, "slot": slot, "story_date": story_date(date), "story_date_uk": f"{day_uk(story_date(date))} {story_date(date)[:4]}",
             "story_weekday": WEEKDAYS[dt.date.fromisoformat(story_date(date)).weekday()],
-            "facts": facts(past, cards, date, slot), "hard_words": hard_words(past, cards, date),
-            "constructions": constructions(past, load("sources/constructions.json")["constructions"]),
+            "facts": facts(past, cards, date, slot) + talk_facts(date, slot), "hard_words": hard_words(past, cards, date),
+            "constructions": constructions(sorted(past + talks(date, slot), key=lambda p: (p["date"], SLOTS.get(p["slot"], 2))), load("sources/constructions.json")["constructions"]),
             "vocabulary": vocabulary(cards, date, slot),
             "limits": {"level1_per_scene": 2, "level1_per_walk": 3, "hard_words_per_walk": MAX_PER_WALK}}
 

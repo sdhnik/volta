@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Volta: розмова</title>
+<meta name="claude:search" content="Voice conversation page for a Greek learner. The learner sees a role and a task, talks aloud in Greek with a character played by Claude, asks for hints, and gets a short summary to send back to the Volta app. Dark screen with one yellow button.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--card:#1C1C1C;--card2:#2A2A2A;--line:#3A3A3A;--muted:#B5B5B5;--now:#FFC700}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:#fff;font:500 16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip}
+main{max-width:480px;min-height:100dvh;margin:0 auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:28px;line-height:1.12;font-weight:800}h2{margin:8px 0 0;font-size:20px;font-weight:800}p{margin:0}
+[hidden]{display:none!important}
+section{display:flex;flex-direction:column;gap:16px;flex:1}
+.card{background:var(--card);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.dim{color:var(--muted)}.small{font-size:14px}
+ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+li{background:var(--card);border-radius:14px;padding:12px 14px}.card li{background:var(--card2)}
+button,.btn{font:inherit;font-weight:700;color:#fff;background:var(--card2);border:0;border-radius:999px;min-height:48px;padding:10px 16px;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.45}.main{background:var(--now);color:#111;font-weight:800;min-height:56px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#orb{align-self:center;width:180px;height:180px;min-height:180px;border-radius:50%;background:var(--card);border:6px solid var(--line);font-size:20px;margin:auto 0;padding:16px;line-height:1.25}
+#orb[data-s=listen]{background:var(--now);border-color:var(--now);color:#111}
+#orb[data-s=speak]{border-color:#fff}
+@media(prefers-reduced-motion:no-preference){#orb[data-s=listen]{animation:p 1.6s ease-in-out infinite}@keyframes p{50%{transform:scale(1.05)}}}
+#heard,#line{text-align:center;min-height:24px}#line{font-size:20px;font-weight:700}
+textarea{font:inherit;width:100%;color:#fff;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+img{width:100%;border-radius:16px}
+s{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<section id="load"><p class="dim" id="loadmsg">Відкриваю розмову…</p></section>
+
+<section id="intro" hidden>
+  <h1 id="title"></h1>
+  <p class="dim" id="mins"></p>
+  <div class="card"><p id="role"></p><p id="context" class="dim"></p></div>
+  <img id="pic" alt="" hidden>
+  <h2>Твоє завдання</h2>
+  <p id="task"></p>
+  <ul id="items"></ul>
+  <details class="card"><summary>Фрази, які допоможуть</summary><ul id="phrases"></ul></details>
+  <p class="dim small">Кажи «Πιο αργά», «Μπορείτε να το επαναλάβετε;» або «Δεν καταλαβαίνω». Якщо застряг, натисни «Підказка». Щоб закінчити раніше, скажи «Τέλος».</p>
+  <p id="micmsg" class="card" role="status" hidden></p>
+  <button class="main" id="start">Почати розмову</button>
+  <button id="resume" hidden>Продовжити перервану розмову</button>
+</section>
+
+<section id="talk" hidden>
+  <p class="dim small" id="clock"></p>
+  <p id="line" lang="el" aria-live="polite"></p>
+  <button id="orb" data-s="think">Думає…</button>
+  <p id="heard" lang="el" class="dim"></p>
+  <p id="hintbox" class="card" role="status" hidden></p>
+  <form id="typed" hidden><textarea id="say" lang="el" rows="2" aria-label="Репліка грецькою" placeholder="Напиши грецькою"></textarea><button type="submit" style="width:100%;margin-top:8px">Сказати</button></form>
+  <div class="grid">
+    <button id="hint">Підказка</button><button id="again">Повтори</button>
+    <button id="slow">Повільніше</button><button id="text" aria-pressed="false">Показати текст</button>
+    <button id="keys">Друкувати</button><button id="end">Закінчити</button>
+  </div>
+</section>
+
+<section id="sum" hidden>
+  <h1>Підсумок</h1>
+  <p id="sumstate" role="status" class="dim"></p>
+  <button id="retry" class="main" hidden>Спробувати ще раз</button>
+  <div id="result" hidden style="display:flex;flex-direction:column;gap:16px"></div>
+  <a id="back" class="btn main" hidden>Зберегти у Volta</a>
+  <p id="backnote" class="dim small" hidden>Volta відкриється й сама збереже підсумок.</p>
+</section>
+</main>
+<script type="module">
+import * as C from './core.js';
+const $ = (id) => document.getElementById(id);
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const show = (id) => ['load', 'intro', 'talk', 'sum'].forEach((x) => { $(x).hidden = x !== id; });
+const el = (tag, text, attrs = {}) => { const e = document.createElement(tag); if (text) e.textContent = text; for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const use = (n) => (window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
+const ERR = { not_granted: 'Без дозволу звертатися до Claude розмова не працює. Перезавантаж сторінку й дозволь.', rate_limited: 'Ліміт Claude на зараз вичерпано. Спробуй трохи пізніше: розмову збережено.', session_expired: 'Увійди в Claude знову й перезавантаж сторінку.' };
+const errText = (e) => ERR[e?.code] || 'Claude не відповів. Перевір інтернет і спробуй ще раз.';
+
+let db, sample, tts, talk, card, result = null, lastHint = '';
+let st = null; // { turns, help, seconds }
+const key = () => `volta.talk.${talk.id}`;
+const save = () => store.set(key(), { ...st, at: Date.now() });
+
+// ---------- голос персонажа ----------
+let rate = 0.8, speaking = 0;
+const localVoice = () => window.speechSynthesis?.getVoices().find((v) => /^el/i.test(v.lang));
+async function speak(text, language = 'el') {
+  const my = ++speaking;
+  stopListening();
+  if (tts) {
+    try { await tts.speak(text, { language, rate: language === 'el' ? rate : 1, ...(card?.voice ? { voice: card.voice } : {}) }); return my === speaking; }
+    catch (e) { if (my !== speaking) return false; if (e?.code === 'not_granted') tts = null; }
+  }
+  if (language === 'el' && localVoice()) {
+    await new Promise((done) => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'el-GR'; u.voice = localVoice(); u.rate = rate; u.onend = u.onerror = done;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      setTimeout(done, 3000 + text.length * 160);
+    });
+    return my === speaking;
+  }
+  if (language === 'el') setText(true); // звуку немає: репліку хоча б видно
+  await sleep(400);
+  return my === speaking;
+}
+function hush() { speaking++; try { tts?.stop(); } catch {} window.speechSynthesis?.cancel(); }
+
+// ---------- мікрофон ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, session = 0, micOk = !!SR;
+function stopListening() { session++; const r = rec; rec = null; try { r?.abort(); } catch {} }
+// Одна репліка: розпізнавання перезапускаємо, поки людина думає; шлемо після QUIET мс тиші або дотику
+const QUIET = 2600;
+let finish = null;
+function listen(onPartial) {
+  stopListening();
+  const my = ++session;
+  return new Promise((resolve, reject) => {
+    let done = '', live = '', timer = null, quick = 0;
+    const text = () => `${done} ${live}`.trim();
+    const close = (f, v) => {
+      clearTimeout(timer);
+      if (my !== session) return resolve(null); // слухання вже скасовано (підказка, повтор, кінець)
+      finish = null; stopListening(); f(v);
+    };
+    finish = () => close(resolve, text());
+    const arm = () => { clearTimeout(timer); if (text()) timer = setTimeout(() => close(resolve, text()), QUIET); };
+    const begin = () => {
+      if (my !== session) return resolve(null);
+      const r = (rec = new SR());
+      const t0 = Date.now();
+      r.lang = 'el-GR'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+      r.onresult = (ev) => {
+        if (my !== session) return;
+        let f = '', p = '';
+        for (const x of ev.results) (x.isFinal ? (f += ` ${x[0].transcript}`) : (p += ` ${x[0].transcript}`));
+        live = (f || p).trim();
+        onPartial(text()); arm();
+      };
+      r.onerror = (ev) => { if (['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(ev.error)) { rec = null; close(reject, { mic: ev.error }); } };
+      r.onend = () => {
+        if (my !== session) return resolve(null);
+        if (rec !== r) return;
+        if (live) { done = text(); live = ''; }
+        quick = Date.now() - t0 < 400 ? quick + 1 : 0;
+        if (quick > 4) return close(reject, { mic: 'loop' });
+        setTimeout(begin, 120);
+      };
+      try { r.start(); } catch { close(reject, { mic: 'start' }); }
+    };
+    begin();
+  });
+}
+
+// ---------- розмова ----------
+let wake = null, tick = null, ending = false, ctl = null, busy = false;
+const orb = (s, t) => { $('orb').dataset.s = s; $('orb').textContent = t; };
+const last = () => [...st.turns].reverse().find((t) => t.who === 'c');
+let textOn = false;
+function setText(on) { textOn = on; $('text').textContent = on ? 'Сховати текст' : 'Показати текст'; $('text').setAttribute('aria-pressed', on); $('line').textContent = on ? last()?.text || '' : ''; }
+const typing = () => !$('typed').hidden;
+
+async function reply(note) {
+  busy = true; orb('think', 'Думає…'); $('heard').textContent = ''; $('hintbox').hidden = true; $('line').textContent = '';
+  ctl = new AbortController();
+  try {
+    const { text } = await sample(C.messages(talk, card, st.turns, note), { cache: false, effort: 'low', signal: ctl.signal });
+    const line = C.spoken(text);
+    st.turns.push({ who: 'c', text: line }); save();
+    busy = false;
+    if (textOn) $('line').textContent = line;
+    await say(line);
+  } catch (e) {
+    busy = false;
+    if (e?.code === 'cancelled') return;
+    orb('retry', 'Торкнись, щоб повторити'); $('heard').textContent = errText(e);
+    $('orb').onclick = () => { $('orb').onclick = tap; reply(note); };
+  }
+}
+async function say(line) {
+  orb('speak', 'Говорить…');
+  const ok = await speak(line);
+  if (!ok) return;
+  if (ending) return summarize();
+  hear();
+}
+async function hear() {
+  if (typing() || !micOk) { orb('type', 'Твоя черга: напиши'); $('typed').hidden = false; return; }
+  orb('listen', 'Слухаю… Торкнись, коли скажеш усе');
+  try {
+    const t = await listen((p) => { $('heard').textContent = p; });
+    if (t === null) return;
+    if (!t) return orb('pause', 'Торкнись і говори');
+    heard(t);
+  } catch (e) {
+    if (!e?.mic) return;
+    micOk = false; $('typed').hidden = false; orb('type', 'Твоя черга: напиши');
+    $('heard').textContent = 'Мікрофон тут не працює. Можна писати або диктувати з клавіатури телефона.';
+  }
+}
+function heard(t) {
+  const cmd = C.command(t);
+  if (cmd === 'end') return finishTalk();
+  if (cmd) return act(cmd);
+  const sup = C.support(t);
+  if (sup) st.help[sup] = (st.help[sup] || 0) + 1;
+  const turn = { who: 'u', text: t };
+  if (sup === 'simpler') turn.note = 'скажи останню думку простіше, іншими словами';
+  st.turns.push(turn); save();
+  const { min, max } = C.minutesOf(talk);
+  if (st.seconds >= max * 60) { ending = true; return reply('час вийшов: одним реченням природно попрощайся, без запитання'); }
+  return reply(st.seconds >= min * 60 ? 'можна поступово завершувати розмову, якщо головне вже сказано' : undefined);
+}
+async function act(cmd) {
+  if (busy) return;
+  hush(); stopListening();
+  st.help[cmd] = (st.help[cmd] || 0) + 1; save();
+  if (cmd === 'slow') rate = Math.max(0.7, rate - 0.1);
+  if (cmd === 'hint') {
+    busy = true; orb('think', 'Готую підказку…');
+    try {
+      const { text } = await sample(C.hintPrompt(talk, st.turns), { cache: false, effort: 'low' });
+      $('hintbox').textContent = text; $('hintbox').hidden = false; busy = false;
+      orb('speak', 'Підказка');
+      if (tts && !(await speak(text, 'uk'))) return;
+    } catch (e) { $('hintbox').textContent = errText(e); $('hintbox').hidden = false; }
+    busy = false;
+    return hear();
+  }
+  const was = rate;
+  if (cmd === 'repeat') rate = Math.max(0.7, rate - 0.1);
+  orb('speak', 'Повторює…');
+  const ok = await speak(last()?.text || '');
+  if (cmd === 'repeat') rate = was;
+  if (ok) (ending ? summarize() : hear());
+}
+const tap = () => {
+  const s = $('orb').dataset.s;
+  if (s === 'listen') return finish?.();
+  if (s === 'speak') { hush(); return ending ? summarize() : hear(); }
+  if (s === 'pause') return hear();
+};
+$('orb').onclick = tap;
+$('hint').onclick = () => act('hint');
+$('again').onclick = () => act('repeat');
+$('slow').onclick = () => act('slow');
+$('text').onclick = () => { if (!textOn) st.help.text = (st.help.text || 0) + 1; setText(!textOn); };
+$('keys').onclick = () => { $('typed').hidden = !$('typed').hidden; $('keys').textContent = typing() ? 'Говорити' : 'Друкувати'; if (!busy && $('orb').dataset.s !== 'speak') { stopListening(); hear(); } };
+$('typed').onsubmit = (e) => { e.preventDefault(); const t = $('say').value.trim(); if (!t || busy) return; $('say').value = ''; hush(); stopListening(); heard(t); };
+$('end').onclick = () => finishTalk();
+function finishTalk() { ctl?.abort(); hush(); stopListening(); summarize(); }
+
+async function begin(old) {
+  st = old || { turns: [], help: {}, seconds: 0 };
+  ending = false; rate = C.RATE[talk.level] || 0.8;
+  show('talk'); setText(false);
+  try { wake = await navigator.wakeLock?.request('screen'); } catch {}
+  clearInterval(tick);
+  tick = setInterval(() => { if (document.visibilityState !== 'visible') return; st.seconds++; $('clock').textContent = `${Math.floor(st.seconds / 60)}:${String(st.seconds % 60).padStart(2, '0')} · ${talk.minutes} хв`; if (st.seconds % 15 === 0) save(); }, 1000);
+  const l = last();
+  if (l && st.turns[st.turns.length - 1].who === 'c') { $('line').textContent = ''; return say(l.text); }
+  return reply();
+}
+// Перевірка мікрофона до розмови: дозвіл перезавантажує сторінку, тож посеред розмови його питати не можна
+async function micCheck() {
+  const box = $('micmsg'); box.hidden = false;
+  if (!SR) { micOk = false; box.textContent = 'Тут голос недоступний. Відкрий цю сторінку в Chrome, щоб говорити. Кнопка нижче почне розмову письмово.'; return false; }
+  box.textContent = 'Перевірка мікрофона: скажи «Καλημέρα».';
+  const t = await Promise.race([listen((p) => { box.textContent = `Чую: ${p}`; }), sleep(15000).then(() => '')]).catch((e) => e);
+  stopListening();
+  if (typeof t === 'string' && t) { store.set('volta.talk.mic', true); micOk = true; box.textContent = `Чую: ${t}. Усе працює.`; return true; }
+  if (t?.mic) { micOk = false; box.textContent = 'Мікрофон тут не дозволено. Якщо ти в застосунку Claude, відкрий цю сторінку в Chrome. Кнопка нижче почне розмову письмово.'; }
+  else box.textContent = 'Нічого не чути. Перевір навушники й натисни ще раз.';
+  return false;
+}
+$('start').onclick = async () => {
+  if (!sample) { $('micmsg').hidden = false; $('micmsg').textContent = 'Claude тут недоступний. Відкрий сторінку в Chrome і ввійди в Claude.'; return; }
+  if (micOk && !store.get('volta.talk.mic')) {
+    $('start').disabled = true;
+    const ok = await micCheck();
+    $('start').disabled = false; $('start').textContent = 'Почати розмову';
+    if (!ok) return;
+    await sleep(700);
+  }
+  begin();
+};
+$('resume').onclick = () => begin(store.get(key()));
+
+// ---------- підсумок ----------
+async function summarize() {
+  clearInterval(tick); try { wake?.release(); } catch {}
+  show('sum'); $('retry').hidden = true; save();
+  if (!st.turns.some((t) => t.who === 'u')) { $('sumstate').textContent = 'Розмови не було, тож підсумку немає. Можна почати ще раз.'; $('retry').hidden = false; $('retry').onclick = () => { store.set(key(), null); location.reload(); }; return; }
+  $('sumstate').textContent = 'Розбираю розмову. Це до хвилини…';
+  let raw;
+  try { raw = await sample.json(C.summaryPrompt(talk, card, st.turns, st.help), { cache: false }); }
+  catch (e) { $('sumstate').textContent = `${errText(e)} Розмову збережено на цьому пристрої.`; $('retry').hidden = false; $('retry').onclick = summarize; return; }
+  result = C.verify(raw, talk, card, st.turns, st.help, talk.registry || []);
+  $('sumstate').textContent = '';
+  render(result);
+  $('back').href = C.voltaLink(result, st.seconds, card.names); $('back').hidden = $('backnote').hidden = false;
+  try {
+    const ref = db.doc(`results/${talk.id}`);
+    await ref.set({ ...result, volta: C.forVolta(result, st.seconds, card.names), seconds: st.seconds, saved: new Date().toISOString() });
+    store.set(key(), null);
+  } catch { $('sumstate').textContent = 'Підсумок не зберігся тут, тому обовʼязково натисни «Зберегти у Volta».'; }
+}
+function render(r) {
+  const box = $('result'); box.replaceChildren(); box.hidden = false;
+  const block = (title, rows) => { if (!rows.length) return; const ul = el('ul'); rows.forEach((x) => { const li = el('li'); li.append(...x); ul.append(li); }); box.append(el('h2', title), ul); };
+  if (r.score) box.append(el('p', `Оцінка ${r.score} з 5 (орієнтовно, за текстом розмови)`));
+  block('Що вдалося дізнатися', r.items.map((x) => [el('b', `${x.got ? '✓' : '—'} ${x.label}`), ...(x.got && x.uk ? [el('p', x.uk, { class: 'dim' })] : [])]));
+  block('Добре', r.good.map((x) => [el('span', x)]));
+  block('Правильно вжито', r.constructions.map((x) => [el('b', x, { lang: 'el' })]));
+  block('Виправлення', r.errors.map((e) => [el('s', e.was, { lang: 'el' }), el('p'), el('b', e.right, { lang: 'el' }), el('p', [e.uk, e.why].filter(Boolean).join(' '), { class: 'dim' })]));
+  block('Не зрозумів', r.misunderstood.map((x) => [el('b', x.el, { lang: 'el' }), el('p', x.uk, { class: 'dim' })]));
+  block('Складні слова', r.hard_words.map((w) => [el('b', w.el, { lang: 'el' }), el('p', w.uk, { class: 'dim' })]));
+  block('Можливий збій розпізнавання', r.doubts.map((d) => [el('span', `${d.heard} → `, { class: 'dim' }), el('b', d.maybe, { lang: 'el' })]));
+  block('Повторити', r.next.map((x) => [el('span', x)]));
+}
+
+// ---------- старт ----------
+async function boot() {
+  const slow = setTimeout(() => { $('loadmsg').textContent = 'Довго не відкривається. Перевір, що ти ввійшов у Claude в цьому браузері, і перезавантаж сторінку.'; }, 12000);
+  [db, sample, tts] = await Promise.all([use('db'), use('sample'), use('tts')]);
+  const id = location.hash.match(/^#talk-([a-z0-9-]+)$/)?.[1] || today();
+  // картка дня лежить файлом поруч зі сторінкою (tools/talk.py build), результат іде в базу
+  try { const r = await fetch(`./talks/${id}.json`, { cache: 'no-store' }); talk = r.ok ? { ...(await r.json()), id } : null; } catch { talk = null; }
+  clearTimeout(slow);
+  if (!talk) { $('loadmsg').textContent = 'На сьогодні розмови немає.'; return; }
+  card = JSON.parse(C.unb64(talk.secret));
+  $('title').textContent = talk.title; $('mins').textContent = `${talk.minutes} хв, у навушниках`;
+  $('role').textContent = talk.user.role; $('context').textContent = talk.user.context || ''; $('task').textContent = talk.user.task;
+  $('items').replaceChildren(...(talk.user.items || []).map((x) => el('li', x.label)));
+  $('phrases').replaceChildren(...(talk.user.phrases || []).map((p) => { const li = el('li'); li.append(el('b', p.el, { lang: 'el' }), el('p', p.uk, { class: 'dim' })); return li; }));
+  if (/^data:image\/(jpeg|png|webp);base64,/.test(talk.user.image || '')) { $('pic').src = talk.user.image; $('pic').alt = 'Картинка для опису'; $('pic').hidden = false; }
+  if (SR && !store.get('volta.talk.mic')) $('start').textContent = 'Перевірити мікрофон і почати';
+  const old = store.get(key());
+  $('resume').hidden = !(old?.turns?.length > 1);
+  show('intro');
+}
+addEventListener('hashchange', () => location.reload());
+window.speechSynthesis?.getVoices();
+boot();
+</script>
+</body>
+</html>

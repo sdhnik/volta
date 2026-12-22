@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { getWalk, updateWalk } from './store.js';
 import { syncSoon } from './sync.js';
-import { parseSummary, talkText } from './talk.js';
+import { pageLink, parseSummary, readImport, talkText } from './talk.js';
 import { Back, Check, Chevron, Headphones, Mic } from './icons.jsx';
 
 // Проєкт «Volta · розмова» з правилами в інструкціях: туди йде лише бриф.
@@ -60,6 +60,48 @@ function RoleCard({ card, prep }) {
   );
 }
 
+// Розмова на окремій сторінці: завдання видно лише там, підсумок повертається посиланням
+function PageCard({ talk, date }) {
+  const android = /Android/i.test(navigator.userAgent);
+  return (
+    <section class="talk" aria-label="Розмова з Claude">
+      <div class="talk-head">
+        <span class="talk-ic"><Headphones size={18} color="#111111" /></span>
+        <div class="txt">
+          <b>{talk.title}</b>
+          <span>Після прогулянки · у навушниках · {talk.minutes} хв</span>
+        </div>
+      </div>
+      <a class="talk-start" style="text-decoration:none" href={pageLink(date, android)} target={android ? undefined : '_blank'} rel="noopener"
+        onClick={() => updateWalk(date, 'talk', (x) => { x.opened ||= new Date().toISOString(); })}>
+        <Mic size={18} color="#111111" width={2.2} />Почати розмову
+      </a>
+      <span class="talk-hint">Завдання відкриється разом із розмовою. Наприкінці натисни там «Зберегти у Volta».</span>
+    </section>
+  );
+}
+
+// Посилання «Зберегти у Volta»: #/talk/import/<підсумок>. Зберігаємо одразу й показуємо, що вийшло.
+export function TalkImport({ code }) {
+  const [bad, setBad] = useState(false);
+  useEffect(() => {
+    const got = readImport(code);
+    if (!got) return setBad(true);
+    updateWalk(got.date, 'talk', (x) => {
+      x.started ||= new Date().toISOString();
+      x.summary = got.summary;
+      x.raw = '';
+      x.mine = [];
+      x.saved = new Date().toISOString();
+    });
+    syncSoon(0);
+    location.replace(`#/talk/${got.date}`);
+  }, [code]);
+  return <div class="center">{bad ? <>Підсумок у посиланні пошкоджено.<br /><a href="#/">На головну</a></> : 'Зберігаю підсумок…'}</div>;
+}
+
+const HELP = { hint: 'підказок', repeat: 'повторів', slow: 'сповільнень', simpler: 'прохань сказати простіше', word: 'питань про слово' };
+
 export function TalkCard({ talk, rules, date }) {
   const [copied, setCopied] = useState(false);
   const [zoom, setZoom] = useState(null);
@@ -71,12 +113,13 @@ export function TalkCard({ talk, rules, date }) {
         <span class="ic done"><Check size={17} /></span>
         <span class="txt">
           <span class="t1" style="font-weight:700">Розмова з Claude{s ? ` · ${s[0]} з ${s[1]}` : ''}</span>
-          <span class="t2">{w.summary?.errors?.length || 0} помилок у картки · {w.summary?.topic || talk.title_uk}</span>
+          <span class="t2">{w.summary?.errors?.length || 0} помилок у картки · {talk.title || w.summary?.topic || talk.title_uk}</span>
         </span>
         <Chevron size={18} color="#B5B5B5" />
       </a>
     );
   }
+  if (talk.mode === 'page') return <PageCard talk={talk} date={date} />;
   const start = async (full) => {
     const ok = await copy(full ? talkText(rules, talk) : `${(talk.brief || '').trim()}\n`);
     setCopied(ok ? (full ? 'full' : 'ok') : 'fail');
@@ -139,7 +182,8 @@ export function TalkScreen({ date, talk }) {
   const [raw, setRaw] = useState(w?.raw || '');
   const [mine, setMine] = useState(() => new Set(w?.mine || []));
   const [msg, setMsg] = useState('');
-  const sum = parseSummary(raw);
+  const page = !raw && w?.summary?.kind ? w.summary : null; // підсумок прийшов зі сторінки розмови
+  const sum = page || parseSummary(raw);
 
   const paste = async () => {
     try {
@@ -176,23 +220,33 @@ export function TalkScreen({ date, talk }) {
         <div class="pl-title"><b>Підсумок розмови</b><span class="sub">{talk?.title_uk ? `Розмова з Claude · ${talk.title_uk}` : 'Розмова з Claude'}</span></div>
         <span style="width:48px;height:48px" />
       </header>
-      <button class="btn ghost" onClick={paste} style="display:flex;align-items:center;justify-content:center;gap:8px">
+      {page && <span class="talk-hint" role="status">Підсумок збережено. Позначки «моя помилка» можна ще змінити.</span>}
+      {!page && <button class="btn ghost" onClick={paste} style="display:flex;align-items:center;justify-content:center;gap:8px">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1" /><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2" /></svg>
         Вставити з буфера
-      </button>
+      </button>}
       {msg && <span class="talk-hint" role="status">{msg}</span>}
-      <label class="lbl" for="talk-raw">Текст від Claude</label>
-      <textarea id="talk-raw" class="talk-raw" rows={sum ? 3 : 8} value={raw} placeholder="ПІДСУМОК VOLTA…" onInput={(e) => setRaw(e.currentTarget.value)} />
+      {!page && <label class="lbl" for="talk-raw">Текст від Claude</label>}
+      {!page && <textarea id="talk-raw" class="talk-raw" rows={sum ? 3 : 8} value={raw} placeholder="ПІДСУМОК VOLTA…" onInput={(e) => setRaw(e.currentTarget.value)} />}
       {raw && !sum && <span class="talk-hint">Блок «ПІДСУМОК VOLTA» не знайдено. Напиши Claude «підсумок» і скопіюй його відповідь.</span>}
       {sum && (
         <>
           <div class="talk-stats">
             <div><b>{sum.scoreN ? `${sum.scoreN[0]} з ${sum.scoreN[1]}` : '—'}</b><span>оцінка</span></div>
-            <div><b>{sum.partsN ? `${sum.partsN[0]} з ${sum.partsN[1]}` : '—'}</b><span>частини</span></div>
+            {page
+              ? <div><b>{page.got.length + page.missed.length ? `${page.got.length} з ${page.got.length + page.missed.length}` : page.turns}</b><span>{page.got.length + page.missed.length ? 'дізнався' : 'реплік'}</span></div>
+              : <div><b>{sum.partsN ? `${sum.partsN[0]} з ${sum.partsN[1]}` : '—'}</b><span>частини</span></div>}
             <div><b>{sum.errors.length}</b><span>помилок</span></div>
           </div>
           {sum.topic && <span class="talk-hint" style="text-align:left">Тема: {sum.topic}</span>}
           {sum.recovery && <span class="talk-hint" style="text-align:left">Взаєморозуміння: {sum.recovery}</span>}
+          {page && Object.keys(page.help).some((k) => HELP[k]) && <span class="talk-hint" style="text-align:left">Підтримка: {Object.entries(page.help).filter(([k]) => HELP[k]).map(([k, n]) => `${HELP[k]} ${n}`).join(', ')}.</span>}
+          {page?.hard_words.length > 0 && (
+            <>
+              <h2 class="talk-h">Складні слова → повторення</h2>
+              <div class="chips">{page.hard_words.map((x) => <span key={x.el}><span lang="el">{x.el}</span>{x.uk ? ` — ${x.uk}` : ''}</span>)}</div>
+            </>
+          )}
           <h2 class="talk-h">Помилки → картки</h2>
           {sum.errors.length ? (
             <ul class="talk-list">
