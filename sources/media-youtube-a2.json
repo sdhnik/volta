@@ -8,7 +8,7 @@
  "fetched": "2026-12-22",
  "media_repo": "sdhnik/volta-media",
  "how_to_play": "src — шлях у приватному репо volta-media. Телефон бере файл через GitHub API своїм токеном, кешує на урок, видаляє після.",
- "total_hours": 1.9,
+ "total_hours": 1.99,
  "tracks": [
   {"n": 1, "title": "Коротка історія про знайомство", "duration": 101.0, "src": "youtube-a2/01-t01-znayomstvo.mp3", "step": 1, "channel": "Modern Greek Study (Ellie)", "video": "B0yVptRC9m4", "start": 0, "end": 100.6, "about": "Нікос, учитель з Криту, розповідає про себе: де живе, ким працює, які мови вчить.", "gain": 1.35},
   {"n": 2, "title": "Як почати розмову (з паузами для відповіді)", "duration": 204.7, "src": "youtube-a2/02-t01-pochaty-rozmovu.mp3", "step": 1, "channel": "LearnGreekViaTalking", "video": "uMYFPgbbEHk", "walk": false, "about": "Запитання про імʼя, місто й роботу; усі підказки англійською.", "gain": 2.95},
@@ -62,6 +62,7 @@
   {"n": 51, "title": "День медсестри Катерини", "duration": 150.0, "src": "youtube-a2/51-t13-den-medsestry.mp3", "step": 13, "channel": "Quality Greek", "video": "45CLmiqmzS8", "start": 607.8, "end": 768.6, "about": "Катерина, медсестра з трьома дітьми, про роботу й день. Спершу три варіанти відповіді, потім текст двічі.", "gain": 0.92},
   {"n": 52, "title": "Чотири домівки", "duration": 108.9, "src": "youtube-a2/52-t05-chotyry-domivky.mp3", "step": 5, "channel": "Quality Greek", "video": "45CLmiqmzS8", "start": 216.5, "end": 331.3, "about": "Чоловік переїжджає вчетверте й порівнює домівки. Спершу три варіанти відповіді, потім текст двічі.", "gain": 1.36},
   {"n": 53, "title": "Сусіди й увічливість", "duration": 92.4, "src": "youtube-a2/53-t06-susidy-i-vvichlyvist.mp3", "step": 6, "channel": "Quality Greek", "video": "45CLmiqmzS8", "start": 55.2, "end": 154.5, "about": "Як поводитися з сусідами й у місті. Текст двічі.", "gain": 0.81},
-  {"n": 54, "title": "У супермаркеті: ти покупець", "duration": 204.8, "src": "youtube-a2/54-t11-supermarket.mp3", "step": 11, "channel": "Learn Greek with Katerina", "video": "zBEL3ECGPr4", "about": "Спершу фрази для покупок, потім діалог з паузами: продавчиня говорить, ти відповідаєш уголос як покупець (яблука, картопля, скільки коштує).", "gain": 2.51}
+  {"n": 54, "title": "У супермаркеті: ти покупець", "duration": 204.8, "src": "youtube-a2/54-t11-supermarket.mp3", "step": 11, "channel": "Learn Greek with Katerina", "video": "zBEL3ECGPr4", "about": "Спершу фрази для покупок, потім діалог з паузами: продавчиня говорить, ти відповідаєш уголос як покупець (яблука, картопля, скільки коштує).", "gain": 2.51},
+  {"n": 55, "title": "Як говорити про погоду", "duration": 292.6, "src": "youtube-a2/55-t8-weather-talk.mp3", "step": 8, "channel": "Super Easy Greek", "video": "F6RLIAIltCk", "start": 23.3, "end": 315.9, "about": "Повільно й лише грецькою: як спитати про погоду, спека, холод, вітер, дощ, погода в Греції за порами року.", "gain": 0.77}
  ]
 }
