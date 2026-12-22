@@ -36,9 +36,9 @@ function Stage({ part, seg, lt }) {
         <div style="display:flex;flex-direction:column;gap:4px">
           <span class="lbl">{srcName(part)}{(seg?.track ?? e.n) ? ` · ${part.type === 'media' ? 'трек' : 'епізод'} ${seg?.track ?? e.n}${e.tracks ? ` (${(seg?.trackIndex ?? 0) + 1} з ${e.tracks.length})` : ''}` : ''}</span>
           <span class="ttl">{part.title}</span>
-          {part.subtitle && <span style="font-size:16px;font-weight:700">{part.subtitle}</span>}
+          {part.subtitle && !part.find && <span style="font-size:16px;font-weight:700">{part.subtitle}</span>}
         </div>
-        {part.tip && <div class="tip"><span style="flex:none;display:flex"><Bulb size={20} color="#FFC700" /></span><span>{part.tip}</span></div>}
+        {(part.find || part.tip) && <div class="tip"><span style="flex:none;display:flex"><Bulb size={20} color="#FFC700" /></span><span>{part.find ? <><b>Завдання:</b> {part.find}</> : part.tip}</span></div>}
       </div>
     );
   }
@@ -267,12 +267,6 @@ function AboutPodcast({ part }) {
         <span style="font-size:16px;font-weight:700">{e.title || part.title}</span>
         {part.why && <span class="small">{part.why}</span>}
       </div>
-      {part.find && (
-        <div class="box">
-          <span style="font-size:16px;font-weight:700">Завдання Міхаліса</span>
-          <span class="small">{part.find}</span>
-        </div>
-      )}
       <div class="small" style="display:flex;align-items:center;gap:8px;margin:0 4px">
         <Check size={14} color="#B5B5B5" />
         {part.type === 'media' ? 'Аудіо з приватного сховища volta-media, на телефоні лише на сьогодні' : 'Аудіо з сервера подкасту, у Volta лише посилання'}
