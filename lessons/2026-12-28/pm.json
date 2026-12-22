@@ -309,29 +309,16 @@
   {
    "id": "p9",
    "type": "media",
-   "title": "Нові знайомі",
-   "intro": "Знайомі діалоги з підручника. Цього разу встигни почути, хто одружений і хто де живе.",
-   "subtitle": "Πες το Ελληνικά · діалоги",
+   "title": "Коротка історія про знайомство",
+   "intro": "Нова коротка розповідь про знайомство. Лови, хто це й звідки.",
+   "subtitle": "YouTube · Modern Greek Study (Ellie)",
    "media": {
-    "source": "deltos",
-    "n": 56,
-    "title": "Нові знайомі",
-    "tracks": [
-     {
-      "n": 56,
-      "title": "Троє з групи знайомляться",
-      "src": "deltos/pes-to-ellinika/56.mp3",
-      "duration": 85.5,
-      "gain": 0.52
-     },
-     {
-      "n": 54,
-      "title": "Знайомство: звідки, робота, де живеш",
-      "src": "deltos/pes-to-ellinika/54.mp3",
-      "duration": 43.1,
-      "gain": 0.52
-     }
-    ]
+    "source": "youtube-a2",
+    "n": 1,
+    "title": "Коротка історія про знайомство",
+    "src": "youtube-a2/01-t01-znayomstvo.mp3",
+    "duration": 101.0,
+    "gain": 1.35
    }
   },
   {

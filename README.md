@@ -16,7 +16,7 @@
 | `audio/index.json` | каталог озвучки: id фрази → файл, голос, чи це запасний голос |
 | `sources/lt-greek.json` | 120 уроків Language Transfer: тривалість, розмір; лише посилання, без аудіо |
 | `sources/wondergreek4u.json`, `sources/super-easy-greek.json` | епізоди подкастів (пояснення російською; повільна грецька): посилання з RSS, CORS; оновлює Action `sources.yml` щопонеділка (`tools/podcasts.py`) |
-| `sources/media-*.json` | треки з приватного репо `volta-media` (NeoHel A2, SpeakASAP, 50LANGUAGES uk-el, Deltos, Linguatree, «Греческий на слух» А2): лише метадані й шлях `src`; оновлює `tools/media_lists.py` |
+| `sources/media-*.json` | треки з приватного репо `volta-media` (NeoHel A2, SpeakASAP, 50LANGUAGES uk-el, Deltos, Linguatree, «Греческий на слух» А2, уривки з добірки YouTube): лише метадані й шлях `src`; оновлює `tools/media_lists.py` |
 | `audio/samples/` | зразки голосів для вибору |
 | `tools/tts.py` | озвучка |
 | `tools/plan_day.py` | довідка на день для щоденного запуску; `duties` — календар редакції 2 (`program.json` → `calendar`) |

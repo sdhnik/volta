@@ -102,6 +102,8 @@ SETS = [
     # learn-greek-with-katerina-dialogues навмисно не тут: користувач відмовився 22.12.2026 (погана якість запису).
     ("deltos-pes-to-ellinika", "deltos/pes-to-ellinika/index.json", None, "el", "A1–A2",
      "Аудіо до підручника Πες το Ελληνικά A1–A2 (Deltos): студійні діалоги й тексти. lesson — урок підручника; topic — про що трек (без topic: вимова й вправи, у прогулянки не брати)."),
+    ("youtube-a2", "youtube-a2/index.json", None, "el", "A1–A2",
+     "Уривки з добірки YouTube (користувач, 22.12.2026) за темами: step — крок програми; channel — канал; video, start, end — звідки вирізано. walk: false — у прогулянки не ставити: може потребувати екрана чи мати пояснення іншою мовою. Змісту на слух і за розшифровкою ще не перевірено."),
 ]
 
 def main():
@@ -136,6 +138,8 @@ def main():
                 item["lesson"] = deltos_lesson(item["n"])
                 if item["n"] in DELTOS_TOPICS:
                     item["title"] = item["topic"] = DELTOS_TOPICS[item["n"]]
+            if sid == "youtube-a2":
+                item.update({k: t[k] for k in ("n", "step", "channel", "video", "start", "end", "walk") if k in t})
             g = gain_for(loud.get(t["file"]))
             if g:
                 item["gain"] = g

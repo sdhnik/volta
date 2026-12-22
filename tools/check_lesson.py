@@ -247,6 +247,8 @@ def check(path: pathlib.Path, tracks, pods):
                         errors.append(f"{tag}: джерело {retired} прибрано з уроків, постав інше аудіо")
                 elif src not in tracks:
                     errors.append(f"{tag}: трека {src!r} немає в sources/media-*.json")
+                elif tracks[src].get("walk") is False:
+                    errors.append(f"{tag}: {src} не для прогулянки (walk: false у списку), постав інше аудіо")
                 elif abs((t.get("duration") or 0) - (tracks[src].get("duration") or 0)) > 1:
                     warns.append(f"{tag}: тривалість {src} не збігається зі списком")
         if kind == "podcast":
