@@ -14,12 +14,14 @@ id = <епізод>-<am|pm>-<номер>: p1-am-1 (пролог, день 1), e0
   python tools/story.py check  --media ДИР [ID …]       чи є в сценарії все потрібне (зміст не друкує)
 
 --media: тека з volta-media; досить самої story/:
-  git clone --filter=blob:none --sparse https://github.com/sdhnik/volta-media && git -C volta-media sparse-checkout set story
+  git clone --filter=blob:none --sparse https://github.com/sdhnik/volta-media && git -C volta-media sparse-checkout set story neohel-a2/transcripts
 """
+import difflib
 import json
 import pathlib
 import re
 import sys
+import unicodedata
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import cards as cardslib  # noqa: E402
@@ -29,9 +31,13 @@ LESSONS = ROOT / "lessons"
 START = "2026-12-28"
 ID = re.compile(r"^([a-z]+)(\d+)-(am|pm)-(\d+)$")
 HEARD_SHARE = 0.85  # майже дослухана сцена рахується прослуханою
+PARTS = ("explain", "words", "review", "dialogue", "questions", "media", "exam")
 PLACES = ("start", "after_words", "after_text", "after_review", "middle", "end")
 TOTAL_MAX = 45 * 60  # прогулянка зі сценами разом
 TOTAL_MIN = 40 * 60  # коротшою прогулянку теж не робимо
+SHORT = 90  # репліка до чи після запису: якщо її немає, заміна не потрібна
+WORD_LIKE = 0.6
+QUOTE_LIKE = 0.7  # розшифровки машинні, тож цитату звіряємо наближено
 
 
 def read(p, default=None):
@@ -103,7 +109,13 @@ def state(media):
         open_clues += [c for c in all_scenes[i].get("clues", []) if c not in clues and c not in open_clues]
     groups = list(dict.fromkeys(group_of(i) for i in waiting))
     last = max(heard, key=key, default=None)
-    return {"heard": heard, "waiting": waiting, "next_group": groups[0] if groups else None, "groups_ready": groups,
+    needs = {g: {k: list(dict.fromkeys(x for i in waiting if group_of(i) == g for x in (all_scenes[i].get("needs") or {}).get(k, [])))
+                 for k in ("tracks", "words")} for g in groups}
+    found = {}
+    for i in heard:
+        for f in all_scenes[i].get("findings", []):
+            found.setdefault(f["clue"], {"scene": i, "date": heard[i], "src": f["src"]})
+    return {"heard": heard, "waiting": waiting, "needs": needs, "found_in_records": found, "next_group": groups[0] if groups else None, "groups_ready": groups,
             "last_heard": last, "clues_given": clues, "clues_waiting": open_clues,
             "partly_heard": [i for i in waiting if i in seen and seen[i]["heard"] > 30]}
 
@@ -111,7 +123,8 @@ def state(media):
 # ---- урок ----
 def expand(parts):
     """Урок без сцен: замість кожної сцени її instead на старому місці (за номером pN). Решту порядку не чіпає."""
-    out = [p for p in parts if p.get("type") != "story"]
+    out = [{**{k: v for k, v in p.items() if k != "was_bonus"}, **({"bonus": True} if p.get("was_bonus") else {})}
+           for p in parts if p.get("type") != "story"]
     for p in parts:
         for x in p.get("instead", []) if p.get("type") == "story" else []:
             rank = (bool(x.get("bonus")), order_of(x))
@@ -151,14 +164,26 @@ def fillers(parts):
     return [idx for _, idx in sorted(out, key=lambda x: (x[0], -x[1][0]))]
 
 
+def anchor(parts, place):
+    """before:<що> і after:<що>: індекс частини або None. <що> = шлях запису, джерело (speakasap) або тип частини (words)."""
+    src = place.split(":", 1)[1]
+    if src in PARTS:
+        return next((i for i, p in enumerate(parts) if p["type"] == src), None)
+    return next((i for i, p in enumerate(parts) if f'"{src}"' in json.dumps(p.get("media") or {}, ensure_ascii=False)
+                 or (p.get("media") or {}).get("source") == src), None)
+
+
 def place_index(parts, place):
     """Куди вставити сцену (індекс у списку без сцен)."""
+    if place.startswith(("before:", "after:")):
+        i = anchor(parts, place)
+        return None if i is None else i + place.startswith("after:")
     core = next((i for i, p in enumerate(parts) if p.get("bonus")), len(parts))
     diag = [i for i, p in enumerate(parts) if p.get("diagnostic")]
     if diag:
         return core  # діагностика й решта уроку йдуть без сюжету, сцена лише наприкінці
     find = lambda f: next((i + 1 for i, p in enumerate(parts[:core]) if f(p)), None)  # noqa: E731
-    at = {"start": lambda: 0, "end": lambda: core, "middle": lambda: core // 2,
+    at = {"start": lambda: 0, "end": lambda: len(parts) if all("bonus" not in p for p in parts) else core, "middle": lambda: core // 2,
           "after_words": lambda: find(lambda p: p["type"] == "words"),
           "after_review": lambda: find(lambda p: p["type"] == "review"),
           "after_text": lambda: find(lambda p: p["type"] in ("dialogue", "questions"))}[place]()
@@ -166,43 +191,101 @@ def place_index(parts, place):
 
 
 def attach(lesson, group, seconds_of, part_seconds):
-    """Ставить сцени групи в урок. group: [(id, place)]. Повертає (урок, попередження)."""
-    parts = expand(lesson["parts"])
-    pool, warns = fillers(parts), []
+    """Ставить сцени групи в урок. group: [(id, place)]. Повертає (урок, попередження).
+    Якщо серед сцен є фінальна (end), бонуси йдуть перед нею: прогулянку завершує історія."""
+    parts, warns = expand(lesson["parts"]), []
+    # сцена про запис, якого в уроці немає, не має сенсу: вона й наступні чекають у черзі
+    for k, (sid, place) in enumerate(group):
+        if ":" in place and anchor(parts, place) is None:
+            warns.append(f"ПОМИЛКА {sid}: в уроці немає {place.split(':', 1)[1]}; ця сцена й наступні не стали")
+            group = group[:k]
+            break
+    if group and group[-1][1] == "end" and not any(p.get("diagnostic") for p in parts):
+        parts = [{**{k: v for k, v in p.items() if k != "bonus"}, "was_bonus": True} if p.get("bonus") else p for p in parts]
+    anchored = {anchor(parts, place) for _, place in group if ":" in place}
+    pool = [idx for idx in fillers([dict(p, bonus=True) if p.get("was_bonus") else p for p in parts]) if not anchored & set(idx)]
     cost = lambda idx: sum(part_seconds(parts[i], 1) for i in idx)  # noqa: E731
-    total = sum(part_seconds(p, 1) for p in parts)
-    taken = set()
-    plan = []
+    need = {sid: seconds_of(sid) for sid, _ in group}
+    mine = {sid: [] for sid in need}
+    total = sum(part_seconds(p, 1) for p in parts) + sum(need.values())
 
-    def choose():
+    def take(sid):
         # найменш потрібне, після чого прогулянка ще не коротка; якщо такого немає, найкоротше
-        return next((x for x in pool if total - cost(x) >= TOTAL_MIN), None) or min(pool, key=cost)
+        nonlocal total
+        pick = next((x for x in pool if total - cost(x) >= TOTAL_MIN), None) or min(pool, key=cost)
+        pool.remove(pick)
+        mine[sid] += pick
+        total -= cost(pick)
 
+    while need and pool and total > TOTAL_MAX:
+        take(max(need, key=lambda i: need[i] - cost(mine[i])))  # заміну отримує сцена, без якої діра найбільша
+    for sid in need:
+        if need[sid] > SHORT and not mine[sid]:
+            if pool:
+                take(sid)
+            else:
+                warns.append(f"{sid}: немає чим замінити, якщо сцена не озвучиться")
+    taken = {i for m in mine.values() for i in m}
+    plan, last = [], 0
     for n, (sid, place) in enumerate(group, 1):
-        need, mine = seconds_of(sid), []
-        total += need
         at = place_index(parts, place)
-        while pool and (not mine or total > TOTAL_MAX):
-            pick = choose()
-            pool.remove(pick)
-            mine += pick
-            total -= cost(pick)
-        if not mine:
-            warns.append(f"{sid}: немає чим замінити, прогулянка довшає")
-        taken |= set(mine)
-        plan.append((at, n, sid, need, sorted(mine)))
+        if at < last:
+            warns.append(f"{sid}: {place} стоїть раніше за попередню сцену, ставлю після неї")
+            at = last
+        last = at
+        plan.append((at, n, sid, place))
     if total > TOTAL_MAX:
         warns.append(f"разом {total / 60:.0f} хв: скороти сцени, картки й NeoHel не чіпай")
     out = []
     for i in range(len(parts) + 1):
-        for at, n, sid, need, mine in plan:
+        for at, n, sid, place in plan:
             if at == i:
                 title = "Η Σκιά" + (f" · сцена {n}" if len(group) > 1 else "")
-                out.append({"id": f"s{n}", "type": "story", "title": title, "story": {"id": sid, "duration": round(need, 1)},
-                            "instead": [parts[j] for j in mine]})
+                out.append({"id": f"s{n}", "type": "story", "title": title, "story": {"id": sid, "duration": round(need[sid], 1)},
+                            # запис після репліки Міхаліса йде без сигналу й вступу Volta: він уже все сказав
+                            **({"quiet_next": True} if place.startswith("before:") else {}),
+                            "instead": [{**{k: v for k, v in parts[j].items() if k != "was_bonus"}, **({"bonus": True} if parts[j].get("was_bonus") else {})}
+                                        for j in sorted(mine[sid])]})
         if i < len(parts) and i not in taken:
             out.append(parts[i])
     return dict(lesson, parts=out), warns
+
+
+def plain(text):
+    t = unicodedata.normalize("NFD", text.lower())
+    return re.sub(r"[^\w]+", " ", "".join(c for c in t if not unicodedata.combining(c))).strip()
+
+
+def quote_found(quote, text):
+    """Чи звучить фраза в записі: у вікні тієї самої довжини збігається і фраза загалом, і кожне довге слово
+    (інакше «народився в Нікосії» зійшло б за «народився в Піреї»)."""
+    like = lambda a, b: difflib.SequenceMatcher(None, a, b).ratio()  # noqa: E731
+    q, t = plain(quote).split(), plain(text).split()
+    if not q:
+        return False
+    for i in range(max(1, len(t) - len(q) + 1)):
+        window = t[i:i + len(q)]
+        if like(" ".join(q), " ".join(window)) >= QUOTE_LIKE and all(
+                max(like(w, x) for x in t[max(0, i - 1):i + len(q) + 1]) >= WORD_LIKE for w in q if len(w) > 4):
+            return True
+    return False
+
+
+def check_findings(s, media):
+    """Докази із записів: фраза справді має звучати в оригіналі."""
+    out = []
+    for f in s.get("findings", []):
+        if not all(f.get(k) for k in ("clue", "src", "quote", "uk")):
+            out.append(f"findings {f.get('clue')}: потрібні clue, src, quote, uk")
+            continue
+        if f["clue"] not in s.get("clues", []):
+            out.append(f"findings {f['clue']}: додай цей ключ і в clues")
+        t = media / re.sub(r"/cd/(.+)\.mp3$", r"/transcripts/\1.json", f["src"])
+        if t.suffix != ".json" or not t.exists():
+            out.append(f"findings {f['clue']}: немає розшифровки до {f['src']}")
+        elif not quote_found(f["quote"], read(t)["text"]):
+            out.append(f"findings {f['clue']}: такої фрази в {f['src']} не знайдено")
+    return out
 
 
 # ---- перевірка сценарію ----
@@ -212,8 +295,13 @@ def check_scene(sid, s, a):
         out.append(f"id у файлі {s.get('id')!r}")
     if not re.match(r"^\d{4}-\d\d-\d\d$", str(s.get("date", ""))):
         out.append("немає date (день, коли сцена звучатиме)")
-    if s.get("place") not in PLACES:
-        out.append(f"place має бути одним з {', '.join(PLACES)}")
+    if s.get("place") not in PLACES and not re.match(r"^(before|after):[\w./-]+$", str(s.get("place"))):
+        out.append(f"place має бути одним з {', '.join(PLACES)} або before:/after:<запис>")
+    record = "/" in str(s.get("place"))
+    if record and s["place"].startswith("before:") and not s.get("task"):
+        out.append("перед записом потрібен task: що в ньому шукати")
+    if record and s["place"].split(":", 1)[1] not in (s.get("needs") or {}).get("tracks", []):
+        out.append("запис із place має бути і в needs.tracks")
     if not isinstance(s.get("clues"), list) or not isinstance(s.get("facts"), list):
         out.append("clues і facts мають бути списками (можна порожніми)")
     if not a:
@@ -252,7 +340,7 @@ def main():
             write(media / "story" / "heard.json", {"heard": st["heard"]})
         # у вивід лише id: ключі доказів — у state.json
         print(json.dumps({k: st[k] for k in ("next_group", "waiting", "last_heard", "partly_heard")}
-                         | {"write_new": len(st["groups_ready"]) < 1, "clues_waiting": len(st["clues_waiting"])}, ensure_ascii=False, indent=1))
+                         | {"needs": dict(list(st["needs"].items())[:2]), "write_new": len(st["groups_ready"]) < 1, "clues_waiting": len(st["clues_waiting"])}, ensure_ascii=False, indent=1))
     elif cmd in ("attach", "detach"):
         date, slot = args[:2]
         f = LESSONS / date / f"{slot}.json"
@@ -293,7 +381,7 @@ def main():
         for i, s in scenes(media).items():
             if args and i not in args:
                 continue
-            errors = check_scene(i, s, audio(media, i))
+            errors = check_scene(i, s, audio(media, i)) + check_findings(s, media)
             print(i, "добре" if not errors else "")
             for e in errors:
                 print("  ПОМИЛКА", e)

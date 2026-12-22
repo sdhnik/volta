@@ -50,3 +50,15 @@ assert.deepEqual(p.asks.map((a) => a.check), [undefined]);
 store.set('volta.walk.2026-12-29-am', JSON.stringify({ parts: { s1: { status: 'done', story: 'p1-pm-1' }, s2: { status: 'partial', story: 'p1-pm-2' } } }));
 store.set('volta.walk.2026-12-28-am', JSON.stringify({ parts: { s1: { status: 'done', story: 'p1-am-1' } } }));
 assert.deepEqual(groupHeard(heardHere()).map((g) => [g.name, g.scenes.length]), [['Пролог 1 · ранок', 1], ['Пролог 1 · вечір', 1]]);
+
+// репліка перед записом: запис без вступу й сигналу, із завданням на екрані; якщо репліки немає, запис звичайний
+const rec = { id: 'p2', type: 'media', title: 'x', intro: 'Слухай', media: { src: 'b.mp3', duration: 60 } };
+const short = { id: 's2', type: 'story', title: 'Η Σκιά', story: { id: 'p1-am-2', duration: 20 }, quiet_next: true, instead: [] };
+const duo = { parts: [swap, short, rec] };
+const led = await resolveStory(duo, null, async () => ({ ...scene, id: 'p1-am-2', task: 'Де він живе?' }));
+assert.deepEqual([led.parts[2].find, led.parts[2].intro, led.parts[2].quiet], ['Де він живе?', undefined, true]);
+assert.ok(!(await buildPlaylist(led, {}, null))[2].segs.some((x) => x.role === 'chime' || x.role === 'intro'));
+const bare = await resolveStory(duo, null, async () => null);
+assert.deepEqual(bare.parts.map((x) => [x.id, x.intro]), [['p8', undefined], ['p2', 'Слухай']]);
+// коротка репліка, якої не було на старті, посеред прогулянки не з'являється
+assert.equal((await resolveStory(duo, bare, async () => scene)).parts.length, 2);

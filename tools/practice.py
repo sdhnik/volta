@@ -33,6 +33,7 @@ import plan_day  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAPS = [0, 1, 3, 7, 14]
 MAX_ACTIVE, MAX_PER_WALK, HARD_DAYS, DONE_OK = 3, 2, 3, 3
+NEW_IN_STORY = 3  # стільки нових слів дня мають ожити в сценах після карток (бажано 3–4)
 CALM_DAYS = 3
 STORY_YEARS = 61
 SLOTS = {"am": 0, "pm": 1}
@@ -274,7 +275,7 @@ def cues_of(scene):
     if cues is None:
         cues = [{"kind": "question", "key": s[1], "level": s[2]} if s[0] == "Q" else s[1]
                 for s in scene.get("steps", []) if s and s[0] in ("Q", "cue")]
-    return [c for c in cues if c.get("kind") in ("question", "recall")]
+    return [c for c in cues if c.get("kind") in ("question", "recall", "find")]
 
 
 def check(scenes, b):
@@ -299,7 +300,7 @@ def check(scenes, b):
                 elif c.get("level") != levels[c["key"]]:
                     warns.append(f"{sid}: запитання {i + 1} ({c['key']}): рівень {c.get('level')}, за історією {levels[c['key']]}")
                 here += c.get("level") == 1
-            else:
+            elif c["kind"] == "recall":
                 tries[c["el"]] = tries.get(c["el"], 0) + 1
                 w = due.get(c["el"])
                 if w and (c.get("hint") != w["hint"] or c.get("dir") != w["dir"]) and tries[c["el"]] == 1:
@@ -307,6 +308,16 @@ def check(scenes, b):
         if here > b["limits"]["level1_per_scene"]:
             errors.append(f"{sid}: запитань рівня 1 — {here}, можна 2 на сцену")
         first += here
+    new = b.get("vocabulary", {}).get("new_today", [])
+    if new:
+        used = {w for s in scenes for w in s.get("words", [])}
+        for s in scenes:
+            if s.get("place") == "start" and s.get("words") and b["slot"] == "am":
+                errors.append(f"{s.get('id')}: нові слова дня звучать до карток")
+        if used - set(new):
+            errors.append(f"words: {', '.join(sorted(used - set(new)))} немає серед нових слів дня")
+        if b["slot"] == "am" and len(used & set(new)) < min(NEW_IN_STORY, len(new)):
+            warns.append(f"нових слів дня у сценах {len(used & set(new))}, треба 3–4: {'; '.join(new)}")
     if first > b["limits"]["level1_per_walk"]:
         errors.append(f"запитань рівня 1 на прогулянку {first}, можна 3")
     for el, w in due.items():

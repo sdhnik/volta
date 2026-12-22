@@ -202,7 +202,7 @@ export function examResults(w, lesson) {
 // Не картки: з них tools/practice.py рахує складність цілих конструкцій і спроби пригадати важкі слова.
 // check є лише після перевірки: саме прослуховування нічого не доводить.
 export function askItems(part) {
-  if (part.type === 'story') return (part.scene?.cues || []).map((c, i) => ({ ...c, i })).filter((c) => c.kind === 'question' || c.kind === 'recall');
+  if (part.type === 'story') return (part.scene?.cues || []).map((c, i) => ({ ...c, i })).filter((c) => ['question', 'recall', 'find'].includes(c.kind));
   if (part.type === 'questions') return (part.items || []).map((q, i) => ({ i, kind: 'question', el: q.el, uk: q.uk, open: q.open })).filter((q) => !q.open);
   return [];
 }

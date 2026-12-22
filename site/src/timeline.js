@@ -61,7 +61,7 @@ async function clip(ctx, audioIndex, voice, speed, text, base) {
 export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) {
   const segs = [];
   const base = { part: pi, item: -1 };
-  if (pi > 0) segs.push({ ...base, kind: 'cue', role: 'chime', ...UI.chime });
+  if (pi > 0 && part.type !== 'story' && !part.quiet) segs.push({ ...base, kind: 'cue', role: 'chime', ...UI.chime });
   if (part.intro) {
     segs.push(...(await clip(ctx, audioIndex, 'uk', 'normal', part.intro, { ...base, role: 'intro' })));
     segs.push(...gaps(PAUSE.afterIntro, base));

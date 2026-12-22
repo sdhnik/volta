@@ -1,7 +1,7 @@
 // Серіал «Η Σκιά»: сцени живуть лише в приватному volta-media (story/audio/).
 // Публічний урок знає тільки id сцени: { type: 'story', story: { id, duration }, instead: [звичайні частини] }.
 // Опис сцени story/audio/<id>.json: { id, ok, file, duration, title?, cues: [{ start, end, answer_start, answer_end,
-//   kind: question|recall|choice, key, level, el, uk, answer, dir, hint }] }.
+//   kind: question|recall|find|choice (find: що почув у записі), key, level, el, uk, answer, dir, hint }] }.
 // Якщо сцени немає (не озвучена, ok не true, немає токена чи мережі), замість неї грають частини instead.
 
 import { isCached, mediaUrl } from './offline.js';
@@ -50,29 +50,38 @@ export async function loadScene(id) {
 // щоб індекси прогресу збігалися.
 export async function resolveStory(lesson, started = null, load = loadScene) {
   if (!lesson?.parts?.some((p) => p.type === 'story')) return lesson;
-  const known = (id) => started?.parts?.some((x) => (x.type === 'story' && x.story?.id === id && x.scene) || x.instead_of === id);
+  const known = (id) => started?.parts?.some((x) => (x.type === 'story' && x.story?.id === id && x.scene) || x.instead_of === id) || started?.missing?.includes(id);
   // описи беремо разом: з поганою мережею чекаємо один тайм-аут, а не по одному на сцену
   const wanted = [...new Set(lesson.parts.filter((p) => p.type === 'story').map((p) => p.story.id))].filter((id) => !known(id));
   const loaded = new Map(await Promise.all(wanted.map(async (id) => [id, await load(id)])));
   const parts = [];
+  const missing = []; // коротких реплік немає чим замінювати: запам'ятовуємо, щоб посеред прогулянки вони не з'явилися
+  let lead = null; // репліка перед записом: запис іде одразу за нею, без вступу Volta, а на екрані видно завдання
   for (const p of lesson.parts) {
     if (p.type !== 'story') {
-      parts.push(p);
+      if (lead) {
+        const { intro, ...rest } = p;
+        parts.push({ ...rest, quiet: true, ...(lead.task ? { find: lead.task } : {}) });
+      } else parts.push(p);
+      lead = null;
       continue;
     }
     const { instead = [], ...rest } = p;
     const swap = () => parts.push(...instead.map(({ bonus, ...x }) => ({ ...x, ...(p.bonus ? { bonus: true } : {}), instead_of: p.story.id })));
     const before = started?.parts?.find((x) => x.type === 'story' && x.story?.id === p.story.id);
-    if (before?.scene) parts.push({ ...rest, scene: before.scene });
-    else if (started?.parts?.some((x) => x.instead_of === p.story.id)) swap();
+    let scene = before?.scene;
+    if (scene) parts.push({ ...rest, scene });
+    else if (known(p.story.id)) swap();
     else {
-      const scene = loaded.get(p.story.id);
+      scene = loaded.get(p.story.id);
       if (scene) parts.push({ ...rest, scene });
       else swap();
     }
+    if (!scene && !instead.length) missing.push(p.story.id);
+    lead = scene && p.quiet_next ? scene : null;
   }
   await tick();
-  return { ...lesson, parts };
+  return { ...lesson, parts, ...(missing.length ? { missing } : {}) };
 }
 
 // ---- запитання всередині сцени ----
@@ -95,7 +104,7 @@ export function cuesPassed(scene, t) {
   return n;
 }
 // Запитання, у яких є що оцінювати (вибір версії правильної відповіді не має)
-export const asked = (cue) => cue.kind === 'question' || cue.kind === 'recall';
+export const asked = (cue) => ['question', 'recall', 'find'].includes(cue.kind);
 export const cueText = (c) => (c.kind === 'recall' && c.dir === 'el-uk' ? { ask: c.el, reply: c.uk } : c.kind === 'recall' ? { ask: c.uk, reply: c.el } : { ask: c.el || c.uk, reply: c.answer || c.uk });
 
 // ---- прослухані епізоди ----

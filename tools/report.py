@@ -191,6 +191,9 @@ def story_section(walks, until):
     for lv, name in ((1, "запитання, знайомство"), (2, "запитання, закріплення"), (3, "запитання, перевірка")):
         r = [practice.is_hard(a) for a in q if a.get("level") == lv]
         out.append(f"| {name} | {share(r)} | {r.count(None)} |")
+    r = [practice.is_hard(a) for _, a in story if a["kind"] == "find"]
+    if r:
+        out.append(f"| почуте в записі | {share(r)} | {r.count(None)} |")
     for hint in (3, 2, 1, 0):
         r = [practice.is_hard(a) for a in rec if a.get("hint") == hint]
         if r:

@@ -128,7 +128,7 @@ export function StoryStage({ part }) {
   const { ask, reply } = cueText(cue);
   return (
     <div class="stage">
-      <span class="lbl">{waiting ? 'Відповідай уголос' : shown ? 'Повтори вголос' : 'Слухай запитання'}</span>
+      <span class="lbl">{waiting ? 'Відповідай уголос' : shown ? (cue.kind === 'find' ? 'Було в записі' : 'Повтори вголос') : 'Слухай запитання'}</span>
       <span class="el say" style="color:#FFFFFF">{ask}</span>
       {asked(cue) && <Down size={20} color="#6A6A6A" />}
       {asked(cue) && <span class={`el${shown ? '' : ' hidden'}`} style="font-size:20px">{shown ? reply : '…'}</span>}
@@ -267,6 +267,12 @@ function AboutPodcast({ part }) {
         <span style="font-size:16px;font-weight:700">{e.title || part.title}</span>
         {part.why && <span class="small">{part.why}</span>}
       </div>
+      {part.find && (
+        <div class="box">
+          <span style="font-size:16px;font-weight:700">Завдання Міхаліса</span>
+          <span class="small">{part.find}</span>
+        </div>
+      )}
       <div class="small" style="display:flex;align-items:center;gap:8px;margin:0 4px">
         <Check size={14} color="#B5B5B5" />
         {part.type === 'media' ? 'Аудіо з приватного сховища volta-media, на телефоні лише на сьогодні' : 'Аудіо з сервера подкасту, у Volta лише посилання'}

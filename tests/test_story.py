@@ -104,6 +104,15 @@ class Facts(unittest.TestCase):
         self.assertIn("last:2026-12-24-pm", ids)
         self.assertIn("missed:2026-12-28:1", ids)  # 25 грудня свято, 26–27 вихідні
 
+    def test_new_words_live_in_scenes_after_cards(self):
+        b = {"date": "2026-12-28", "slot": "am", "facts": [], "constructions": [], "vocabulary": {"new_today": ["α", "β", "γ", "δ"]},
+             "hard_words": {"today": []}, "limits": {"level1_per_scene": 2, "level1_per_walk": 3}}
+        s = {"id": "p1-am-2", "date": "2026-12-28", "place": "after:words", "words": ["α", "β", "γ"]}
+        self.assertEqual(practice.check([s], b), ([], []))
+        self.assertTrue(practice.check([dict(s, words=["α"])], b)[1])
+        self.assertTrue(practice.check([dict(s, place="start")], b)[0])
+        self.assertTrue(practice.check([dict(s, words=["α", "β", "ω"])], b)[0])
+
     def test_check_rejects_unknown_fact_and_wrong_date(self):
         b = {"date": "2026-12-28", "facts": [{"id": "walks:3"}], "constructions": [{"key": "name", "level": 1}],
              "hard_words": {"today": []}, "limits": {"level1_per_scene": 2, "level1_per_walk": 3}}
@@ -192,7 +201,35 @@ class Attach(unittest.TestCase):
         self.assertEqual(check_lesson.check_story(p), [])
         self.assertTrue(check_lesson.check_story(dict(p, title="Η Σκιά: хто винен")))
         self.assertTrue(check_lesson.check_story(dict(p, intro="підказка")))
-        self.assertTrue(check_lesson.check_story(dict(p, instead=[])))
+        self.assertEqual(check_lesson.check_story(dict(p, instead=[])), [])  # коротка репліка може просто випасти
+        self.assertTrue(check_lesson.check_story(dict(p, instead=[], story={"id": "p1-am-1", "duration": 300})))
+
+    def test_records_as_evidence(self):
+        base = self.lesson("am")
+        src = next(p["media"]["src"] for p in base["parts"] if (p.get("media") or {}).get("source") == "neohel" and p["media"].get("src"))
+        group = [("e01-am-1", "start"), ("e01-am-2", f"before:{src}"), ("e01-am-3", f"after:{src}"), ("e01-am-4", "after:words"), ("e01-am-5", "end")]
+        secs = {"e01-am-1": 200, "e01-am-2": 20, "e01-am-3": 40, "e01-am-4": 30, "e01-am-5": 200}
+        got, warns = story.attach(base, group, secs.get, check_lesson.part_seconds)
+        self.assertEqual(warns, [])
+        ids = [p["story"]["id"] if p["type"] == "story" else p["id"] for p in got["parts"]]
+        at = ids.index("e01-am-2")
+        self.assertEqual(got["parts"][at + 1]["media"]["src"], src)
+        self.assertTrue(got["parts"][at]["quiet_next"])
+        self.assertEqual(ids[at + 2], "e01-am-3")
+        self.assertEqual((ids[0], ids[-1]), ("e01-am-1", "e01-am-5"))  # історія на початку й у кінці, бонус раніше
+        self.assertFalse(any(p.get("bonus") for p in got["parts"]))
+        self.assertLessEqual(sum(check_lesson.part_seconds(p, 1) for p in got["parts"]), story.TOTAL_MAX)
+        self.assertEqual(story.expand(got["parts"]), base["parts"])
+        self.assertEqual(story.attach(got, group, secs.get, check_lesson.part_seconds)[0], got)
+        got, warns = story.attach(base, [("e01-am-1", "start"), ("e01-am-2", "before:neohel-a2/cd/999.mp3"), ("e01-am-3", "end")], lambda i: 60, check_lesson.part_seconds)
+        self.assertEqual([p["story"]["id"] for p in got["parts"] if p["type"] == "story"], ["e01-am-1"])
+        self.assertIn("ПОМИЛКА", warns[0])
+
+    def test_quote_must_sound_in_record(self):
+        text = "Μένω στο κέντρο του Πειρεά, στην Οδόττσα-Μαδού 5. Είμαι θεολόγος"
+        self.assertTrue(story.quote_found("Μένω στο κέντρο του Πειραιά", text))
+        self.assertFalse(story.quote_found("Μένω στο κέντρο της Λευκωσίας", text))
+        self.assertFalse(story.quote_found("Μένω στη Λευκωσία με τη μητέρα μου", text))
 
 
 class Player(unittest.TestCase):

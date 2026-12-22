@@ -306,12 +306,12 @@ def check_story(p):
         out.append(f"story.id має бути як p1-am-1 чи e01-pm-2: {s.get('id')!r}")
     if not s.get("duration"):
         out.append("немає story.duration")
-    extra = (set(p) - {"id", "type", "title", "story", "instead", "bonus"}) | (set(s) - {"id", "duration"})
+    extra = (set(p) - {"id", "type", "title", "story", "instead", "bonus", "quiet_next"}) | (set(s) - {"id", "duration"})
     if extra:
         out.append(f"зайві поля {sorted(extra)}: подробиці сцени лише у приватному volta-media")
     if not re.fullmatch(r"Η Σκιά( · сцена \d+)?", p.get("title", "")):
         out.append("title лише «Η Σκιά» або «Η Σκιά · сцена N»: назви сцен можуть бути спойлером")
-    if not p.get("instead"):
+    if not p.get("instead") and s.get("duration", 0) > 90:
         out.append("немає instead: без нього прогулянка лишиться з діркою, якщо сцена не озвучиться")
     if any(x.get("type") == "story" for x in p.get("instead", [])):
         out.append("в instead лише звичайні частини")
