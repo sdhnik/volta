@@ -47,14 +47,14 @@
     "learn-greek-with-katerina-dialogues/001 - Understand Greek Faster! Real Greek Dialogues for beginners.mp3",
     "learn-greek-with-katerina-dialogues/002 - HOW GREEKS REALLY TALK A Friendly Conversation in Greek 2 @learngreekwithkaterina.mp3"
    ],
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 174
   },
   {
    "id": "p7",
    "type": "media",
    "media": "speakasap/lesson1_part2.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -262,5 +262,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-22 · 2a6b3b2",
- "saved": "2026-12-22T07:55:54.004Z"
+ "saved": "2026-12-22T07:58:48.255Z"
 }
