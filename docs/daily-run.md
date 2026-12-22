@@ -207,7 +207,7 @@ review «Слова дня ще раз» (нові слова ранку, бон
 (`check_lesson` їх не пропускає). `subtitle`: «YouTube · <channel>». `intro` пиши за `about` і розшифровкою
 (приватна: `gh api repos/sdhnik/volta-media/contents/youtube-a2/transcripts/<імʼя файлу>.json -H "Accept: application/vnd.github.raw"`,
 у `volta` не копіюй); якщо їх немає, кажи лише те, що видно з `title`. Перед розповіддю одного мовця (Modern Greek Study, Do You Speak Greek?)
-в `intro` дай 1–2 речення змісту. Канал Learn Greek with Katerina тут — інша Катерина, не та, від якої користувач відмовився.
+в `intro` дай 1–2 речення змісту. Два записи каналу Learn Greek with Katerina (n 9 і 54) користувач дозволив окремо 22 грудня; видалені діалоги цього каналу не повертай.
 
 **«Греческий во сне» (`source: "greek-vo-sne"`)** — 19 побутових діалогів A2 (банк, пошта, лікар, квартира…) з перекладом
 російською. Бери з `sources/media-greek-vo-sne-a2.json` записи, де `steps` містить поточний крок: спершу ті, де він перший,
