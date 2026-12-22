@@ -255,6 +255,9 @@ def main():
             return
         if date < START:
             sys.exit(f"до {START} уроки звичайні: сцен не ставимо")
+        if any(p["date"] == date and p.get("slot") == slot and p.get("started") for p in cardslib.load_progress()):
+            print(f"{date} {slot}: прогулянку вже почато, урок не змінюю")
+            return
         st, all_scenes = state(media), scenes(media)
         group = st["next_group"]
         if "--draft" in args and slot == "pm":

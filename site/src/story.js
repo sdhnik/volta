@@ -50,6 +50,10 @@ export async function loadScene(id) {
 // щоб індекси прогресу збігалися.
 export async function resolveStory(lesson, started = null, load = loadScene) {
   if (!lesson?.parts?.some((p) => p.type === 'story')) return lesson;
+  const known = (id) => started?.parts?.some((x) => (x.type === 'story' && x.story?.id === id && x.scene) || x.instead_of === id);
+  // описи беремо разом: з поганою мережею чекаємо один тайм-аут, а не по одному на сцену
+  const wanted = [...new Set(lesson.parts.filter((p) => p.type === 'story').map((p) => p.story.id))].filter((id) => !known(id));
+  const loaded = new Map(await Promise.all(wanted.map(async (id) => [id, await load(id)])));
   const parts = [];
   for (const p of lesson.parts) {
     if (p.type !== 'story') {
@@ -62,7 +66,7 @@ export async function resolveStory(lesson, started = null, load = loadScene) {
     if (before?.scene) parts.push({ ...rest, scene: before.scene });
     else if (started?.parts?.some((x) => x.instead_of === p.story.id)) swap();
     else {
-      const scene = await load(p.story.id);
+      const scene = loaded.get(p.story.id);
       if (scene) parts.push({ ...rest, scene });
       else swap();
     }
