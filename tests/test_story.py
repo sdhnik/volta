@@ -176,6 +176,17 @@ class Attach(unittest.TestCase):
         self.assertGreater(types.index("story"), 1)
         self.assertTrue(all(p.get("bonus") for p in got["parts"][types.index("story") + 1:]))
 
+    def test_other_ids_keep_place(self):
+        base = self.lesson("am")
+        base["parts"].insert(1, {"id": "d1", "type": "questions", "title": "x", "items": []})
+        self.assertEqual([p["id"] for p in story.expand(base["parts"])], [p["id"] for p in base["parts"]])
+        got, _ = story.attach(base, [("e01-am-1", "start")], lambda i: 300, check_lesson.part_seconds)
+        self.assertEqual([p["id"] for p in story.expand(got["parts"])], [p["id"] for p in base["parts"]])
+
+    def test_short_scenes_do_not_shorten_walk(self):
+        got, _ = story.attach(self.lesson("pm"), [("e01-pm-1", "start"), ("e01-pm-2", "end")], lambda i: 120, check_lesson.part_seconds)
+        self.assertGreaterEqual(sum(check_lesson.part_seconds(p, 1) for p in got["parts"]), story.TOTAL_MIN - 60)
+
     def test_public_lesson_has_no_details(self):
         p = {"id": "s1", "type": "story", "title": "Η Σκιά", "story": {"id": "p1-am-1", "duration": 9}, "instead": [{"type": "media"}]}
         self.assertEqual(check_lesson.check_story(p), [])

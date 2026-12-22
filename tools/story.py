@@ -31,6 +31,7 @@ ID = re.compile(r"^([a-z]+)(\d+)-(am|pm)-(\d+)$")
 HEARD_SHARE = 0.85  # майже дослухана сцена рахується прослуханою
 PLACES = ("start", "after_words", "after_text", "after_review", "middle", "end")
 TOTAL_MAX = 45 * 60  # прогулянка зі сценами разом
+TOTAL_MIN = 40 * 60  # коротшою прогулянку теж не робимо
 
 
 def read(p, default=None):
@@ -109,14 +110,16 @@ def state(media):
 
 # ---- урок ----
 def expand(parts):
-    """Урок без сцен: замість кожної сцени її instead на старому місці."""
-    out = []
+    """Урок без сцен: замість кожної сцени її instead на старому місці (за номером pN). Решту порядку не чіпає."""
+    out = [p for p in parts if p.get("type") != "story"]
     for p in parts:
-        if p.get("type") == "story":
-            out += [{k: v for k, v in x.items() if k != "was"} for x in p.get("instead", [])]
-        else:
-            out.append(p)
-    return sorted(out, key=lambda p: (bool(p.get("bonus")), order_of(p)))
+        for x in p.get("instead", []) if p.get("type") == "story" else []:
+            rank = (bool(x.get("bonus")), order_of(x))
+            at = next((i for i, y in enumerate(out) if order_of(y) < 999 and (bool(y.get("bonus")), order_of(y)) > rank), len(out))
+            if at == len(out) and not x.get("bonus"):
+                at = next((i for i, y in enumerate(out) if y.get("bonus")), len(out))
+            out.insert(at, {k: v for k, v in x.items() if k != "was"})
+    return out
 
 
 def order_of(p):
@@ -170,12 +173,18 @@ def attach(lesson, group, seconds_of, part_seconds):
     total = sum(part_seconds(p, 1) for p in parts)
     taken = set()
     plan = []
+
+    def choose():
+        # найменш потрібне, після чого прогулянка ще не коротка; якщо такого немає, найкоротше
+        return next((x for x in pool if total - cost(x) >= TOTAL_MIN), None) or min(pool, key=cost)
+
     for n, (sid, place) in enumerate(group, 1):
         need, mine = seconds_of(sid), []
         total += need
         at = place_index(parts, place)
         while pool and (not mine or total > TOTAL_MAX):
-            pick = pool.pop(0)
+            pick = choose()
+            pool.remove(pick)
             mine += pick
             total -= cost(pick)
         if not mine:
