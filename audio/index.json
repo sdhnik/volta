@@ -414,11 +414,11 @@
   "duration": 3.72
  },
  "19455f05a3ce1389": {
-  "file": "a023dc0ec69fcce8.mp3",
-  "voice": "google:el",
-  "rate": "normal",
-  "fallback": true,
-  "duration": 3.5
+  "file": "19455f05a3ce1389.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 4.03
  },
  "1949bea20cb80c6d": {
   "file": "1949bea20cb80c6d.mp3",
