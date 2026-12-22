@@ -185,6 +185,13 @@ class Attach(unittest.TestCase):
         self.assertGreater(types.index("story"), 1)
         self.assertTrue(all(p.get("bonus") for p in got["parts"][types.index("story") + 1:]))
 
+    def test_record_tasks_wait_out_diagnostic(self):
+        base = self.lesson("pm")
+        base["parts"].insert(1, {"id": "d1", "type": "questions", "title": "Діагностика", "diagnostic": 1, "items": []})
+        got, warns = story.attach(base, [("p3-am-1", "start"), ("p3-am-2", "before:questions")], lambda i: 60, check_lesson.part_seconds)
+        self.assertEqual(got["parts"], base["parts"])
+        self.assertTrue(warns)
+
     def test_other_ids_keep_place(self):
         base = self.lesson("am")
         base["parts"].insert(1, {"id": "d1", "type": "questions", "title": "x", "items": []})

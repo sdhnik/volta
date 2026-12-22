@@ -198,6 +198,9 @@ def attach(lesson, group, seconds_of, part_seconds):
     """Ставить сцени групи в урок. group: [(id, place)]. Повертає (урок, попередження).
     Якщо серед сцен є фінальна (end), бонуси йдуть перед нею: прогулянку завершує історія."""
     parts, warns = expand(lesson["parts"]), []
+    # у день діагностики йде лише група з однієї фінальної сцени: завдання до записів змішали б сюжет із перевіркою
+    if any(p.get("diagnostic") for p in parts) and any(":" in place for _, place in group):
+        return dict(lesson, parts=parts), ["діагностика: ця група має завдання до записів, вона чекає наступної прогулянки"]
     # сцена про запис, якого в уроці немає, не має сенсу: вона й наступні чекають у черзі
     for k, (sid, place) in enumerate(group):
         if ":" in place and anchor(parts, place) is None:
