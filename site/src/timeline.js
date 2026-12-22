@@ -146,7 +146,7 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
   } else if (part.type === 'story') {
     // сцена серіалу: один зведений файл з volta-media; part.scene підставляє story.js
     const s = part.scene;
-    segs.push({ ...base, kind: 'clip', role: 'story', src: s ? mediaUrl(`story/audio/${s.file}`) : null, dur: s?.duration || part.story?.duration || 300, external: true });
+    segs.push({ ...base, kind: 'clip', role: 'story', src: s ? mediaUrl(s.file.includes('/') ? s.file : `story/audio/${s.file}`) : null, dur: s?.duration || part.story?.duration || 300, external: true });
   } else if (part.type === 'podcast') {
     const e = part.podcast || {};
     segs.push({ ...base, kind: 'clip', role: 'podcast', src: e.url || null, dur: e.duration || 300, external: true, gain: e.gain || 1 });

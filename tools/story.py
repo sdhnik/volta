@@ -74,7 +74,8 @@ def scenes(media):
 
 def audio(media, sid):
     a = read(media / "story" / "audio" / f"{sid}.json")
-    return a if a and a.get("ok") and a.get("duration") and (media / "story" / "audio" / str(a.get("file"))).exists() else None
+    # file — шлях від кореня volta-media або лише ім'я
+    return a if a and a.get("ok") and a.get("duration") and (media / "story" / "audio" / pathlib.PurePath(str(a.get("file"))).name).exists() else None
 
 
 def seconds(media, sid, script):

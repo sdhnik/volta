@@ -269,7 +269,12 @@ def brief(date, slot):
 
 
 def cues_of(scene):
-    return [c for c in scene.get("cues", []) if c.get("kind") in ("question", "recall")]
+    """Запитання сцени: з готового опису звуку (cues) або зі сценарію (кроки ["Q", ключ, рівень] і ["cue", {…}])."""
+    cues = scene.get("cues")
+    if cues is None:
+        cues = [{"kind": "question", "key": s[1], "level": s[2]} if s[0] == "Q" else s[1]
+                for s in scene.get("steps", []) if s and s[0] in ("Q", "cue")]
+    return [c for c in cues if c.get("kind") in ("question", "recall")]
 
 
 def check(scenes, b):

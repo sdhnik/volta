@@ -9,7 +9,8 @@ import { getGh } from './sync.js';
 import { allWalks } from './store.js';
 
 const ID = /^[a-z0-9-]+$/;
-export const sceneAudio = (scene) => mediaUrl(`story/audio/${scene.file}`);
+// file — шлях від кореня volta-media або лише ім'я
+export const sceneAudio = (scene) => mediaUrl(scene.file.includes('/') ? scene.file : `story/audio/${scene.file}`);
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 async function privateJson(path) {
@@ -91,7 +92,7 @@ export function cuesPassed(scene, t) {
 }
 // Запитання, у яких є що оцінювати (вибір версії правильної відповіді не має)
 export const asked = (cue) => cue.kind === 'question' || cue.kind === 'recall';
-export const cueText = (c) => (c.kind === 'recall' && c.dir === 'el-uk' ? { ask: c.el, reply: c.uk } : c.kind === 'recall' ? { ask: c.uk, reply: c.el } : { ask: c.el, reply: c.answer || c.uk });
+export const cueText = (c) => (c.kind === 'recall' && c.dir === 'el-uk' ? { ask: c.el, reply: c.uk } : c.kind === 'recall' ? { ask: c.uk, reply: c.el } : { ask: c.el || c.uk, reply: c.answer || c.uk });
 
 // ---- прослухані епізоди ----
 // Показуємо лише те, що вже звучало: ні кількості, ні назв майбутніх сцен застосунок не знає.

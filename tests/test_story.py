@@ -109,6 +109,8 @@ class Facts(unittest.TestCase):
              "hard_words": {"today": []}, "limits": {"level1_per_scene": 2, "level1_per_walk": 3}}
         good = {"id": "p1-am-1", "date": "2026-12-28", "facts": ["walks:3"], "cues": [ask(level=1)]}
         self.assertEqual(practice.check([good], b), ([], []))
+        steps = {"id": "p1-am-1", "date": "2026-12-28", "facts": [], "steps": [["n", "x"], ["Q", "name", 2], ["cue", {"kind": "choice"}]]}
+        self.assertEqual(len(practice.check([steps], b)[1]), 1)  # рівень не збігається з історією
         self.assertEqual(len(practice.check([dict(good, facts=["walks:9"], date="2026-12-29")], b)[0]), 2)
 
     def test_story_date(self):

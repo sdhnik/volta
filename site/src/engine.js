@@ -445,7 +445,7 @@ class Engine {
     const now = performance.now();
     if (now - this.lastTick > 250) {
       // скільки реально прослухано в частині
-      if (this.playing && this.lastTick && this.part) {
+      if (this.playing && this.lastTick && this.part && !this.noWrite) {
         this.heard = (this.heard || 0) + Math.min(1, (now - this.lastTick) / 1000);
       }
       this.lastTick = now;
