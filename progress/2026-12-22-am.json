@@ -5,7 +5,7 @@
  "title": "У поліції: шедоуінг",
  "started": "2026-12-22T07:46:22.518Z",
  "finished": "2026-12-22T08:20:41.183Z",
- "ended": null,
+ "ended": "2026-12-22T08:31:16.994Z",
  "checked": null,
  "parts": [
   {
@@ -110,8 +110,8 @@
    "type": "podcast",
    "bonus": true,
    "podcast": "super-easy-greek:39",
-   "status": "partial",
-   "heard": 271
+   "status": "done",
+   "heard": 304
   }
  ],
  "items": [
@@ -262,5 +262,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-22 · 2a6b3b2",
- "saved": "2026-12-22T08:30:46.163Z"
+ "saved": "2026-12-22T08:31:17.049Z"
 }
