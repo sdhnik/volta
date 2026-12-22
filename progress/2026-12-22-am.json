@@ -1,0 +1,121 @@
+{
+ "date": "2026-12-22",
+ "slot": "am",
+ "lesson": "2026-12-22",
+ "title": "У поліції: шедоуінг",
+ "started": "2026-12-22T07:46:22.518Z",
+ "finished": null,
+ "ended": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "explain",
+   "status": "partial",
+   "heard": 0
+  },
+  {
+   "id": "p2",
+   "type": "media",
+   "media": "neohel-a2/cd/1.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p3",
+   "type": "words",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p5",
+   "type": "media",
+   "media": "neohel-a2/cd/3.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p6",
+   "type": "media",
+   "media": [
+    "learn-greek-with-katerina-dialogues/001 - Understand Greek Faster! Real Greek Dialogues for beginners.mp3",
+    "learn-greek-with-katerina-dialogues/002 - HOW GREEKS REALLY TALK A Friendly Conversation in Greek 2 @learngreekwithkaterina.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p7",
+   "type": "media",
+   "media": "speakasap/lesson1_part2.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p8",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL005.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p9",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/5.mp3",
+    "neohel-a2/cd/8.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p10",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/9.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p11",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL006.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p12",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "wondergreek4u:14",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p13",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p14",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:39",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [],
+ "device": "ht38vl6e",
+ "app": "2026-12-22 · 2a6b3b2",
+ "saved": "2026-12-22T07:46:24.307Z"
+}
