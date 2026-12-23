@@ -4,7 +4,7 @@
  "lesson": "2026-12-23",
  "title": "У поліції: повторення",
  "started": "2026-12-23T17:40:47.866Z",
- "finished": null,
+ "finished": "2026-12-23T18:32:00.115Z",
  "ended": null,
  "checked": null,
  "parts": [
@@ -91,14 +91,14 @@
    "id": "p11",
    "type": "media",
    "media": "deltos/pes-to-ellinika/17.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 38
   },
   {
    "id": "p12",
    "type": "explain",
    "bonus": true,
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -309,5 +309,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-23 · 86566bb",
- "saved": "2026-12-23T18:31:22.290Z"
+ "saved": "2026-12-23T18:32:00.169Z"
 }
