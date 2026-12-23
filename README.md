@@ -18,7 +18,8 @@
 | `sources/wondergreek4u.json`, `sources/super-easy-greek.json` | епізоди подкастів (пояснення російською; повільна грецька): посилання з RSS, CORS; оновлює Action `sources.yml` щопонеділка (`tools/podcasts.py`) |
 | `sources/media-*.json` | треки з приватного репо `volta-media` (NeoHel A2, SpeakASAP, 50LANGUAGES uk-el, Deltos, Linguatree, «Греческий на слух» А2, уривки з добірки YouTube, «Греческий во сне» А2): лише метадані й шлях `src`; оновлює `tools/media_lists.py` |
 | `audio/samples/` | зразки голосів для вибору |
-| `tools/tts.py` | озвучка |
+| `tools/tts.py` | озвучка; персонаж діалогу завжди має один голос, навіть коли основний голос збоїть |
+| `tools/local_voice.py` | додаткові грецькі голоси персонажів: [Pocket TTS Greek](https://huggingface.co/myned-ai/pocket-tts-greek) (myned-ai, CC BY 4.0), перевірка розпізнавачем |
 | `tools/plan_day.py` | довідка на день для щоденного запуску; `duties` — календар редакції 2 (`program.json` → `calendar`) |
 | `tools/report.py` | звіт за фактичними результатами: `--load` (навантаження карток, 8 січня), `--review` (перегляд програми 29–31 січня) |
 | `sources/diagnostics.json` | дві діагностики однакової будови (30 грудня, 29 січня) |

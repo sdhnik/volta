@@ -20,9 +20,10 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from tts import DESK_DLG, card_id, desk_jobs, jobs_for_lesson  # noqa: E402
+from tts import DESK_DLG, GREEK, card_id, desk_jobs, jobs_for_lesson  # noqa: E402
 AUDIO = json.loads((ROOT / "audio" / "index.json").read_text("utf-8"))
 WORD_VOICE = "m"
+VOICE_KEYS = "/".join(GREEK)
 TYPES = {"explain", "words", "review", "dialogue", "questions", "exam", "media", "podcast", "lt"}
 EXAM_TASKS = {"tf", "choice", "fill", "match"}
 CORE_MIN, CORE_MAX = 30 * 60, 37 * 60  # ядро прогулянки: ціль 32–35 хв
@@ -186,8 +187,8 @@ def check(path: pathlib.Path, tracks, pods):
                     warns.append(f"{tag}: «{it.get('el')}» без translit")
         if kind == "dialogue":
             for line in p.get("lines", []):
-                if not line.get("el") or line.get("voice") not in ("m", "f"):
-                    errors.append(f"{tag}: репліка без el або voice m/f: {line}")
+                if not line.get("el") or line.get("voice") not in GREEK:
+                    errors.append(f"{tag}: репліка без el або voice ({VOICE_KEYS}): {line}")
                 elif not line.get("uk"):
                     warns.append(f"{tag}: репліка без перекладу uk: «{line['el']}»")
         if kind == "questions":
@@ -214,8 +215,8 @@ def check(path: pathlib.Path, tracks, pods):
             if not p.get("recording") or not p.get("items"):
                 errors.append(f"{tag}: потрібні recording і items")
             for line in p.get("recording", []):
-                if not line.get("el") or line.get("voice") not in ("m", "f"):
-                    errors.append(f"{tag}: репліка запису без el або voice m/f: {line}")
+                if not line.get("el") or line.get("voice") not in GREEK:
+                    errors.append(f"{tag}: репліка запису без el або voice ({VOICE_KEYS}): {line}")
                 if line.get("fx", p.get("fx")) not in (None, "room", "phone"):
                     errors.append(f"{tag}: fx лише room або phone")
             for it in p.get("items", []):

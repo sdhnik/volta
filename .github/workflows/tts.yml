@@ -27,6 +27,12 @@ jobs:
       - run: pip install edge-tts gTTS mutagen
       # ffmpeg — для ефектів записів іспиту (шум аудиторії, «телефон»)
       - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      # моделі голосів f2, f3, m2, m3, m4 і розпізнавача (tools/local_voice.py ставить їх лише за потреби)
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: voices-${{ github.run_id }}
+          restore-keys: voices-
       # tts.py пропускає зламаний урок (решта озвучується) і завершується з помилкою,
       # тож Action стане червоним, а GitHub надішле лист; аудіо все одно комітиться нижче.
       - name: Озвучити нові фрази й зразки голосів

@@ -6,7 +6,7 @@ import { fmtTime, gender } from './data.js';
 import { currentPart, isActive, PartRow, SLOT } from './today.jsx';
 import { Back, Bulb, Down, Flag, Headphones, ListIcon, NextIcon, Pause, Play, Speaker, Check } from './icons.jsx';
 
-const VOICE = { f: 'Жінка', m: 'Чоловік' };
+const voiceName = (v = 'f') => (v[0] === 'm' ? 'Чоловік' : 'Жінка'); // f, f2, m3…
 const PODCAST = { wondergreek4u: 'WonderGreek4U', 'super-easy-greek': 'Super Easy Greek', speakasap: 'SpeakASAP', '50languages': '50LANGUAGES', neohel: 'NeoHel A2', deltos: 'Πες το Ελληνικά', linguatree: 'Linguatree', katerina: 'Katerina', 'greek-na-sluh': 'Греческий на слух', 'youtube-a2': 'YouTube A2', 'greek-vo-sne': 'Греческий во сне' };
 const srcName = (part) => PODCAST[(part.podcast || part.media)?.source] || (part.type === 'media' ? 'Аудіо' : 'Подкаст');
 const LT_TIP = 'Коли викладач ставить запитання, відповідай уголос до того, як відповість студент.';
@@ -55,7 +55,7 @@ function Stage({ part, seg, lt }) {
     const slow = (part.speeds || [])[seg.pass] === 'slow';
     return (
       <div class="stage">
-        <span class="lbl">{part.shadow && seg.role === 'answer' ? 'Повтори вголос' : `${VOICE[line.voice || 'f']} · ${slow ? 'повільно' : 'у звичайному темпі'}`}</span>
+        <span class="lbl">{part.shadow && seg.role === 'answer' ? 'Повтори вголос' : `${voiceName(line.voice)} · ${slow ? 'повільно' : 'у звичайному темпі'}`}</span>
         <span class="el say" lang="el">{line.el}</span>
         <span class="lbl" style="font-size:16px;color:#FFFFFF">{line.uk}</span>
       </div>

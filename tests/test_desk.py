@@ -43,7 +43,7 @@ class DeskAudio(unittest.TestCase):
         self.assertEqual([list(j) for j in tts.desk_jobs(desk)], JS["jobs"])
 
     def test_sample_voiced_by_action(self):
-        jobs, _ = tts.all_jobs()
+        jobs, *_ = tts.all_jobs()
         for job in tts.desk_jobs(json.loads(SAMPLE.read_text("utf-8"))):
             self.assertIn(tts.card_id(*job), jobs)
 

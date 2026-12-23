@@ -4,7 +4,7 @@
 шукає готовий файл або озвучує його.
 
 Ідентифікатор фрази (card id) = sha1("<голос>|<темп>|<текст>")[:16], де голос
-це ключ із VOICES (f, m, uk), а темп це slow або normal. Плеєр знаходить файл
+це ключ із VOICES (f, m, uk; f2, f3, m2, m3, m4 для інших персонажів), а темп це slow або normal. Плеєр знаходить файл
 через audio/index.json:
 
     "<card id>": {"file": "<ім'я>.mp3", "voice": "...", "rate": "...", "fallback": false,
@@ -13,11 +13,13 @@
 duration (секунди) потрібна плеєру для смужки прогресу, перемотки й хвилин.
 
 Порядок спроб для кожної фрази:
-  1. основний голос edge-tts, кілька спроб;
+  1. основний голос, кілька спроб;
   2. ще одне коло наприкінці запуску для всього, що не вийшло;
-  3. запасний голос (FALLBACKS), файл позначається fallback: true.
-Наступні запуски знову пробують основний голос для фраз із fallback
-і замінюють запасний файл, щойно вийде.
+  3. запасний голос (BACKUP, потім Google), файл позначається fallback: true.
+Персонаж діалогу завжди має один голос: якщо не вийшла хоч одна його репліка, запасний голос читає всі
+його репліки в цьому діалозі, в обох темпах, і не збігається з голосами інших персонажів (groups).
+Наступні запуски знову пробують основний голос для фраз із fallback і замінюють запасні файли,
+щойно вийдуть усі репліки персонажа.
 
 Запуск: python tools/tts.py [--samples]
 """
@@ -36,15 +38,33 @@ VOICES = {
     "f": "el-GR-AthinaNeural",
     "m": "el-GR-NestorasNeural",
     "uk": "uk-UA-PolinaNeural",
+    # голоси, які обрав користувач (22–23 грудня 2026), для інших персонажів діалогів: tools/local_voice.py
+    "f2": "pocket:athina",
+    "f3": "pocket:katerina",
+    "m2": "pocket:spyros",
+    "m3": "pocket:kostas",
+    "m4": "pocket:nikos",
 }
+GREEK = tuple(v for v in VOICES if v != "uk")
 RATES = {"slow": "-25%", "normal": "+0%"}
+TEMPO = {"slow": 0.75, "normal": 1}
 
-# Запасні варіанти по черзі. ("edge", голос) або ("google", мова).
-FALLBACKS = {
-    "f": [("google", "el")],
-    "m": [("edge", "el-GR-AthinaNeural"), ("google", "el")],
+# Запасні голоси по черзі: ("pocket"|"edge", голос) або ("google", мова).
+FEMALE = [("pocket", "athina"), ("pocket", "katerina")]
+MALE = [("pocket", "spyros"), ("pocket", "kostas"), ("pocket", "nikos")]
+BACKUP = {
+    "f": [*FEMALE, ("google", "el")],
+    "m": [*MALE, ("google", "el")],
     "uk": [("edge", "uk-UA-OstapNeural"), ("google", "uk")],
 }
+
+
+def backups(key: str) -> list:
+    """Запасні голоси того самого роду, крім самого себе."""
+    voice = split_voice(key)[0]
+    return [b for b in BACKUP["uk" if voice == "uk" else voice[0]] if ":".join(b) != VOICES[voice]]
+
+
 WORD_VOICE = "m"  # слова читає Nestoras: звучить краще й стабільніший
 
 # Ефекти для записів завдань іспиту на етапі «Симуляції». Голос із ефектом пишеться як "f+room":
@@ -212,42 +232,96 @@ async def google_save(text: str, lang: str, speed: str, path: pathlib.Path, trie
     return False
 
 
+async def synth(engine: str, name: str, speed: str, text: str, path: pathlib.Path, tries: int) -> bool:
+    if engine == "pocket":
+        import local_voice
+
+        return local_voice.save(name, TEMPO[speed], text, path)
+    if engine == "google":
+        return await google_save(text, name, speed, path)
+    return await edge_save(text, name, speed, path, tries)
+
+
+async def render(engine, name, fx, speed, text, path, tries) -> bool:
+    """Файл уже є або озвучено (з ефектом, якщо треба)."""
+    if path.exists():
+        return True  # ефект накладено, коли файл створювали
+    ok = await synth(engine, name, speed, text, path, tries) and (not fx or apply_fx(path, fx, text))
+    if not ok:
+        path.unlink(missing_ok=True)
+    return ok
+
+
 async def primary(key: str, speed: str, text: str, tries: int) -> dict | None:
     voice, fx = split_voice(key)
-    cid = card_id(key, speed, text)
-    path = CARDS / f"{cid}.mp3"
-    if path.exists():
-        ok = True
-    else:
-        ok = await edge_save(text, VOICES[voice], speed, path, tries) and (not fx or apply_fx(path, fx, text))
-        if not ok:
-            path.unlink(missing_ok=True)
-    if ok:
-        entry = {"file": path.name, "voice": VOICES[voice], "rate": RATES[speed], "fallback": False}
-        return entry | ({"fx": fx} if fx else {})
-    return None
+    path = CARDS / f"{card_id(key, speed, text)}.mp3"
+    full = VOICES[voice]
+    engine, name = full.split(":") if ":" in full else ("edge", full)
+    if not await render(engine, name, fx, speed, text, path, tries):
+        return None
+    entry = {"file": path.name, "voice": full, "rate": RATES[speed], "fallback": False}
+    return entry | ({"fx": fx} if fx else {})
 
 
-async def fallback(key: str, speed: str, text: str) -> dict | None:
-    voice, fx = split_voice(key)
-    for engine, name in FALLBACKS[voice]:
-        fid = file_id(engine, f"{name}+{fx}" if fx else name, speed, text)
-        path = CARDS / f"{fid}.mp3"
-        if path.exists():
-            ok = True  # ефект накладено, коли файл створювали
+async def backup(engine: str, name: str, key: str, speed: str, text: str) -> dict | None:
+    fx = split_voice(key)[1]
+    path = CARDS / f"{file_id(engine, f'{name}+{fx}' if fx else name, speed, text)}.mp3"
+    if not await render(engine, name, fx, speed, text, path, tries=3):
+        return None
+    rate = speed if engine == "google" else RATES[speed]
+    entry = {"file": path.name, "voice": f"{engine}:{name}", "rate": rate, "fallback": True}
+    return entry | ({"fx": fx} if fx else {})
+
+
+def scenes(data: dict, desk: bool = False):
+    """Діалоги уроку: {голос без ефекту: {card id його реплік}} для кожного."""
+    out = []
+    for part in [data] if desk else data.get("parts", []):
+        if desk:
+            talks, speeds = [d.get("lines", []) for d in part.get("dialogues", [])], [part.get("speed", "normal")]
+        elif part["type"] == "dialogue":
+            talks, speeds = [part["lines"]], part.get("speeds", ["normal"])
+        elif part["type"] == "exam" and part.get("plays", 2):
+            talks, speeds = [part["recording"]], [part.get("speed", "normal")]
         else:
-            if engine == "edge":
-                ok = await edge_save(text, name, speed, path, tries=3)
-            else:
-                ok = await google_save(text, name, speed, path)
-            if ok and fx and not apply_fx(path, fx, text):
-                path.unlink(missing_ok=True)
-                ok = False
-        if ok:
-            rate = RATES[speed] if engine == "edge" else speed
-            entry = {"file": path.name, "voice": f"{engine}:{name}", "rate": rate, "fallback": True}
-            return entry | ({"fx": fx} if fx else {})
-    return None
+            continue
+        for lines in talks:
+            who = {}
+            for line in lines:
+                voice = line.get("voice", "f")
+                key = voice if not desk and part["type"] == "dialogue" else fx_voice(voice, line.get("fx", part.get("fx")))
+                who.setdefault(voice, set()).update(card_id(key, sp, line["el"]) for sp in speeds)
+            out.append(who)
+    return out
+
+
+def groups(dialogues: list, ids) -> list:
+    """Фрази, які має читати один голос: [(card id…, {card id інших персонажів тих самих діалогів})].
+
+    Репліки персонажа в діалозі йдуть разом. Якщо та сама репліка звучить у двох діалогах, файл у неї один,
+    тож обидва діалоги теж ідуть разом. Решта фраз (слова, пояснення) поодинці.
+    """
+    parent = {c: c for c in ids}
+
+    def root(c):
+        while parent[c] != c:
+            parent[c] = parent[parent[c]]
+            c = parent[c]
+        return c
+
+    for who in dialogues:
+        for cards in who.values():
+            first, *rest = sorted(cards)
+            for c in rest:
+                parent[root(c)] = root(first)
+    together, others = {}, {}
+    for c in ids:
+        together.setdefault(root(c), []).append(c)
+    for who in dialogues:
+        for voice, cards in who.items():
+            r = root(next(iter(cards)))
+            others.setdefault(r, set()).update(c for v, cs in who.items() if v != voice for c in cs)
+    return [(cards, others.get(r, set()) - set(cards)) for r, cards in together.items()]
 
 
 def duration(path: pathlib.Path) -> float:
@@ -267,14 +341,16 @@ def save_index(index: dict):
 
 
 def all_jobs():
-    """Фрази всіх уроків і список зламаних файлів (їх пропускаємо, решта озвучується)."""
-    seen, broken = {}, []
+    """Фрази всіх уроків, діалоги (scenes) і список зламаних файлів (їх пропускаємо, решта озвучується)."""
+    seen, dialogues, broken = {}, [], []
     for lesson_path in sorted((ROOT / "lessons").rglob("*.json")):
         if lesson_path.stem not in ("am", "pm", "desk"):  # talk.json — бриф розмови, озвучувати нічого
             continue
         try:
             data = json.loads(lesson_path.read_text("utf-8"))
-            jobs = desk_jobs(data) if lesson_path.stem == "desk" else jobs_for_lesson(data)
+            desk = lesson_path.stem == "desk"
+            jobs = desk_jobs(data) if desk else jobs_for_lesson(data)
+            talks = scenes(data, desk)
         except Exception as exc:  # зламаний JSON чи немає поля: не зупиняти озвучку решти
             rel = lesson_path.relative_to(ROOT)
             print(f"ПОМИЛКА {rel}: {type(exc).__name__}: {exc} — урок пропущено")
@@ -282,45 +358,68 @@ def all_jobs():
             continue
         for job in jobs:
             seen[card_id(*job)] = job
-    return seen, broken
+        dialogues += talks
+    return seen, dialogues, broken
 
 
 async def build_lessons() -> list:
     CARDS.mkdir(parents=True, exist_ok=True)
     index = load_index()
-    jobs, broken = all_jobs()
+    jobs, dialogues, broken = all_jobs()
     stats = {"ready": 0, "new": 0, "upgraded": 0, "fallback": 0}
 
     # 1. Основний голос: нові фрази й ті, що досі на запасному.
-    pending = []
+    got = {}
     for cid, (voice, speed, text) in jobs.items():
         entry = index.get(cid)
         if entry and not entry["fallback"]:
             stats["ready"] += 1
+            got[cid] = entry
             continue
         tries = 1 if entry else 3  # запасний файл уже є: лише одна спроба оновити
-        got = await primary(voice, speed, text, tries)
-        if got:
-            stats["upgraded" if entry else "new"] += 1
-            index[cid] = got
-        elif not entry:
-            pending.append(cid)
+        got[cid] = await primary(voice, speed, text, tries)
 
     # 2. Ще одне коло: збої edge-tts часто короткочасні.
+    pending = [cid for cid in jobs if not got[cid] and cid not in index]
     if pending:
         print(f"друге коло для {len(pending)} фраз")
         await asyncio.sleep(20)
-    failed = []
-    for cid in pending:
-        voice, speed, text = jobs[cid]
-        got = await primary(voice, speed, text, 3) or await fallback(voice, speed, text)
-        if got:
-            index[cid] = got
-            stats["fallback" if got["fallback"] else "new"] += 1
-            if got["fallback"]:
-                print(f"  запасний голос {got['voice']}: {text}")
+        for cid in pending:
+            got[cid] = await primary(*jobs[cid], 3)
+
+    # Голос вирішуємо для всіх реплік персонажа разом: або основний усюди, або один запасний усюди.
+    failed, later = [], []
+
+    def put(cards, entries, kind):
+        for cid in cards:
+            if index.get(cid) != entries[cid]:
+                stats["upgraded" if kind == "new" and cid in index else kind] += 1
+            index[cid] = entries[cid]
+
+    for cards, others in groups(dialogues, jobs):
+        if all(got[c] for c in cards):
+            put(cards, got, "new")
         else:
-            failed.append(jobs[cid])
+            later.append((cards, others))
+    for cards, others in later:
+        now = {index[c]["voice"] if c in index else None for c in cards}
+        if len(now) == 1 and None not in now and index[cards[0]]["fallback"]:
+            continue  # усе вже на одному запасному голосі
+        key = jobs[cards[0]][0]
+        taken = {index[c]["voice"] for c in others if c in index} | {VOICES[split_voice(jobs[c][0])[0]] for c in others if c in jobs}
+        options = backups(key)
+        for engine, name in [b for b in options if ":".join(b) not in taken] or options:
+            entries = {}
+            for c in cards:
+                entries[c] = await backup(engine, name, *jobs[c])
+                if not entries[c]:
+                    break
+            if len(entries) == len(cards) and all(entries.values()):
+                put(cards, entries, "fallback")
+                print(f"  запасний голос {engine}:{name} для {len(cards)} фраз: {jobs[cards[0]][2]}")
+                break
+        else:  # не вийшло ніким: лишаємо те, що вже було, а нове показуємо як не озвучене
+            failed += [jobs[c] for c in cards if c not in index]
 
     # 3. Прибрати із каталогу записи, яких немає в жодному уроці, і осиротілі файли.
     #    Якщо якийсь урок зламаний, не прибираємо нічого: його фрази теж здавалися б зайвими.

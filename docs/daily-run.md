@@ -177,11 +177,19 @@ gh api repos/sdhnik/volta-media/contents/neohel-a2/transcripts/<n>.json -H "Acce
 | `explain` | `title`, `lines: [{uk, el?}]` | Поліна читає uk, Несторас el повільно й у темпі |
 | `words` | `title`, `intro`, `items: [{uk, el, translit}]` | uk → пауза 5 с → el повільно → el |
 | `review` | як words, без translit; `pause` (8 для фраз) | те саме |
-| `dialogue` | `title`, `intro`, `speeds: ["slow","normal"]`, `lines: [{voice: m/f, el, uk}]`, `shadow: true` для шедоуінгу | репліки; у шедоуінгу пауза на повтор |
+| `dialogue` | `title`, `intro`, `speeds: ["slow","normal"]`, `lines: [{voice, el, uk}]`, `shadow: true` для шедоуінгу | репліки; у шедоуінгу пауза на повтор |
 | `questions` | `title`, `intro`, `items: [{el, uk, answer, answer_uk}]` | запитання (m, повільно) → 8 с → відповідь (f) |
 | `exam` | `task` (tf/choice/fill/match), `title`, `intro`, `instruction` (el), `options: [{el, uk}]` (лише match: місця, більше ніж пунктів), `recording: [{voice, el, uk, pause?, fx?}]`, `items: [{el, options?: [3–4 el], answer, say?, why?}]`; необовʼязково `plays` (2), `read_pause` (5), `answer_pause` (4), `speed` (normal), `fx` (room/phone) | інструкція → завдання (m, повільно) → пауза «прочитати» → запис `plays` разів → пункт → пауза → відповідь (f) → чому (Поліна) |
 | `media` | `title`, `intro`, `subtitle`, `media: {source, n, title, src, duration, gain}` або `media: {source, n, title, tracks: [...]}` | чужий трек з volta-media |
 | `podcast` | `bonus: true`, `title`, `intro`, `why`, `podcast: {source, n, title, url, duration}` | епізод з `sources/super-easy-greek.json`, `wondergreek4u.json` |
+
+**Голоси.** Слова, повторення, запитання, шедоуінг і українські пояснення читають, як завжди, Несторас, Афіна й Поліна.
+У звичайних діалогах (`dialogue` без `shadow`), записах `exam` і діалогах `desk` можна брати ще голоси, які обрав користувач:
+жіночі `f2`, `f3`, чоловічі `m2`, `m3`, `m4`. Правила: двоє персонажів однієї статі мають різні голоси; персонаж
+має один голос в усіх репліках і в усі дні, коли звучить цей текст; у новому діалозі не завжди став `f` + `m`, чергуй голоси, щоб
+вухо звикало до різних людей. Репліки з одного слова (особливо з «λι»: «Ηλικία;») нові голоси вимовляють
+гірше: персонажа з такими репліками озвучує `f` або `m`. У вже озвученому діалозі голосів не міняй. Якщо голос збоїть, `tools/tts.py` сам віддає
+всі репліки цього персонажа одному запасному голосу. Нові голоси перевіряє розпізнавач, тож їх озвучка триває довше.
 
 `bonus: true` — частини після ядра, для довшої прогулянки (разом 8–10 хв): «Про що історія» + подкаст, у кінці можна review «Слова дня ще раз». Об'єкти треків копіюй зі списків
 `sources/media-*.json` як є (n, title, src, duration). Приклади — у `lessons/2026-12-21 … 2026-12-24`.
