@@ -5,7 +5,7 @@
  "title": "У поліції: повторення",
  "started": "2026-12-23T17:40:47.866Z",
  "finished": "2026-12-23T18:32:00.115Z",
- "ended": null,
+ "ended": "2026-12-23T18:45:16.377Z",
  "checked": null,
  "parts": [
   {
@@ -121,8 +121,8 @@
    "type": "podcast",
    "bonus": true,
    "podcast": "super-easy-greek:26",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 393
   }
  ],
  "items": [
@@ -309,5 +309,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-23 · 86566bb",
- "saved": "2026-12-23T18:38:39.803Z"
+ "saved": "2026-12-23T18:45:43.563Z"
 }
