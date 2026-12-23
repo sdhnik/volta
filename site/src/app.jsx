@@ -12,7 +12,7 @@ import { CheckScreen } from './check.jsx';
 import { Progress } from './progress.jsx';
 import { onSync, syncNow } from './sync.js';
 import { Logo } from './icons.jsx';
-import { TalkImport, TalkScreen } from './talk.jsx';
+import { TalkScreen } from './talk.jsx';
 import { DeskScreen } from './desk.jsx';
 import { buildDesk } from './desk.js';
 import { StoryScreen } from './story.jsx';
@@ -211,8 +211,7 @@ export function App() {
   else if (route[0] === 'progress') screen = <Progress date={day.date} program={day.program} cards={day.cards} />;
   else if (route[0] === 'desk') screen = <DeskScreen desk={day.desk} date={day.date} />;
   else if (route[0] === 'story') screen = <StoryScreen date={day.date} />;
-  else if (route[0] === 'talk' && route[1] === 'import') screen = <TalkImport code={route[2]} />;
-  else if (route[0] === 'talk') screen = <TalkScreen key={route[1] || day.date} date={route[1] || day.date} talk={!route[1] || route[1] === day.date ? day.talk : null} />;
+  else if (route[0] === 'talk') screen = <TalkScreen date={day.date} talk={day.talk} />;
   else if (route[0] === 'program') screen = <Program program={day.program} date={day.date} />;
   else screen = <Today day={day} dl={dl} open={open} />;
 
