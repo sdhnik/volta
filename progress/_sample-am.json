@@ -12,7 +12,7 @@
    "id": "p1",
    "type": "lt",
    "lt": 14,
-   "status": "partial",
+   "status": "skipped",
    "heard": 143
   },
   {
@@ -88,5 +88,5 @@
  ],
  "device": "1f4lox27",
  "app": "2026-12-23 · 1e061a3",
- "saved": "2026-12-23T10:13:32.729Z"
+ "saved": "2026-12-23T10:20:20.242Z"
 }
