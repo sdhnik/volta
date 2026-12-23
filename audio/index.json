@@ -709,6 +709,13 @@
   "fallback": false,
   "duration": 1.87
  },
+ "2529ca885566ac8e": {
+  "file": "2529ca885566ac8e.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 2.9
+ },
  "2530d024205f9453": {
   "file": "2530d024205f9453.mp3",
   "voice": "uk-UA-PolinaNeural",
@@ -1037,6 +1044,13 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 1.87
+ },
+ "32d06b071c278d8b": {
+  "file": "32d06b071c278d8b.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 2.42
  },
  "32eda817353ea621": {
   "file": "32eda817353ea621.mp3",
@@ -1437,6 +1451,13 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 3.34
+ },
+ "45a717171f9211c2": {
+  "file": "45a717171f9211c2.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "duration": 2.93
  },
  "469495be3ade4fc1": {
   "file": "469495be3ade4fc1.mp3",
@@ -2020,6 +2041,13 @@
   "fallback": false,
   "duration": 1.9
  },
+ "5bdd2fc73a4b2855": {
+  "file": "5bdd2fc73a4b2855.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 2.18
+ },
  "5bfac3e37f2406fd": {
   "file": "5bfac3e37f2406fd.mp3",
   "voice": "el-GR-NestorasNeural",
@@ -2299,6 +2327,13 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 1.94
+ },
+ "665c767be03b8ad6": {
+  "file": "665c767be03b8ad6.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "duration": 3.26
  },
  "6661f6b2c380df62": {
   "file": "6661f6b2c380df62.mp3",
@@ -2824,6 +2859,13 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 3.98
+ },
+ "80f472eecd6b5b0c": {
+  "file": "80f472eecd6b5b0c.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "duration": 3.86
  },
  "813bbf89a6a824af": {
   "file": "813bbf89a6a824af.mp3",
@@ -4130,6 +4172,13 @@
   "fallback": false,
   "duration": 2.71
  },
+ "bacdf7b82caeeb6f": {
+  "file": "bacdf7b82caeeb6f.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 1.87
+ },
  "bad547c256d89a98": {
   "file": "bad547c256d89a98.mp3",
   "voice": "uk-UA-PolinaNeural",
@@ -4873,6 +4922,13 @@
   "rate": "-25%",
   "fallback": false,
   "duration": 2.93
+ },
+ "dcd5f9f5405c2012": {
+  "file": "dcd5f9f5405c2012.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "duration": 2.54
  },
  "dcf8975e0034fbc7": {
   "file": "dcf8975e0034fbc7.mp3",

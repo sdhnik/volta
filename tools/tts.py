@@ -14,7 +14,7 @@ duration (секунди) потрібна плеєру для смужки пр
 
 Порядок спроб для кожної фрази:
   1. основний голос, кілька спроб;
-     (повільна фраза не вийшла — розтягуємо швидший запис того самого голосу);
+     (темп не вийшов — робимо його з іншого запису того самого голосу);
   2. ще одне коло наприкінці запуску для всього, що не вийшло;
   3. запасний голос (BACKUP, потім Google), файл позначається fallback: true.
 Персонаж діалогу завжди має один голос: якщо не вийшла хоч одна його репліка, запасний голос читає всі
@@ -304,16 +304,18 @@ async def pieces_save(text: str, voice: str, path: pathlib.Path, tries: int) -> 
 
 
 async def stretched(text: str, voice: str, speed: str, path: pathlib.Path) -> bool:
-    """Розтягує швидший запис того самого голосу. Афіна часто збоїть, і так персонаж не переходить на запасний голос."""
+    """Робить потрібний темп з іншого запису того самого голосу (без зміни висоти).
+
+    Афіна часто збоїть на одному темпі й читає в іншому, тож персонаж не переходить на запасний голос."""
     import subprocess
 
     key = next((k for k, v in VOICES.items() if v == voice), None)
-    for faster in [s for s in ("slow", "normal") if TEMPO[s] > TEMPO[speed]]:
-        src = CARDS / f"{card_id(key, faster, text)}.mp3"
-        own = src if key and src.exists() else path.with_name(f"{path.stem}.{faster}.mp3")
-        if own != src and not await edge_save(text, voice, faster, own, 2):
+    for other in [s for s in ("slow", "normal") if s != speed]:
+        src = CARDS / f"{card_id(key, other, text)}.mp3"
+        own = src if key and src.exists() else path.with_name(f"{path.stem}.{other}.mp3")
+        if own != src and not await edge_save(text, voice, other, own, 2):
             continue
-        cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(own), "-af", f"atempo={TEMPO[speed] / TEMPO[faster]}",
+        cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(own), "-af", f"atempo={TEMPO[speed] / TEMPO[other]}",
                "-ac", "1", "-b:a", "48k", str(path)]
         ok = subprocess.run(cmd).returncode == 0
         if own != src:
@@ -334,7 +336,7 @@ async def synth(engine: str, name: str, speed: str, text: str, path: pathlib.Pat
     if speed == "pieces":
         return await pieces_save(text, name, path, tries) or await stretched(text, name, speed, path)
     ok = await edge_save(text, name, speed, path, tries)
-    return ok or (speed != "normal" and await stretched(text, name, speed, path))
+    return ok or await stretched(text, name, speed, path)
 
 
 async def render(engine, name, fx, speed, text, path, tries) -> bool:
