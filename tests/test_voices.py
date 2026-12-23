@@ -43,7 +43,7 @@ class Voices(unittest.TestCase):
                 pass
 
             with mock.patch.multiple(tts, ROOT=root, CARDS=root / "audio/cards", INDEX=root / "audio/index.json",
-                                     synth=synth, duration=lambda p: 1.0), mock.patch.object(tts.asyncio, "sleep", no_sleep):
+                                     synth=synth, duration=lambda p: 1.0, pace=lambda p, t: 4.0), mock.patch.object(tts.asyncio, "sleep", no_sleep):
                 failed, _ = asyncio.run(tts.build_lessons())
                 self.index = tts.load_index()
             return {j: self.index.get(tts.card_id(*j), {}).get("voice") for j in tts.jobs_for_lesson(lesson)}, failed
