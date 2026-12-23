@@ -24,13 +24,14 @@ STATE = {}
 def ensure():
     try:
         import faster_whisper  # noqa: F401
+        import numpy  # noqa: F401
         import pocket_tts  # noqa: F401
     except ImportError:
         if not os.environ.get("GITHUB_ACTIONS"):
             raise
         pip = [sys.executable, "-m", "pip", "install", "-q"]
         subprocess.run([*pip, "torch", "--index-url", "https://download.pytorch.org/whl/cpu"], check=True)
-        subprocess.run([*pip, "pocket-tts==4.0.1", "faster-whisper"], check=True)
+        subprocess.run([*pip, "numpy", "pocket-tts==4.0.1", "faster-whisper"], check=True)
 
 
 def sounds(text: str) -> str:
@@ -94,12 +95,11 @@ def after_pause(audio, rate: int):
 
 def speech(name: str, text: str):
     """Перевірена озвучка фрази (для slow і normal та сама) або None."""
-    import numpy as np
-
     key = (name, text)
     if key in STATE:
         return STATE[key]
-    ensure()
+    ensure()  # до будь-якого важкого імпорту: у GitHub Actions пакетів ще немає
+    import numpy as np
     from pocket_tts import TTSModel
 
     if "model" not in STATE:
