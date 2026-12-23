@@ -35,7 +35,7 @@
 1. Минулі розмови: `progress/*-talk.json`; повніший підсумок на сторінці (`db_get`, `results/<дата>`: ще й незрозумілі запитання, `misunderstood`);
    минула картка: `read_file` `talks/<дата>.json`, далі `python tools/talk.py open <файл>` (що вже питали, чи була несподіванка).
    `python tools/talk.py level <дата>` дає рівень мови й темп (1–3).
-2. Напиши картку в домашній теці, не в репо:
+2. Напиши картку в `.talk-out/` (у коміт не йде):
 
 ```
 {"date": "…", "title": "тема, коротко", "minutes": "5–7", "level": 1,
@@ -49,9 +49,9 @@
 
    Поля інших частин у `card`: `followup` → `questions`, `repeat` → `items`, `picture` → `description`, `after`, `choice` → `situation`, `story` → `topic`.
    `names`: ім'я, адреса, місце роботи тощо, якщо вони є в картці. Код не пустить їх у публічні картки.
-3. `python tools/talk.py build <картка> --out ~/talk-out/<дата>.json` перевірить картку, запише файл сторінки й `lessons/<дата>/talk.json`.
+3. `python tools/talk.py build <картка> --out .talk-out/<дата>.json` перевірить картку, запише файл сторінки й `lessons/<дата>/talk.json`.
 4. Поклади файл на сторінку: `list_files`, далі `publish_files` сервера claude-artifacts з цим slug, поточним `base_version`,
-   `files: [{as: "talks/<дата>.json", path: "<повний шлях>"}]`, режим patch. Нічого іншого на сторінці й доступ до неї не міняй. Шлях у домашній теці, не в `/tmp`.
+   `files: [{as: "talks/<дата>.json", path: "<повний шлях>"}]`, режим patch. Нічого іншого на сторінці й доступ до неї не міняй. Шлях у теці репо (`.talk-out/` не комітиться): файли з інших тек сервер не приймає.
 5. `python tools/check_lesson.py lessons/<дата>`, коміт `Розмова: <дата>`, пуш.
 
 У п'ятницю з `duties.talk_brief_for_saturday` так само готуй суботу. Не вийшло покласти файл: прибери `lessons/<дата>/talk.json` і напиши

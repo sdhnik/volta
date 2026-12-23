@@ -1,3 +1,4 @@
 site/node_modules/
 site/dist/
 __pycache__/
+.talk-out/
