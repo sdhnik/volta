@@ -48,7 +48,7 @@ export async function loadScene(id) {
 
 // Серії, які вже вийшли на цю дату
 export const released = (index, today) =>
-  (index?.episodes || []).filter((e) => ID.test(e.id || '') && (!e.date || e.date <= today)).map((e, i) => ({ id: e.id, name: `Серія ${i + 1}`, title: e.title || '' }));
+  (index?.episodes || []).filter((e) => ID.test(e.id || '') && (!e.date || e.date <= today)).map((e, i) => ({ id: e.id, name: `Серія ${i + 1}`, title: e.title || '' })).map((e) => (e.title === e.name ? { ...e, title: '' } : e));
 
 export const loadEpisodes = async (today) => released(await privateJson('story/episodes.json'), today);
 
