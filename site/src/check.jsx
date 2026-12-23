@@ -1,7 +1,6 @@
 import { useState } from 'preact/hooks';
 import { updateWalk } from './store.js';
-import { askItems, asksChecked, heardItem, heardPart, syncSoon } from './sync.js';
-import { cueText } from './story.js';
+import { heardItem, heardPart, syncSoon } from './sync.js';
 import { Back, Book, Chat, Flag } from './icons.jsx';
 
 // Що питати в перевірці: слова й репліки з частин, які ти чув (без LT і подкастів)
@@ -10,8 +9,6 @@ export function checkItems(s) {
   const phrases = [];
   const exam = [];
   const open = [];
-  const asks = [];
-  const withAsks = asksChecked(s?.lesson);
   for (const p of s?.parts || []) {
     if (!heardPart(s.walk?.parts?.[p.id])) continue;
     const st = s.walk?.parts?.[p.id];
@@ -22,20 +19,18 @@ export function checkItems(s) {
     // завдання іспиту: пункти, ключ яких уже прозвучав (відповідь уголос звіряєш із ключем)
     if (p.type === 'exam')
       (p.items || []).forEach((it, i) => heardItem(st, i) && exam.push({ key: `${p.id}:${i}`, part: p.id, i, el: it.el, answer: it.answer, task: p.task, title: p.title }));
-    // запитання сцен і частин questions: чи вдалося відповісти до зразка
-    if (withAsks) for (const q of askItems(p)) if (heardItem(st, q.i)) asks.push({ key: `${p.id}:${q.i}`, part: p.id, i: q.i, ...(p.type === 'story' ? cueText(q) : { ask: q.el, reply: q.uk }) });
     // непідготовлені запитання: чи вдалося відповісти хоч щось
     if (p.type === 'questions')
       (p.items || []).forEach((it, i) => it.open && heardItem(st, i) && open.push({ key: `${p.id}:${i}`, part: p.id, i, el: it.el, uk: it.uk }));
   }
-  return { words, phrases, exam, open, asks, total: words.length + phrases.length + exam.length + open.length + asks.length };
+  return { words, phrases, exam, open, total: words.length + phrases.length + exam.length + open.length };
 }
 
 // Перевірка ще чекає: прогулянку завершено, а перевірки не було й не пропущено
 export const needsCheck = (s) => !!s?.walk?.finished && !s.walk.checked && !s.walk.checkSkipped && checkItems(s).total > 0;
 
 export function CheckScreen({ s }) {
-  const { words, phrases, exam, open, asks } = checkItems(s);
+  const { words, phrases, exam, open } = checkItems(s);
   // помилки в завданнях іспиту й непідготовлені запитання без відповіді (окремо від «важко» карток)
   const [miss, setMiss] = useState(() => ({ ...(s.walk?.exam || {}) }));
   const flipMiss = (k) => setMiss((m) => {
@@ -58,19 +53,6 @@ export function CheckScreen({ s }) {
     else n[k] = true;
     return n;
   });
-  // запитання, на які не вдалося відповісти самому («назад» у дорозі вже відмічене)
-  const [ask, setAsk] = useState(() => {
-    if (s.walk?.ask) return { ...s.walk.ask };
-    const h = {};
-    for (const x of s.walk?.hard || []) if (x.item !== undefined) h[`${x.part}:${x.item}`] = true;
-    return h;
-  });
-  const flipAsk = (k) => setAsk((h) => {
-    const n = { ...h };
-    if (n[k]) delete n[k];
-    else n[k] = true;
-    return n;
-  });
   const count = (list) => list.filter((x) => hard[x.key]).length;
   const total = count(words) + count(phrases);
   const name = s.slot === 'am' ? 'ранку' : 'вечора';
@@ -85,7 +67,6 @@ export function CheckScreen({ s }) {
         const m = {};
         for (const x of [...exam, ...open]) if (miss[x.key]) m[x.key] = true;
         w.exam = m;
-        if (asks.length) w.ask = Object.fromEntries(asks.filter((x) => ask[x.key]).map((x) => [x.key, true]));
         w.checked = new Date().toISOString();
         delete w.checkSkipped;
       }
@@ -130,21 +111,6 @@ export function CheckScreen({ s }) {
               <span style="display:flex;flex-direction:column;gap:2px">
                 <b lang="el" style="font-weight:700">{x.el}</b>
                 <span class="chk-uk">{x.uk}</span>
-              </span>
-              <span class="chk-dot" />
-            </button>
-          ))}
-        </section>
-      )}
-      {asks.length > 0 && (
-        <section class="chk-sec" aria-label="Запитання вголос">
-          <div class="chk-h"><span class="ic2"><Chat size={17} /></span><h2>Запитання · не вдалося {asks.filter((x) => ask[x.key]).length} з {asks.length}</h2></div>
-          <span class="small" style="margin:-4px 4px 0">Тапни те, на що не встиг або не зміг відповісти до зразка.</span>
-          {asks.map((x) => (
-            <button key={x.key} class={`chk wide${ask[x.key] ? ' on' : ''}`} aria-pressed={ask[x.key] ? 'true' : 'false'} onClick={() => flipAsk(x.key)}>
-              <span style="display:flex;flex-direction:column;gap:2px">
-                <b style="font-weight:700">{x.ask}</b>
-                <span class="chk-uk">{x.reply}</span>
               </span>
               <span class="chk-dot" />
             </button>

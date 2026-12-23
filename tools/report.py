@@ -6,8 +6,6 @@
                                          тривалість повторення, темп нових слів, прогулянки без перевірки
   python tools/report.py --review [ДО]   матеріали до перегляду програми (29–31 січня): усе з --load плюс
                                          діагностики, перевірки на новому сюжеті, непідготовлені запитання, розмови
-  python tools/report.py --story  [ДО]   навчальна користь серіалу: відповіді в сценах, важкі слова, конструкції,
-                                         дослуховування, порівняння з уроками без сцен (без жодних сюжетних подробиць)
   --out ФАЙЛ                             записати у файл замість stdout
 
 «Важко» — це позначка користувача («назад» у дорозі або тап у перевірці), а не неправильна відповідь,
@@ -157,75 +155,6 @@ def exam_section(walks):
     return out
 
 
-def share(rows):
-    """[True/False/None] → «N з M (P%)» лише за перевіреними відповідями."""
-    known = [r for r in rows if r is not None]
-    ok = sum(1 for r in known if not r)
-    return f"{ok} з {len(known)} ({ok / len(known):.0%})" if known else "—"
-
-
-def story_section(walks, until):
-    """Чи допомагає серіал. Самооцінка («важко») — слабкий доказ, тому поруч діагностики, які від серіалу не залежать."""
-    import practice
-    out = ["## Серіал: навчальна користь", ""]
-    with_story = [w for w in walks if any(p.get("story") for p in w.get("parts", []))]
-    if not with_story:
-        return out + ["Прогулянок зі сценами ще не було.", ""]
-    first = with_story[0]["date"]
-    scenes = [p for w in with_story for p in w["parts"] if p.get("story")]
-    out += [f"Прогулянок зі сценами {len(with_story)}, перша {first}. Сцен дослухано {sum(p['status'] == 'done' for p in scenes)} з {len(scenes)}, "
-            f"прослухано {sum(p['heard'] for p in scenes) / 60:.0f} хв.", "",
-            "| Прогулянки | Усього | Дослухано ядро | Перевірено | Слова без «важко» |", "|---|---|---|---|---|"]
-    ids = {id(w) for w in with_story}
-    for name, rows in (("без сцен", [w for w in walks if id(w) not in ids]), ("зі сценами", with_story)):
-        words = []
-        for w in rows:
-            kinds = {p["id"]: p["type"] for p in w.get("parts", [])}
-            words += [practice.is_hard(i) for i in w.get("items", []) if kinds.get(i.get("part")) in ("words", "review")]
-        n = len(rows)
-        out.append(f"| {name} | {n} | {sum(bool(w.get('finished')) for w in rows)} | {sum(bool(w.get('checked')) for w in rows)} | {share(words)} |")
-    asks = [(w, a) for w in walks for a in w.get("asks", [])]
-    story = [(w, a) for w, a in asks if a.get("story")]
-    q, rec = [a for _, a in story if a["kind"] == "question"], [a for _, a in story if a["kind"] == "recall"]
-    out += ["", "| Відповіді в сценах | Вдалося (з перевірених) | Без перевірки |", "|---|---|---|"]
-    for lv, name in ((1, "запитання, знайомство"), (2, "запитання, закріплення"), (3, "запитання, перевірка")):
-        r = [practice.is_hard(a) for a in q if a.get("level") == lv]
-        out.append(f"| {name} | {share(r)} | {r.count(None)} |")
-    r = [practice.is_hard(a) for _, a in story if a["kind"] == "find"]
-    if r:
-        out.append(f"| почуте в записі | {share(r)} | {r.count(None)} |")
-    for hint in (3, 2, 1, 0):
-        r = [practice.is_hard(a) for a in rec if a.get("hint") == hint]
-        if r:
-            out.append(f"| слово, підказка {hint} | {share(r)} | {r.count(None)} |")
-    # слова, які питали в сценах, проти решти слів: як їх потім згадують у картках
-    trained = {a["el"]: w["date"] for w, a in reversed(story) if a["kind"] == "recall"}
-    after, rest = [], []
-    for w in with_story:
-        kinds = {p["id"]: p["type"] for p in w.get("parts", [])}
-        for i in w.get("items", []):
-            if kinds.get(i.get("part")) != "review":
-                continue
-            if i["el"] in trained and w["date"] > trained[i["el"]]:
-                after.append(practice.is_hard(i))
-            elif i["el"] not in trained:
-                rest.append(practice.is_hard(i))
-    out += ["", f"Повторення карток: слова, які питали в сценах, без «важко» {share(after)}; решта слів за той самий час {share(rest)}. "
-            "У сцени йдуть найважчі слова, тож порівнюй зміну, а не самі числа.", ""]
-    past = [w for w in walks if w["date"] <= until]
-    hw = practice.hard_words(past, cardslib.build()["cards"], until)
-    for r in hw["active"]:
-        out.append(f"- «{r['el']}»: спроб {r['tries']}, вдалих прогулянок {r['ok']}, без перевірки {r['unproven']}, підказка зараз {r['hint']} з 3.")
-    if hw["done"]:
-        out.append(f"- Закріплено: {'; '.join(hw['done'])}.")
-    cons = [c for c in practice.constructions(past, practice.load("sources/constructions.json")["constructions"]) if c["asked"]]
-    out += ["", "Конструкції: " + "; ".join(f"рівень {n} — {sum(c['level'] == n for c in cons)}" for n in (1, 2, 3)) + ".", ""]
-    few = sum(1 for a in q + rec if practice.is_hard(a) is not None)
-    if few < 30:
-        out += [f"**Даних ще мало:** перевірених відповідей {few}, для висновків треба хоча б 30.", ""]
-    return out
-
-
 def talk_section(talks):
     out = ["## Розмови з Claude", ""]
     if not talks:
@@ -251,15 +180,11 @@ def main():
     until = args[0] if args else dt.datetime.now(ZoneInfo("Asia/Nicosia")).date().isoformat()
     review = "--review" in sys.argv
     walks, talks = collect(until)
-    story = "--story" in sys.argv
-    title = "Серіал: навчальна користь" if story else "Матеріали до перегляду програми" if review else "Оцінка навантаження карток"
+    title = "Матеріали до перегляду програми" if review else "Оцінка навантаження карток"
     lines = [f"# Volta · {title}", "", f"Дані від {PROGRAM['start']} до {until}: прогулянок {len(walks)}, розмов {len(talks)}.", ""]
-    if story:
-        lines += story_section(walks, until) + exam_section(walks)
-    else:
-        lines += load_section(walks, until)
+    lines += load_section(walks, until)
     if review:
-        lines += story_section(walks, until) + exam_section(walks) + desk_section(collect_desk(until)) + talk_section(talks)
+        lines += exam_section(walks) + desk_section(collect_desk(until)) + talk_section(talks)
     text = "\n".join(lines).rstrip() + "\n"
     if out_file:
         pathlib.Path(out_file).parent.mkdir(parents=True, exist_ok=True)

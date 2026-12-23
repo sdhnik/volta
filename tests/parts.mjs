@@ -15,16 +15,12 @@ const out = {};
 for (const path of lessons) {
   const lesson = JSON.parse(readFileSync(path, 'utf8'));
   const parts = await buildPlaylist(lesson, audioIndex, null);
-  // частини instead грають, якщо сцени серіалу немає: їхні фрази теж мають бути озвучені
-  const extra = new Map();
-  for (const p of parts) if (p.instead) extra.set(p.id, await buildPlaylist({ parts: p.instead }, audioIndex, null));
-  const clipsOf = (p) => p.segs.filter((s) => s.kind === 'clip' && s.voice).map((s) => `${s.voice}|${s.speed}|${s.text}`);
   out[path] = parts.map((p) => ({
     id: p.id,
     type: p.type,
     dur: p.dur,
-    missing: p.missing + (extra.get(p.id) || []).reduce((n, x) => n + x.missing, 0),
-    clips: [...clipsOf(p), ...(extra.get(p.id) || []).flatMap(clipsOf)],
+    missing: p.missing,
+    clips: p.segs.filter((s) => s.kind === 'clip' && s.voice).map((s) => `${s.voice}|${s.speed}|${s.text}`),
   }));
 }
 console.log(JSON.stringify(out));

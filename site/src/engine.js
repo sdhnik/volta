@@ -9,7 +9,7 @@
 import { playableUrl } from './offline.js';
 import { getRate, saveLessonSnap, setRate, updateWalk } from './store.js';
 import { syncNow } from './sync.js';
-import { cueAt, cuesPassed } from './story.js';
+import { cueAt, saveStoryPos } from './story.js';
 
 // Відправити прогрес одразу: на заблокованому екрані таймери гальмують, тож без затримки
 const syncNowSafe = () => syncNow({ keepalive: document.visibilityState === 'hidden' });
@@ -165,7 +165,7 @@ class Engine {
   get locked() {
     return !!this.session?.locked;
   }
-  // Повтор пройдених епізодів серіалу (#/story): грає, але нічого не пише в прогрес
+  // Аудіоісторія (#/story): грає, але в прогрес, картки й статистику нічого не пише. Своє місце пам'ятає лише телефон
   get noWrite() {
     return this.locked || !!this.session?.replay;
   }
@@ -370,11 +370,10 @@ class Engine {
       this.markHard({ t: Math.round(this.partPos) });
       return this.seekBy(-LT_BACK);
     }
-    // у сцені серіалу «назад» під час запитання (або одразу після нього) = «важко» і запитання ще раз
+    // в аудіоісторії «назад» під час запитання (або одразу після нього) повторює запитання
     if (seg.role === 'story') {
       const i = cueAt(p.scene, this.audio.currentTime || 0);
       if (i < 0) return this.seekBy(-LT_BACK);
-      this.markHard({ item: i });
       return this.seekPart(seg.start + Math.max(0, p.scene.cues[i].start - 0.3));
     }
     // у подкасті «назад» лише відмотує
@@ -402,6 +401,7 @@ class Engine {
 
   nextPart(markSkipped = true) {
     if (!this.session) return;
+    if (this.session.replay) return markSkipped ? undefined : this.pause(); // серія одна: збій мережі не має її «дослухати»
     if (markSkipped && !this.isPartDone(this.pi)) this.markPart('skipped');
     if (this.isCoreEnd(this.pi)) this.markFinished();
     if (this.pi + 1 < this.session.parts.length) this.startAt(this.pi + 1, 0, 0, true);
@@ -492,7 +492,7 @@ class Engine {
   }
 
   markPart(status) {
-    if (this.noWrite) return; // перегляд іншої дати й повтор епізоду нічого не записують
+    if (this.noWrite) return; // перегляд іншої дати й аудіоісторія нічого не записують
     const s = this.session;
     const p = this.part;
     if (!s || !p) return;
@@ -502,7 +502,7 @@ class Engine {
       const prev = w.parts[p.id] || {};
       if (prev.status === 'done' && status !== 'done') return;
       // reached −1: частину почато, але жодного слова ще не чули (вступ)
-      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, reached: prev.reached ?? -1, ...(p.lt ? { lt: p.lt.lesson } : {}), ...(p.story ? { story: p.story.id } : {}), ...(p.media ? { media: p.media.tracks ? p.media.tracks.map((t) => t.src) : p.media.src } : {}) };
+      w.parts[p.id] = { status, heard: (prev.heard || 0) + heard, reached: prev.reached ?? -1, ...(p.lt ? { lt: p.lt.lesson } : {}), ...(p.media ? { media: p.media.tracks ? p.media.tracks.map((t) => t.src) : p.media.src } : {}) };
     });
     // кожна пройдена чи пропущена частина одразу йде в репо
     if (status !== 'partial') syncNowSafe();
@@ -511,7 +511,8 @@ class Engine {
   // finished: пройдено ядро (бонус може грати далі, позиція зберігається);
   // ended: дограно до кінця, позицію прибираємо, наступний Play почне спочатку
   markFinished(ended = false) {
-    if (this.noWrite) return; // перегляд іншої дати й повтор епізоду нічого не записують
+    if (this.session?.replay && ended) saveStoryPos(this.session.date, { t: 0, done: true });
+    if (this.noWrite) return; // перегляд іншої дати й аудіоісторія нічого не записують
     const s = this.session;
     if (!s) return;
     s.walk = updateWalk(s.date, s.slot, (w) => {
@@ -525,10 +526,10 @@ class Engine {
   }
 
   markHard({ item, t }) {
-    if (this.noWrite) return; // перегляд іншої дати й повтор епізоду нічого не записують
+    if (this.noWrite) return; // перегляд іншої дати й аудіоісторія нічого не записують
     const s = this.session;
     const p = this.part;
-    const src = item >= 0 ? (p.items || p.lines || p.scene?.cues || [])[item] : null;
+    const src = item >= 0 ? (p.items || p.lines || [])[item] : null;
     s.walk = updateWalk(s.date, s.slot, (w) => {
       const same = w.hard.find((h) => h.part === p.id && h.item === item && item !== undefined);
       if (same) same.count = (same.count || 1) + 1;
@@ -549,12 +550,17 @@ class Engine {
   }
 
   savePosition(withHeard = false) {
-    if (this.noWrite) return; // перегляд іншої дати й повтор епізоду нічого не записують
+    if (this.session?.replay) {
+      this.lastSave = performance.now();
+      if (!this.done && this.audio.currentTime > 0) saveStoryPos(this.session.date, { t: Math.round(this.audio.currentTime) });
+      return;
+    }
+    if (this.noWrite) return; // перегляд іншої дати й аудіоісторія нічого не записують
     const s = this.session;
     if (!s || this.done) return;
     this.lastSave = performance.now();
     const p = this.part;
-    const item = p?.type === 'story' && this.seg?.role === 'story' ? cuesPassed(p.scene, this.audio.currentTime || 0) : this.seg?.item ?? -1;
+    const item = this.seg?.item ?? -1;
     s.walk = updateWalk(s.date, s.slot, (w) => {
       if (w.ended) return;
       w.position = { part: this.pi, seg: this.si, t: Math.round(this.audio.currentTime || 0) };

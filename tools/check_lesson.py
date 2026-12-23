@@ -16,7 +16,6 @@ import hashlib
 import math
 import json
 import pathlib
-import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -24,7 +23,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from tts import DESK_DLG, card_id, desk_jobs, jobs_for_lesson  # noqa: E402
 AUDIO = json.loads((ROOT / "audio" / "index.json").read_text("utf-8"))
 WORD_VOICE = "m"
-TYPES = {"explain", "words", "review", "dialogue", "questions", "exam", "media", "podcast", "lt", "story"}
+TYPES = {"explain", "words", "review", "dialogue", "questions", "exam", "media", "podcast", "lt"}
 EXAM_TASKS = {"tf", "choice", "fill", "match"}
 CORE_MIN, CORE_MAX = 30 * 60, 37 * 60  # ядро прогулянки: ціль 32–35 хв
 TOTAL_MIN, TOTAL_MAX = 40 * 60, 48 * 60  # з бонусом: ціль 40–45 хв (прогулянка 35–45 хв, тиші в кінці не має бути)
@@ -121,8 +120,6 @@ def part_seconds(p, i):
         t += sum(x.get("duration") or 300 for x in m.get("tracks", [m])) + TICK * (len(m.get("tracks", [m])) - 1)
     elif kind == "podcast":
         t += p.get("podcast", {}).get("duration") or 300
-    elif kind == "story":
-        t += p.get("story", {}).get("duration") or 300
     elif kind == "lt":
         t += 480
     return t
@@ -164,15 +161,12 @@ def check(path: pathlib.Path, tracks, pods):
             errors.append(f"немає поля {k}")
     if L.get("date") != date or L.get("slot") != slot:
         errors.append(f"date/slot {L.get('date')}/{L.get('slot')} не збігаються з шляхом {date}/{slot}")
-    ids = [p.get("id") for p in L.get("parts", [])] + [x.get("id") for p in L.get("parts", []) for x in p.get("instead", [])]
+    ids = [p.get("id") for p in L.get("parts", [])]
     if len(ids) != len(set(ids)):
         errors.append("повторюються id частин")
     core = bonus = 0
     known = known_before(date)
-    top = L.get("parts", [])
-    # частини instead (грають, якщо сцени серіалу немає) перевіряємо так само, але тривалість рахуємо зі сценою
-    rows = [(i, p, True) for i, p in enumerate(top)] + [(1, x, False) for p in top for x in p.get("instead", [])]
-    for i, p, counts in rows:
+    for i, p in enumerate(L.get("parts", [])):
         tag = f"{p.get('id')} ({p.get('type')})"
         if p.get("type") not in TYPES:
             errors.append(f"{tag}: невідомий тип")
@@ -257,13 +251,11 @@ def check(path: pathlib.Path, tracks, pods):
                     errors.append(f"{tag}: {src} не для прогулянки (walk: false у списку), постав інше аудіо")
                 elif abs((t.get("duration") or 0) - (tracks[src].get("duration") or 0)) > 1:
                     warns.append(f"{tag}: тривалість {src} не збігається зі списком")
-        if kind == "story":
-            errors += [f"{tag}: {e}" for e in check_story(p)]
         if kind == "podcast":
             url = p.get("podcast", {}).get("url")
             if url not in pods:
                 errors.append(f"{tag}: епізоду {url!r} немає в списках подкастів")
-        sec = part_seconds(p, i) if counts else 0
+        sec = part_seconds(p, i)
         if p.get("bonus"):
             bonus += sec
         else:
@@ -274,17 +266,7 @@ def check(path: pathlib.Path, tracks, pods):
                    if p.get("type") == "media" and not p.get("bonus") and is_lecture(p))
     if core and lectures > core / 3 + 120:  # половина уроку SpeakASAP (9–11 хв) — норма
         warns.append(f"лекції в ядрі {lectures / 60:.0f} хв з {core / 60:.0f}: більше третини (SpeakASAP бери половинами _part1/_part2)")
-    stories = [i for i, p in enumerate(top) if p.get("type") == "story"]
-    if stories:
-        swap = sum(part_seconds(x, 1) for p in top for x in p.get("instead", []))
-        with_swap = core + bonus - sum(part_seconds(top[i], i) for i in stories) + swap
-        if with_swap < TOTAL_MIN - 180:
-            warns.append(f"без сцен серіалу лишиться {with_swap / 60:.0f} хв: додай частин в instead")
-        diag = [i for i, p in enumerate(top) if p.get("diagnostic")]
-        if diag and min(stories) < max(diag):
-            errors.append("сцена серіалу стоїть до діагностики: діагностика йде першою, без сюжету")
-    # сцени замінюють і бонус, тож з ними ядро довше, а межа одна: 40–45 хв разом
-    if not (CORE_MIN <= core <= (TOTAL_MAX if stories else CORE_MAX)):
+    if not (CORE_MIN <= core <= CORE_MAX):
         warns.append(f"ядро {core / 60:.0f} хв, ціль 32–35")
     if core and not (TOTAL_MIN <= core + bonus <= TOTAL_MAX):
         warns.append(f"разом з бонусом {(core + bonus) / 60:.0f} хв, ціль 40–45")
@@ -293,29 +275,6 @@ def check(path: pathlib.Path, tracks, pods):
     if any(not p.get("bonus") for p in parts[first_bonus:]):
         errors.append("бонусні частини мають іти в кінці, після всього ядра")
     return errors, warns, core, bonus
-
-
-STORY_ID = re.compile(r"^[a-z]+\d+-(am|pm)-\d+$")
-
-
-def check_story(p):
-    """Сцена серіалу. Репо публічне: в уроці лише id і тривалість, жодного тексту чи назви зі сюжету."""
-    out = []
-    s = p.get("story") or {}
-    if not STORY_ID.match(str(s.get("id", ""))):
-        out.append(f"story.id має бути як p1-am-1 чи e01-pm-2: {s.get('id')!r}")
-    if not s.get("duration"):
-        out.append("немає story.duration")
-    extra = (set(p) - {"id", "type", "title", "story", "instead", "bonus", "quiet_next"}) | (set(s) - {"id", "duration"})
-    if extra:
-        out.append(f"зайві поля {sorted(extra)}: подробиці сцени лише у приватному volta-media")
-    if not re.fullmatch(r"Η Σκιά( · сцена \d+)?", p.get("title", "")):
-        out.append("title лише «Η Σκιά» або «Η Σκιά · сцена N»: назви сцен можуть бути спойлером")
-    if not p.get("instead") and s.get("duration", 0) > 90:
-        out.append("немає instead: без нього прогулянка лишиться з діркою, якщо сцена не озвучиться")
-    if any(x.get("type") == "story" for x in p.get("instead", [])):
-        out.append("в instead лише звичайні частини")
-    return out
 
 
 def missing_audio(path: pathlib.Path):

@@ -61,7 +61,7 @@ async function clip(ctx, audioIndex, voice, speed, text, base) {
 export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) {
   const segs = [];
   const base = { part: pi, item: -1 };
-  if (pi > 0 && part.type !== 'story' && !part.quiet) segs.push({ ...base, kind: 'cue', role: 'chime', ...UI.chime });
+  if (pi > 0) segs.push({ ...base, kind: 'cue', role: 'chime', ...UI.chime });
   if (part.intro) {
     segs.push(...(await clip(ctx, audioIndex, 'uk', 'normal', part.intro, { ...base, role: 'intro' })));
     segs.push(...gaps(PAUSE.afterIntro, base));
@@ -144,7 +144,7 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
       segs.push({ ...base, kind: 'clip', role: 'media', src: mediaUrl(t.src), dur: t.duration || 300, external: true, gain: t.gain || m.gain || 1, track: t.n, trackIndex: i });
     });
   } else if (part.type === 'story') {
-    // сцена серіалу: один зведений файл з volta-media; part.scene підставляє story.js
+    // серія аудіоісторії (#/story, поза прогулянками): один файл з volta-media; part.scene дає story.js
     const s = part.scene;
     segs.push({ ...base, kind: 'clip', role: 'story', src: s ? mediaUrl(s.file.includes('/') ? s.file : `story/audio/${s.file}`) : null, dur: s?.duration || part.story?.duration || 300, external: true });
   } else if (part.type === 'podcast') {

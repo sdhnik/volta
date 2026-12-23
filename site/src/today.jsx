@@ -96,7 +96,6 @@ export function partSubtitle(p, lt) {
   if (p.type === 'dialogue') return (p.speeds || ['normal']).length > 1 ? 'Повільно → у звичайному темпі' : 'Діалог';
   if (p.type === 'questions') return `${p.items?.length || 0} запитань, відповідай уголос`;
   if (p.type === 'explain') return 'Пояснення українською';
-  if (p.type === 'story') return 'Серіал · слухай і відповідай уголос';
   if (p.type === 'exam') return `Формат іспиту · ${p.items?.length || 0} пунктів, запис ${(p.plays ?? 2) === 1 ? 'один раз' : 'двічі'}`;
   if (p.type === 'media') return p.media?.title || '';
   if (p.type === 'podcast') return p.podcast?.source === 'wondergreek4u' ? 'WonderGreek4U · російською' : 'Super Easy Greek · грецькою';
@@ -333,7 +332,7 @@ export function Today({ day, dl, open }) {
         )}
         {day.desk && s && !weekend && !talkFirst && <DeskCard desk={day.desk} date={day.date} />}
         {day.talk && s && !weekend && !talkFirst && <TalkCard talk={day.talk} rules={day.talkRules} date={day.date} />}
-        <StoryCard />
+        <StoryCard date={day.date} />
         {s && canOff && (
           <button class="btn ghost" onClick={() => { setOff(day.date, true); syncSoon(); }}>Сьогодні вихідний</button>
         )}

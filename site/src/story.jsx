@@ -1,68 +1,101 @@
 import { useEffect, useState } from 'preact/hooks';
 import { engine } from './engine.js';
 import { fmtTime } from './data.js';
-import { groupHeard, heardHere, loadHeard, loadScene } from './story.js';
+import { asked, cueText, loadEpisodes, loadScene, storyPos } from './story.js';
 import { buildPlaylist } from './timeline.js';
-import { StoryStage } from './player.jsx';
-import { fmtDay } from './plan.js';
-import { Back, Chevron, Film, Pause, Play } from './icons.jsx';
+import { Back, Check, Chevron, Down, Film, Pause, Play } from './icons.jsx';
 
-// Прослухані епізоди: картка на «Сьогодні», лише коли вже є що слухати
-export function StoryCard() {
-  const n = groupHeard(heardHere()).length;
-  if (!n) return null;
+function useEpisodes(date) {
+  const [list, setList] = useState(null);
+  useEffect(() => { loadEpisodes(date).then(setList, () => setList([])); }, [date]);
+  return list;
+}
+
+// Картка на «Сьогодні»: з'являється, коли вийшла хоч одна серія
+export function StoryCard({ date }) {
+  const list = useEpisodes(date);
+  if (!list?.length) return null;
   return (
     <a class="row" href="#/story" style="padding:12px 16px 12px 12px;text-decoration:none">
       <span class="ic"><Film size={17} /></span>
       <span class="txt">
-        <span class="t1" style="font-weight:700"><span lang="el">Η Σκιά</span> · прослухані епізоди</span>
-        <span class="t2">Послухати ще раз, прогрес не зміниться</span>
+        <span class="t1" style="font-weight:700"><span lang="el">Η Σκιά</span> · аудіоісторія</span>
+        <span class="t2">За бажанням, на прогрес не впливає</span>
       </span>
       <Chevron size={18} color="#B5B5B5" />
     </a>
   );
 }
 
-const isOpen = (g) => !!engine.session?.replay && engine.session.date === g.id;
-
-// Повтор: ті самі сцени підряд, без запису в прогрес, картки й позначки «важко»
-async function openEpisode(g) {
-  engine.setupGain(); // у межах дотику користувача
-  const parts = [];
-  for (const [i, id] of g.scenes.entries()) {
-    const scene = await loadScene(id);
-    if (scene) parts.push({ id: `r${i + 1}`, type: 'story', title: g.scenes.length > 1 ? `Сцена ${i + 1}` : g.name, story: { id }, scene });
+// Тексту історії не показуємо, лише запитання, яке звучить, і зразок після паузи
+function StoryStage({ part }) {
+  const t = engine.audio.currentTime || 0;
+  const cue = engine.seg?.role === 'story' ? (part.scene?.cues || []).find((c) => t >= c.start && t < c.end) : null;
+  if (!cue) {
+    return (
+      <div class="stage">
+        <span class="lbl">Аудіоісторія</span>
+        <span class="el say" lang="el" style="color:#FFFFFF">Η Σκιά</span>
+        <span class="lbl">{part.title}</span>
+      </div>
+    );
   }
-  if (!parts.length) return false;
-  const lesson = { title: g.name, parts };
+  const waiting = cue.answer_start !== undefined && t >= cue.answer_start && t < cue.answer_end;
+  const shown = cue.answer_end !== undefined && t >= cue.answer_end;
+  const { ask, reply } = cueText(cue);
+  return (
+    <div class="stage">
+      <span class="lbl">{waiting ? 'Відповідай уголос' : shown ? 'Повтори вголос' : 'Слухай запитання'}</span>
+      <span class="el say" style="color:#FFFFFF">{ask}</span>
+      {asked(cue) && <Down size={20} color="#6A6A6A" />}
+      {asked(cue) && <span class={`el${shown ? '' : ' hidden'}`} style="font-size:20px">{shown ? reply : '…'}</span>}
+    </div>
+  );
+}
+
+const isOpen = (e) => !!engine.session?.replay && engine.session.date === e.id;
+
+async function openEpisode(e) {
+  engine.setupGain(); // у межах дотику користувача
+  const scene = await loadScene(e.id);
+  if (!scene) return false;
+  const lesson = { title: e.name, parts: [{ id: 's1', type: 'story', title: e.title || e.name, scene }] };
   engine.pause();
-  engine.load({ date: g.id, slot: 'replay', replay: true, lesson, parts: await buildPlaylist(lesson, {}, null), walk: null }, 0, true);
+  const session = { date: e.id, slot: 'replay', replay: true, lesson, parts: await buildPlaylist(lesson, {}, null), walk: null };
+  engine.load(session, 0, false);
+  engine.startAt(0, 0, storyPos()[e.id]?.t || 0, true); // звідти, де спинився
   return true;
 }
 
-export function StoryScreen() {
-  const [list, setList] = useState(() => groupHeard(heardHere()));
+export function StoryScreen({ date }) {
+  const list = useEpisodes(date);
   const [busy, setBusy] = useState(null);
   const [failed, setFailed] = useState(null);
-  useEffect(() => { loadHeard().then(setList); }, []);
-  const tap = async (g) => {
-    if (isOpen(g) && !engine.done) return engine.toggle();
-    setBusy(g.id);
+  const pos = storyPos();
+  const tap = async (e) => {
+    if (isOpen(e) && !engine.done && !engine.error) return engine.toggle();
+    setBusy(e.id);
     setFailed(null);
-    if (!(await openEpisode(g).catch(() => false))) setFailed(g.id);
+    if (!(await openEpisode(e).catch(() => false))) setFailed(e.id);
     setBusy(null);
   };
-  const now = list.find(isOpen);
+  const note = (e) => {
+    if (busy === e.id) return 'завантажую…';
+    if (failed === e.id) return 'Не вдалося: потрібен інтернет і токен';
+    if (pos[e.id]?.t) return `далі з ${fmtTime(pos[e.id].t)}`;
+    return pos[e.id]?.done ? 'прослухано' : e.title;
+  };
+  const now = list?.find(isOpen);
   return (
     <div class="screen" style="gap:16px">
       <header class="pl-head">
         <a href="#/" class="circle" aria-label="Назад"><Back size={20} /></a>
-        <div class="pl-title"><b lang="el">Η Σκιά</b><span class="small">прослухані епізоди</span></div>
+        <div class="pl-title"><b lang="el">Η Σκιά</b><span class="small">аудіоісторія за бажанням</span></div>
         <span style="width:48px" />
       </header>
       {now && engine.part && (
         <section class="np" aria-label="Зараз грає">
-          <div class="np-top"><span class="chip">{now.name}{engine.session.parts.length > 1 ? ` · ${engine.part.title}` : ''}</span></div>
+          <div class="np-top"><span class="chip">{now.name}</span></div>
           <StoryStage part={engine.part} />
           {engine.error && <div class="err">{engine.error}</div>}
           <div class="times"><span>{fmtTime(engine.partPos)}</span><span>−{fmtTime(engine.part.dur - engine.partPos)}</span></div>
@@ -75,13 +108,14 @@ export function StoryScreen() {
           </div>
         </section>
       )}
-      {!list.length && <div class="notice"><b>Поки порожньо</b><span>Епізод з’явиться тут після того, як ти дослухаєш його на прогулянці.</span></div>}
-      {list.map((g) => (
-        <button class="row" key={g.id} onClick={() => tap(g)}>
-          <span class={`ic${isOpen(g) ? ' y' : ''}`}>{isOpen(g) && engine.playing ? <Pause size={16} color="#111111" /> : <Play size={16} color={isOpen(g) ? '#111111' : '#FFFFFF'} />}</span>
+      <div class="notice"><b>Просто історія</b><span>Слухай, коли захочеш. Вона побудована на твоїх уроках грецької, але в прогрес, картки й статистику не рахується.</span></div>
+      {list && !list.length && <span class="small" style="padding:0 4px">Серій ще немає. Перша з’явиться тут, щойно буде готова.</span>}
+      {(list || []).map((e) => (
+        <button class="row" key={e.id} onClick={() => tap(e)}>
+          <span class={`ic${isOpen(e) ? ' y' : ''}`}>{isOpen(e) && engine.playing ? <Pause size={16} color="#111111" /> : pos[e.id]?.done && !isOpen(e) ? <Check size={16} /> : <Play size={16} color={isOpen(e) ? '#111111' : '#FFFFFF'} />}</span>
           <span class="txt">
-            <span class="t1">{g.name}</span>
-            <span class="t2">{busy === g.id ? 'завантажую…' : failed === g.id ? 'Не вдалося: потрібен інтернет і токен' : fmtDay(g.date)}</span>
+            <span class="t1">{e.name}</span>
+            {note(e) && <span class="t2">{note(e)}</span>}
           </span>
         </button>
       ))}

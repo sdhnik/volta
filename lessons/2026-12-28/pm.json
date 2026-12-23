@@ -13,16 +13,6 @@
  "draft": true,
  "parts": [
   {
-   "id": "s1",
-   "type": "story",
-   "title": "Η Σκιά · сцена 1",
-   "story": {
-    "id": "p1-pm-1",
-    "duration": 45.3
-   },
-   "instead": []
-  },
-  {
    "id": "p1",
    "type": "review",
    "title": "Повторення слів",
@@ -111,31 +101,6 @@
    ]
   },
   {
-   "id": "s2",
-   "type": "story",
-   "title": "Η Σκιά · сцена 2",
-   "story": {
-    "id": "p1-pm-2",
-    "duration": 203.7
-   },
-   "instead": [
-    {
-     "id": "p11",
-     "type": "media",
-     "title": "Речення: коротка розмова 3",
-     "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
-     "subtitle": "50LANGUAGES · українська → грецька",
-     "media": {
-      "source": "50languages",
-      "n": 22,
-      "title": "Коротка розмова 3",
-      "src": "50languages/uk-el/UKEL022.mp3",
-      "duration": 208.7
-     }
-    }
-   ]
-  },
-  {
    "id": "p2",
    "type": "dialogue",
    "shadow": true,
@@ -181,17 +146,6 @@
      "uk": "Моя дружина з Сіросу."
     }
    ]
-  },
-  {
-   "id": "s3",
-   "type": "story",
-   "title": "Η Σκιά · сцена 3",
-   "story": {
-    "id": "p1-pm-3",
-    "duration": 15.4
-   },
-   "quiet_next": true,
-   "instead": []
   },
   {
    "id": "p3",
@@ -312,78 +266,45 @@
    }
   },
   {
+   "id": "p7",
+   "type": "media",
+   "title": "Речення: коротка розмова 2",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "subtitle": "50LANGUAGES · українська → грецька",
+   "media": {
+    "source": "50languages",
+    "n": 21,
+    "title": "Коротка розмова 2",
+    "src": "50languages/uk-el/UKEL021.mp3",
+    "duration": 204.3
+   }
+  },
+  {
    "id": "p8",
    "type": "media",
-   "title": "Біографія: Марія Каллас",
+   "title": "Дві біографії ще раз",
    "intro": "Марія Каллас і скрипаль Кавакос: тепер ти розумієш більше.",
-   "subtitle": "NeoHel A2 · крок 1 · трек 11",
+   "subtitle": "NeoHel A2 · крок 1 · треки 11, 12",
    "media": {
     "source": "neohel",
     "n": 11,
-    "title": "11",
-    "src": "neohel-a2/cd/11.mp3",
-    "duration": 125.1,
-    "gain": 0.94
-   }
-  },
-  {
-   "id": "s4",
-   "type": "story",
-   "title": "Η Σκιά · сцена 4",
-   "story": {
-    "id": "p1-pm-4",
-    "duration": 185.1
-   },
-   "instead": [
-    {
-     "id": "p7",
-     "type": "media",
-     "title": "Речення: коротка розмова 2",
-     "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
-     "subtitle": "50LANGUAGES · українська → грецька",
-     "media": {
-      "source": "50languages",
-      "n": 21,
-      "title": "Коротка розмова 2",
-      "src": "50languages/uk-el/UKEL021.mp3",
-      "duration": 204.3
+    "title": "Дві біографії ще раз",
+    "tracks": [
+     {
+      "n": 11,
+      "title": "11",
+      "src": "neohel-a2/cd/11.mp3",
+      "duration": 125.1,
+      "gain": 0.94
+     },
+     {
+      "n": 12,
+      "title": "12",
+      "src": "neohel-a2/cd/12.mp3",
+      "duration": 161.9
      }
-    }
-   ]
-  },
-  {
-   "id": "s5",
-   "type": "story",
-   "title": "Η Σκιά · сцена 5",
-   "story": {
-    "id": "p1-pm-5",
-    "duration": 22.1
-   },
-   "quiet_next": true,
-   "instead": []
-  },
-  {
-   "id": "p8b",
-   "type": "media",
-   "title": "Біографія: скрипаль Кавакос",
-   "subtitle": "NeoHel A2 · крок 1 · трек 12",
-   "media": {
-    "source": "neohel",
-    "n": 12,
-    "title": "12",
-    "src": "neohel-a2/cd/12.mp3",
-    "duration": 161.9
+    ]
    }
-  },
-  {
-   "id": "s6",
-   "type": "story",
-   "title": "Η Σκιά · сцена 6",
-   "story": {
-    "id": "p1-pm-6",
-    "duration": 49.3
-   },
-   "instead": []
   },
   {
    "id": "p9",
@@ -428,6 +349,20 @@
    }
   },
   {
+   "id": "p11",
+   "type": "media",
+   "title": "Речення: коротка розмова 3",
+   "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
+   "subtitle": "50LANGUAGES · українська → грецька",
+   "media": {
+    "source": "50languages",
+    "n": 22,
+    "title": "Коротка розмова 3",
+    "src": "50languages/uk-el/UKEL022.mp3",
+    "duration": 208.7
+   }
+  },
+  {
    "id": "p12",
    "type": "media",
    "title": "Хто це?",
@@ -443,57 +378,36 @@
    }
   },
   {
-   "id": "s7",
-   "type": "story",
-   "title": "Η Σκιά · сцена 7",
-   "story": {
-    "id": "p1-pm-7",
-    "duration": 32.3
-   },
-   "quiet_next": true,
-   "instead": []
-  },
-  {
    "id": "p13",
    "type": "media",
-   "title": "Лист про людину: офіційний",
+   "title": "Два листи про людей",
    "intro": "Ще треки NeoHel цього кроку. Просто слухай і лови знайомі слова.",
-   "subtitle": "NeoHel A2 · крок 1 · трек 14",
+   "subtitle": "NeoHel A2 · крок 1 · треки 14, 15",
    "media": {
     "source": "neohel",
     "n": 14,
-    "title": "14",
-    "src": "neohel-a2/cd/14.mp3",
-    "duration": 65.3,
-    "gain": 1.12
-   }
-  },
-  {
-   "id": "s8",
-   "type": "story",
-   "title": "Η Σκιά · сцена 8",
-   "story": {
-    "id": "p1-pm-8",
-    "duration": 47.0
-   },
-   "instead": []
-  },
-  {
-   "id": "p13b",
-   "type": "media",
-   "title": "Лист про людину: дружній",
-   "subtitle": "NeoHel A2 · крок 1 · трек 15",
-   "media": {
-    "source": "neohel",
-    "n": 15,
-    "title": "15",
-    "src": "neohel-a2/cd/15.mp3",
-    "duration": 87.3
+    "title": "Два листи про людей",
+    "tracks": [
+     {
+      "n": 14,
+      "title": "14",
+      "src": "neohel-a2/cd/14.mp3",
+      "duration": 65.3,
+      "gain": 1.12
+     },
+     {
+      "n": 15,
+      "title": "15",
+      "src": "neohel-a2/cd/15.mp3",
+      "duration": 87.3
+     }
+    ]
    }
   },
   {
    "id": "p14",
    "type": "explain",
+   "bonus": true,
    "title": "Про що історія",
    "lines": [
     {
@@ -522,12 +436,12 @@
      "uk": "холодно",
      "el": "κάνει κρύο"
     }
-   ],
-   "was_bonus": true
+   ]
   },
   {
    "id": "p15",
    "type": "podcast",
+   "bonus": true,
    "title": "Οι εποχές του χρόνου",
    "intro": "Бонус: Super Easy Greek. Ти вже знаєш, про що історія: стеж за сюжетом і лови ключові слова.",
    "why": "Повільна розповідь грецькою на побутову тему. Лови знайомі слова.",
@@ -537,68 +451,56 @@
     "title": "4: Οι εποχές του χρόνου",
     "url": "https://aphid.fireside.fm/d/1437767933/2b95cd22-8d6f-47b0-8277-b224014a6d59/df750e3f-622b-4b97-825d-815977c090a3.mp3",
     "duration": 257
-   },
-   "was_bonus": true
+   }
   },
   {
-   "id": "s9",
-   "type": "story",
-   "title": "Η Σκιά · сцена 9",
-   "story": {
-    "id": "p1-pm-9",
-    "duration": 87.2
-   },
-   "instead": [
+   "id": "p16",
+   "type": "explain",
+   "bonus": true,
+   "title": "Про що історія",
+   "lines": [
     {
-     "id": "p16",
-     "type": "explain",
-     "title": "Про що історія",
-     "lines": [
-      {
-       "uk": "Історія про домашніх тварин: собаки чи коти."
-      },
-      {
-       "uk": "Ведучий перелічує, чим добрий собака: вірний друг і охоронець, — і що з ним треба гуляти тричі на день."
-      },
-      {
-       "uk": "собака",
-       "el": "ο σκύλος"
-      },
-      {
-       "uk": "кіт",
-       "el": "η γάτα"
-      },
-      {
-       "uk": "тварини",
-       "el": "τα ζώα"
-      },
-      {
-       "uk": "прогулянка",
-       "el": "η βόλτα"
-      },
-      {
-       "uk": "друг",
-       "el": "ο φίλος"
-      }
-     ],
-     "bonus": true
+     "uk": "Історія про домашніх тварин: собаки чи коти."
     },
     {
-     "id": "p17",
-     "type": "podcast",
-     "title": "Σκύλοι και γάτες",
-     "intro": "Бонус: Super Easy Greek. Ти вже знаєш, про що історія: стеж за сюжетом і лови ключові слова.",
-     "why": "Собаки й коти.",
-     "podcast": {
-      "source": "super-easy-greek",
-      "n": 30,
-      "title": "29: Σκύλοι και γάτες",
-      "url": "https://aphid.fireside.fm/d/1437767933/2b95cd22-8d6f-47b0-8277-b224014a6d59/1d3c8432-09a7-4980-8c8c-a9163a3f64a7.mp3",
-      "duration": 398
-     },
-     "bonus": true
+     "uk": "Ведучий перелічує, чим добрий собака: вірний друг і охоронець, — і що з ним треба гуляти тричі на день."
+    },
+    {
+     "uk": "собака",
+     "el": "ο σκύλος"
+    },
+    {
+     "uk": "кіт",
+     "el": "η γάτα"
+    },
+    {
+     "uk": "тварини",
+     "el": "τα ζώα"
+    },
+    {
+     "uk": "прогулянка",
+     "el": "η βόλτα"
+    },
+    {
+     "uk": "друг",
+     "el": "ο φίλος"
     }
    ]
+  },
+  {
+   "id": "p17",
+   "type": "podcast",
+   "bonus": true,
+   "title": "Σκύλοι και γάτες",
+   "intro": "Бонус: Super Easy Greek. Ти вже знаєш, про що історія: стеж за сюжетом і лови ключові слова.",
+   "why": "Собаки й коти.",
+   "podcast": {
+    "source": "super-easy-greek",
+    "n": 30,
+    "title": "29: Σκύλοι και γάτες",
+    "url": "https://aphid.fireside.fm/d/1437767933/2b95cd22-8d6f-47b0-8277-b224014a6d59/1d3c8432-09a7-4980-8c8c-a9163a3f64a7.mp3",
+    "duration": 398
+   }
   }
  ]
 }

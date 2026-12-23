@@ -2,13 +2,12 @@ import { useState } from 'preact/hooks';
 import { engine } from './engine.js';
 import { examLines } from './timeline.js';
 import { aboutMeText } from './offline.js';
-import { asked, cueText } from './story.js';
 import { fmtTime, gender } from './data.js';
 import { currentPart, isActive, PartRow, SLOT } from './today.jsx';
 import { Back, Bulb, Down, Flag, Headphones, ListIcon, NextIcon, Pause, Play, Speaker, Check } from './icons.jsx';
 
 const VOICE = { f: 'Жінка', m: 'Чоловік' };
-const PODCAST = { wondergreek4u: 'WonderGreek4U', 'super-easy-greek': 'Super Easy Greek', speakasap: 'SpeakASAP', '50languages': '50LANGUAGES', neohel: 'NeoHel A2', deltos: 'Πες το Ελληνικά', linguatree: 'Linguatree', katerina: 'Katerina', 'greek-na-sluh': 'Греческий на слух', 'youtube-a2': 'YouTube A2', 'greek-vo-sne': 'Греческий во сне', grammar: 'Граматика' };
+const PODCAST = { wondergreek4u: 'WonderGreek4U', 'super-easy-greek': 'Super Easy Greek', speakasap: 'SpeakASAP', '50languages': '50LANGUAGES', neohel: 'NeoHel A2', deltos: 'Πες το Ελληνικά', linguatree: 'Linguatree', katerina: 'Katerina', 'greek-na-sluh': 'Греческий на слух', 'youtube-a2': 'YouTube A2', 'greek-vo-sne': 'Греческий во сне' };
 const srcName = (part) => PODCAST[(part.podcast || part.media)?.source] || (part.type === 'media' ? 'Аудіо' : 'Подкаст');
 const LT_TIP = 'Коли викладач ставить запитання, відповідай уголос до того, як відповість студент.';
 
@@ -28,7 +27,6 @@ function Stage({ part, seg, lt }) {
       </div>
     );
   }
-  if (part.type === 'story') return <StoryStage part={part} />;
   if (part.type === 'podcast' || part.type === 'media') {
     const e = part.podcast || part.media || {};
     return (
@@ -36,9 +34,9 @@ function Stage({ part, seg, lt }) {
         <div style="display:flex;flex-direction:column;gap:4px">
           <span class="lbl">{srcName(part)}{(seg?.track ?? e.n) ? ` · ${part.type === 'media' ? 'трек' : 'епізод'} ${seg?.track ?? e.n}${e.tracks ? ` (${(seg?.trackIndex ?? 0) + 1} з ${e.tracks.length})` : ''}` : ''}</span>
           <span class="ttl">{part.title}</span>
-          {part.subtitle && !part.find && <span style="font-size:16px;font-weight:700">{part.subtitle}</span>}
+          {part.subtitle && <span style="font-size:16px;font-weight:700">{part.subtitle}</span>}
         </div>
-        {(part.find || part.tip) && <div class="tip"><span style="flex:none;display:flex"><Bulb size={20} color="#FFC700" /></span><span>{part.find ? <><b>Завдання:</b> {part.find}</> : part.tip}</span></div>}
+        {part.tip && <div class="tip"><span style="flex:none;display:flex"><Bulb size={20} color="#FFC700" /></span><span>{part.tip}</span></div>}
       </div>
     );
   }
@@ -106,43 +104,6 @@ function Stage({ part, seg, lt }) {
       <Down size={20} color="#6A6A6A" />
       <span class={`el${revealed ? '' : ' hidden'}`} lang="el">{revealed ? it.el : '…'}</span>
       <span class="lbl" style={{ visibility: revealed ? 'visible' : 'hidden' }}>{[it.translit, g].filter(Boolean).join(' · ') || ' '}</span>
-    </div>
-  );
-}
-
-// Сцена серіалу: текст сцени не показуємо, лише запитання, яке звучить, і зразок після паузи
-export function StoryStage({ part }) {
-  const t = engine.audio.currentTime || 0;
-  const cue = engine.seg?.role === 'story' ? (part.scene?.cues || []).find((c) => t >= c.start && t < c.end) : null;
-  if (!cue) {
-    return (
-      <div class="stage">
-        <span class="lbl">Серіал</span>
-        <span class="el say" lang="el" style="color:#FFFFFF">Η Σκιά</span>
-        <span class="lbl">{part.title}</span>
-      </div>
-    );
-  }
-  const waiting = cue.answer_start !== undefined && t >= cue.answer_start && t < cue.answer_end;
-  const shown = cue.answer_end !== undefined && t >= cue.answer_end;
-  const { ask, reply } = cueText(cue);
-  return (
-    <div class="stage">
-      <span class="lbl">{waiting ? 'Відповідай уголос' : shown ? (cue.kind === 'find' ? 'Було в записі' : 'Повтори вголос') : 'Слухай запитання'}</span>
-      <span class="el say" style="color:#FFFFFF">{ask}</span>
-      {asked(cue) && <Down size={20} color="#6A6A6A" />}
-      {asked(cue) && <span class={`el${shown ? '' : ' hidden'}`} style="font-size:20px">{shown ? reply : '…'}</span>}
-    </div>
-  );
-}
-
-function AboutStory({ part }) {
-  const n = (part.scene?.cues || []).filter(asked).length;
-  return (
-    <div class="box">
-      <span style="font-size:16px;font-weight:700">Як слухати</span>
-      <span class="small">Коли Міхаліс питає, відповідай уголос до зразка{n ? ` (запитань у сцені: ${n})` : ''}. «Назад» на навушниках повторить останнє запитання й позначить його як важке.</span>
-      <span class="small">Після прогулянки сцену можна послухати ще раз: «Прослухані епізоди» на головному екрані.</span>
     </div>
   );
 }
@@ -306,7 +267,7 @@ export function Player({ session: s, dl }) {
   const next = s.parts[engine.pi + 1];
   const lt = s.lt;
   const itemsTotal = part.type === 'dialogue' ? part.lines.length : part.items?.length;
-  const chip = part.type === 'lt' ? 'Language Transfer' : part.type === 'story' ? 'Η Σκιά' : part.type === 'podcast' || part.type === 'media' ? srcName(part) : seg?.item >= 0 && itemsTotal ? `${part.title} · ${seg.item + 1} з ${itemsTotal}` : part.title;
+  const chip = part.type === 'lt' ? 'Language Transfer' : part.type === 'podcast' || part.type === 'media' ? srcName(part) : seg?.item >= 0 && itemsTotal ? `${part.title} · ${seg.item + 1} з ${itemsTotal}` : part.title;
   const hardNow = !['lt', 'podcast', 'media'].includes(part.type) && seg?.item >= 0 && engine.isHard(seg.item);
   const flashing = engine.flash && Date.now() - engine.flash < 1500;
   const finished = engine.done;
@@ -352,7 +313,7 @@ export function Player({ session: s, dl }) {
         </section>
       </div>
       <section class="text" aria-label="Текст частини">
-        {part.type === 'lt' ? <AboutLT part={part} lt={lt} dl={dl} /> : part.type === 'story' ? <AboutStory part={part} /> : part.type === 'podcast' || part.type === 'media' ? <AboutPodcast part={part} /> : <TextList part={part} seg={seg} done={finished || s.walk?.parts?.[part.id]?.status === 'done'} />}
+        {part.type === 'lt' ? <AboutLT part={part} lt={lt} dl={dl} /> : part.type === 'podcast' || part.type === 'media' ? <AboutPodcast part={part} /> : <TextList part={part} seg={seg} done={finished || s.walk?.parts?.[part.id]?.status === 'done'} />}
         {next && (
           <button class="next-row sticky" onClick={() => setSheet(true)}>
             <span class="num">{next.bonus ? '+' : next.index + 1}</span>
