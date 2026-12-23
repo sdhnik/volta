@@ -53,14 +53,14 @@
     "speakasap/lesson1_answer1.mp3",
     "speakasap/lesson1_answer3.mp3"
    ],
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 192
   },
   {
    "id": "p7",
    "type": "media",
    "media": "50languages/uk-el/UKEL020.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -309,5 +309,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-23 · 86566bb",
- "saved": "2026-12-23T18:16:25.304Z"
+ "saved": "2026-12-23T18:19:38.331Z"
 }
