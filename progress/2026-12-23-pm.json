@@ -77,14 +77,14 @@
    "id": "p9",
    "type": "media",
    "media": "neohel-a2/cd/10.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 118
   },
   {
    "id": "p10",
    "type": "media",
    "media": "50languages/uk-el/UKEL022.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -309,5 +309,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-23 · 86566bb",
- "saved": "2026-12-23T18:25:45.565Z"
+ "saved": "2026-12-23T18:27:44.117Z"
 }
