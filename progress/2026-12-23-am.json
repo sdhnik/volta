@@ -5,7 +5,7 @@
  "title": "У поліції: переказ",
  "started": "2026-12-23T07:12:05.060Z",
  "finished": "2026-12-23T07:43:49.677Z",
- "ended": null,
+ "ended": "2026-12-23T07:54:46.198Z",
  "checked": null,
  "parts": [
   {
@@ -119,8 +119,8 @@
    "type": "podcast",
    "bonus": true,
    "podcast": "super-easy-greek:36",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 345
   }
  ],
  "items": [
@@ -445,5 +445,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-23 · d823cb7",
- "saved": "2026-12-23T07:48:58.060Z"
+ "saved": "2026-12-23T07:54:56.640Z"
 }
