@@ -11,8 +11,8 @@
   {
    "id": "p1",
    "type": "review",
-   "status": "skipped",
-   "heard": 0
+   "status": "partial",
+   "heard": 1
   },
   {
    "id": "p2",
@@ -128,5 +128,5 @@
  "items": [],
  "device": "ht38vl6e",
  "app": "2026-12-23 · 9a15870",
- "saved": "2026-12-23T17:40:49.504Z"
+ "saved": "2026-12-23T17:42:24.794Z"
 }
