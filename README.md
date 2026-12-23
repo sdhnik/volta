@@ -24,7 +24,7 @@
 | `docs/story.md`, `tools/story.py` | серіал: як сцени з приватного `volta-media` стають у урок, черга після пропусків (сюжету тут немає) |
 | `tools/practice.py` | важкі слова, рівні цілих запитань (`sources/constructions.json`, `sources/hard-words.json`), справжні факти навчання для реплік |
 | `sources/diagnostics.json` | дві діагностики однакової будови (30 грудня, 29 січня) |
-| `docs/talk.md`, `talk-page/`, `tools/talk.py` | голосові розмови: сторінка на claude.ai, прихована картка персонажа, підсумок |
+| `docs/talk.md`, `talk-page/`, `tools/talk.py` | голосові розмови за форматом іспиту: сторінка на claude.ai, картка дня, підсумок |
 | `sources/talk-rules.txt` | правила розмови з Claude (ті самі, що в інструкціях проєкту «Volta · розмова») |
 | `tools/compare_voices.py` | зразки для порівняння голосів (`audio/compare/`) |
 | `audio/ui/` | службові звуки плеєра: тік, дзвіночок, тиша для пауз (`tools/ui_sounds.py`) |

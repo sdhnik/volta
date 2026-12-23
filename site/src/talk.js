@@ -98,28 +98,26 @@ export function readImport(code) {
   try {
     const bin = atob(String(code).replace(/-/g, '+').replace(/_/g, '/'));
     const v = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-    if (v.v !== 1 || !/^(\d{4}-\d\d-\d\d|_sample)$/.test(v.date) || !['mikhalis', 'character', 'exam'].includes(v.kind)) return null;
-    const ids = (x) => texts(x).filter((g) => /^g\d$/.test(g));
+    if (v.v !== 1 || !/^(\d{4}-\d\d-\d\d|_sample)$/.test(v.date) || v.kind !== 'exam') return null;
     return {
       date: v.date,
       summary: {
         kind: v.kind,
+        topic: text(v.topic, 80),
+        recovery: ['так', 'частково', 'ні', 'не було'].includes(v.recovery) ? v.recovery : null,
         errors: rows(v.errors, ['was', 'right', 'uk', 'why']).filter((e) => e.right),
         doubts: rows(v.doubts, ['heard', 'maybe']).filter((d) => d.maybe),
         words: rows(v.words, ['el', 'uk']).filter((w) => w.el),
         hard_words: rows(v.hard_words, ['el', 'uk']).filter((w) => w.el),
         constructions: texts(v.constructions),
-        keys: texts(v.keys).filter((k) => /^[\w-]+$/.test(k)),
         good: texts(v.good),
         next: texts(v.next),
-        got: ids(v.got),
-        missed: ids(v.missed),
         unclear: count(v.unclear),
         help: Object.fromEntries(['hint', 'repeat', 'slow', 'simpler', 'word', 'text'].filter((k) => count(v.help?.[k])).map((k) => [k, count(v.help[k])])),
         seconds: count(v.seconds),
         turns: count(v.turns),
         scoreN: v.score >= 1 && v.score <= 5 ? [Math.round(v.score), 5] : null,
-        partsN: null,
+        partsN: Array.isArray(v.parts) && v.parts.length === 2 ? v.parts.map(count) : null,
       },
     };
   } catch {

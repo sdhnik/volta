@@ -9,16 +9,17 @@ for (const t of ['Θέλω βοήθεια με τη διεύθυνση', 'Στο
 assert.equal(C.support('Δεν καταλαβαίνω'), 'simpler');
 assert.equal(C.support('Τι σημαίνει κλειστό;'), 'word');
 
-const talk = { date: '2027-01-05', kind: 'character', title: 'Сюжетна розмова', level: 1, minutes: '5–7', user: { role: 'r', task: 't', items: [{ id: 'g1', label: 'адреса' }, { id: 'g2', label: 'година' }] } };
-const card = { name: 'Ζωή', names: ['Ζωή', 'οδός Λευκωσίας'], items: [{ id: 'g1', el: 'Οδός Λευκωσίας πέντε', uk: 'Левкосіас, 5' }, { id: 'g2', el: 'στις οκτώ', uk: 'о восьмій' }], silent: ['ТАЄМНИЦЯ'] };
+const talk = { date: '2027-01-05', kind: 'exam', title: 'Знайомство', level: 1, minutes: '5–7', user: { parts: [{ kind: 'about', title: 'Про тебе' }, { kind: 'scene', title: 'Сценка' }] } };
+const card = { names: ['οδός Λευκωσίας'], surprise: 'швидка репліка', parts: [{ kind: 'about', questions: ['Πού μένετε;'] }, { kind: 'scene', role: 'друг', goal: 'ТАЄМНИЦЯ', limits: [] }] };
 const turns = [{ who: 'c', text: 'Καλησπέρα. Τι θέλετε;' }, { who: 'u', text: 'που είναι το σπίτι' }, { who: 'c', text: 'Στην οδό Λευκωσίας, πέντε. Πού μένετε;' }, { who: 'u', text: 'εγώ μένω στο Πάφος' }];
 const m = C.messages(talk, card, turns, 'вказівка');
 assert.equal(m[0].role, 'user');
 assert.equal(m.at(-1).role, 'user');
+assert.match(m[0].content, /1\. about[^]*2\. scene/);
 assert.equal(C.hintPrompt(talk, turns).includes('ТАЄМНИЦЯ'), false, 'підказка не бачить картки');
 
 const raw = {
-  items: [{ id: 'g1', got: true, quote: 'Στην οδό Λευκωσίας, πέντε' }, { id: 'g2', got: true, quote: 'στις οκτώ το βράδυ' }],
+  parts: [{ n: 1, done: true, quote: 'εγώ μένω στο Πάφος' }, { n: 2, done: true, quote: 'Θέλω βουνό' }], recovery: 'так',
   errors: [
     { was: 'μένω στο Πάφος', right: 'Μένω στην Πάφο.', uk: 'Я живу в Пафосі.', why: 'Назва жіночого роду.' },
     { was: 'είμαι καλά', right: 'Είμαι καλά.', why: 'вигадана репліка' },
@@ -28,24 +29,24 @@ const raw = {
   misunderstood: [{ quote: 'Πού μένετε;', uk: 'Де ви живете?' }, { quote: 'Πόσων χρονών είστε;', uk: 'вигадано' }],
   constructions: [{ quote: 'που είναι το σπίτι', el: 'Πού είναι …;' }], good: ['Питав сам', 'Гарна вимова'], next: ['Повтори στην'], score: 9,
 };
-const reg = [{ key: 'live', patterns: ['\\bΠού μένε(τε|ις)'] }];
-const r = C.verify(raw, talk, card, turns, { hint: 1 }, reg);
-assert.deepEqual([r.got, r.missed], [['g1'], ['g2']], 'пункт без справжньої цитати не зараховано');
+const r = C.verify(raw, talk, card, turns, { hint: 1 });
+assert.deepEqual([r.parts, r.recovery], [[1, 2], 'так'], 'частину без справжньої цитати не зараховано');
+assert.equal(C.verify(raw, talk, { ...card, surprise: null }, turns, {}).recovery, 'не було');
 assert.deepEqual(r.errors.map((e) => e.right), ['Μένω στην Πάφο.'], 'вигадане й вимову відкинуто');
 assert.deepEqual(r.hard_words.map((w) => w.el), ['το σπίτι', 'η Λευκωσία']);
-assert.deepEqual(r.misunderstood.map((x) => [x.el, x.key]), [['Πού μένετε;', 'live']]);
+assert.deepEqual(r.misunderstood.map((x) => x.el), ['Πού μένετε;']);
 assert.deepEqual(r.good, ['Питав сам']);
 assert.equal(r.score, null);
 assert.deepEqual(C.verify(null, talk, card, turns, {}).errors, []);
 
 const pub = C.forVolta(r, 300, card.names);
-assert.equal(/Λευκωσ|Левкос|адреса|Пού μένετε/.test(JSON.stringify(pub)), false, 'у публічне не йдуть подробиці');
-assert.deepEqual(pub.keys, ['live']);
+assert.equal(/Λευκωσ|Левкос|Πού μένετε/.test(JSON.stringify(pub)), false, 'у публічне не йдуть особисті дані й репліки');
+assert.equal(pub.unclear, 1);
 
 const code = C.voltaLink(r, 300, card.names).split('/import/')[1];
 const back = readImport(code);
 assert.equal(back.date, '2027-01-05');
-assert.deepEqual(back.summary.got, ['g1']);
+assert.deepEqual([back.summary.partsN, back.summary.topic, back.summary.recovery], [[1, 2], 'Знайомство', 'так']);
 assert.equal(back.summary.errors[0].uk, 'Я живу в Пафосі.');
 assert.equal(readImport('сміття'), null);
 assert.equal(readImport(C.b64url(JSON.stringify({ v: 1, date: '../x', kind: 'exam' }))), null);

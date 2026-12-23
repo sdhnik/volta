@@ -244,20 +244,6 @@ def period(date: str):
     return next((x for x in cal.get("periods", []) if x["from"] <= date <= x["to"]), None)
 
 
-def talk_kind(date: str, per: dict, ab: str):
-    """Вид розмови: mikhalis, character чи exam (без сюжету). Правило в calendar.periods[].talk_kinds:
-    {"alternate": [...]} — по черзі щотижня; {"Tue": …, "Thu": …} — за днем; talk_exam — незалежна перевірка."""
-    dow = DOW[dt.date.fromisoformat(date).weekday()]
-    exam = per.get("talk_exam")
-    if exam and exam["day"] == dow and exam["week"] == ab:
-        return "exam"
-    kinds = per.get("talk_kinds") or {}
-    if kinds.get("alternate"):
-        weeks = (dt.date.fromisoformat(date) - dt.date.fromisoformat(per["talks_from"])).days // 7
-        return kinds["alternate"][weeks % len(kinds["alternate"])]
-    return kinds.get(dow, "exam")
-
-
 def duties(date: str, working: bool):
     """Що з календаря редакції 2 (program.json → calendar) припадає на дату: перевірка ввечері, діагностика,
     розмова, картки, ядро, робота за столом, події. Плейлисти — лише в робочі дні; розмова в суботу
@@ -317,7 +303,7 @@ def duties(date: str, working: bool):
     if per and dow in per.get("talks", []) and date >= per.get("talks_from", per["from"]):
         out["talk"] = {"minutes": per.get("talk_minutes"), "parts": per.get("talk_parts", 3 if per["id"] == "sim" else 2 if per["id"] == "jan" else 3),
                        "optional": bool(per.get("talks_optional")),
-                       "saturday": dow == "Sat", "kind": talk_kind(date, per, ab)}
+                       "saturday": dow == "Sat"}
         if dow == "Sat":
             out["talk"]["only_if"] = "того тижня не було усної симуляції з викладачем (calendar.teacher_sims)"
     if dow == "Fri" and per:

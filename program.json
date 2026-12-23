@@ -731,8 +731,7 @@
    "picture": "тема з speaking.pictures, ближча до поточної; фото з Wikimedia Commons лише посиланням; опис фото й питання after у брифі",
    "short_from": "2027-01-05: щовівторка 5–7 хв, дві частини (змінені особисті запитання + уточнення або repeat); з 1 лютого вт і чт по 10 хв",
    "scene": "Рольова гра з двома картками: part kind scene з card {role, goal, limits[]} (лише твоя картка, на екрані Volta) і prep 120; картка Claude з іншою метою — лише в brief («картка Claude: …»)",
-   "surprise": "30–50% розмов: одна несподівана ситуація (швидка репліка, незнайоме слово, двозначне запитання, непорозуміння, зміна умов); у підсумку рядок «взаєморозуміння»",
-   "story": "Вид розмови дає duties.talk.kind (docs/talk.md): вівторок Міхаліс, четвер інший персонаж, у січні по черзі; кожен другий четвер з лютого, «Симуляції» й «Улюблені тексти» без сюжету, як на іспиті."
+   "surprise": "30–50% розмов: одна несподівана ситуація (швидка репліка, незнайоме слово, двозначне запитання, непорозуміння, зміна умов); у підсумку рядок «взаєморозуміння»"
   },
   "about_me": "відповіді про користувача лише через пункт questions з полем me (id/file/duration з volta-media about-me/index.json); текст і факти — тільки в приватному volta-media",
   "diagnostics": {
@@ -792,13 +791,7 @@
     ],
     "talks_from": "2027-01-05",
     "talk_minutes": "5–7",
-    "talk_parts": 2,
-    "talk_kinds": {
-     "alternate": [
-      "mikhalis",
-      "character"
-     ]
-    }
+    "talk_parts": 2
    },
    {
     "id": "feb",
@@ -816,15 +809,7 @@
     "talk_minutes": "10",
     "desk_pictures": "A",
     "desk_pictures_day": "Fri",
-    "drop_check_on_desk_week": "Thu",
-    "talk_kinds": {
-     "Tue": "mikhalis",
-     "Thu": "character"
-    },
-    "talk_exam": {
-     "day": "Thu",
-     "week": "B"
-    }
+    "drop_check_on_desk_week": "Thu"
    },
    {
     "id": "format",
@@ -845,15 +830,7 @@
     "desk_pictures_day": "Fri",
     "drop_check_on_desk_week": "Thu",
     "all_tasks": true,
-    "noise": "B",
-    "talk_kinds": {
-     "Tue": "mikhalis",
-     "Thu": "character"
-    },
-    "talk_exam": {
-     "day": "Thu",
-     "week": "B"
-    }
+    "noise": "B"
    },
    {
     "id": "reserve",
@@ -872,15 +849,7 @@
      "Thu"
     ],
     "talk_minutes": "10",
-    "all_tasks": true,
-    "talk_kinds": {
-     "Tue": "mikhalis",
-     "Thu": "character"
-    },
-    "talk_exam": {
-     "day": "Thu",
-     "week": "B"
-    }
+    "all_tasks": true
    },
    {
     "id": "sim",

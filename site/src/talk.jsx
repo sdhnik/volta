@@ -60,7 +60,7 @@ function RoleCard({ card, prep }) {
   );
 }
 
-// Розмова на окремій сторінці: завдання видно лише там, підсумок повертається посиланням
+// Розмова на окремій сторінці: частини видно там, підсумок повертається посиланням
 function PageCard({ talk, date }) {
   const android = /Android/i.test(navigator.userAgent);
   return (
@@ -76,7 +76,7 @@ function PageCard({ talk, date }) {
         onClick={() => updateWalk(date, 'talk', (x) => { x.opened ||= new Date().toISOString(); })}>
         <Mic size={18} color="#111111" width={2.2} />Почати розмову
       </a>
-      <span class="talk-hint">Завдання відкриється разом із розмовою. Наприкінці натисни там «Зберегти у Volta».</span>
+      <span class="talk-hint">Запитання й картинка відкриються разом із розмовою. Наприкінці натисни там «Зберегти у Volta».</span>
     </section>
   );
 }
@@ -233,9 +233,7 @@ export function TalkScreen({ date, talk }) {
         <>
           <div class="talk-stats">
             <div><b>{sum.scoreN ? `${sum.scoreN[0]} з ${sum.scoreN[1]}` : '—'}</b><span>оцінка</span></div>
-            {page
-              ? <div><b>{page.got.length + page.missed.length ? `${page.got.length} з ${page.got.length + page.missed.length}` : page.turns}</b><span>{page.got.length + page.missed.length ? 'дізнався' : 'реплік'}</span></div>
-              : <div><b>{sum.partsN ? `${sum.partsN[0]} з ${sum.partsN[1]}` : '—'}</b><span>частини</span></div>}
+            <div><b>{sum.partsN ? `${sum.partsN[0]} з ${sum.partsN[1]}` : '—'}</b><span>частини</span></div>
             <div><b>{sum.errors.length}</b><span>помилок</span></div>
           </div>
           {sum.topic && <span class="talk-hint" style="text-align:left">Тема: {sum.topic}</span>}

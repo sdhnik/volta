@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Volta: розмова</title>
-<meta name="claude:search" content="Voice conversation page for a Greek learner. The learner sees a role and a task, talks aloud in Greek with a character played by Claude, asks for hints, and gets a short summary to send back to the Volta app. Dark screen with one yellow button.">
+<meta name="claude:search" content="Voice conversation page for a Greek learner. The learner sees the parts of an A2 oral exam practice, talks aloud in Greek with Claude, asks for hints, and gets a short summary to send back to the Volta app. Dark screen with one yellow button.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
 <style>
@@ -28,7 +28,8 @@ button:disabled{opacity:.45}.main{background:var(--now);color:#111;font-weight:8
 @media(prefers-reduced-motion:no-preference){#orb[data-s=listen]{animation:p 1.6s ease-in-out infinite}@keyframes p{50%{transform:scale(1.05)}}}
 #heard,#line{text-align:center;min-height:24px}#line{font-size:20px;font-weight:700}
 textarea{font:inherit;width:100%;color:#fff;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
-img{width:100%;border-radius:16px}
+img{width:100%;border-radius:16px;cursor:zoom-in}
+img.zoom{position:fixed;inset:0;height:100%;object-fit:contain;background:#000;border-radius:0;z-index:9;cursor:zoom-out}
 s{color:var(--muted)}
 </style>
 </head>
@@ -39,11 +40,8 @@ s{color:var(--muted)}
 <section id="intro" hidden>
   <h1 id="title"></h1>
   <p class="dim" id="mins"></p>
-  <div class="card"><p id="role"></p><p id="context" class="dim"></p></div>
-  <img id="pic" alt="" hidden>
-  <h2>Твоє завдання</h2>
   <p id="task"></p>
-  <ul id="items"></ul>
+  <div id="plan" style="display:flex;flex-direction:column;gap:12px"></div>
   <details class="card"><summary>Фрази, які допоможуть</summary><ul id="phrases"></ul></details>
   <p class="dim small">Кажи «Πιο αργά», «Μπορείτε να το επαναλάβετε;» або «Δεν καταλαβαίνω». Якщо застряг, натисни «Підказка». Щоб закінчити раніше, скажи «Τέλος».</p>
   <p id="micmsg" class="card" role="status" hidden></p>
@@ -57,6 +55,7 @@ s{color:var(--muted)}
   <button id="orb" data-s="think">Думає…</button>
   <p id="heard" lang="el" class="dim"></p>
   <p id="hintbox" class="card" role="status" hidden></p>
+  <details class="card" id="mine"><summary>Мої частини</summary></details>
   <form id="typed" hidden><textarea id="say" lang="el" rows="2" aria-label="Репліка грецькою" placeholder="Напиши грецькою"></textarea><button type="submit" style="width:100%;margin-top:8px">Сказати</button></form>
   <div class="grid">
     <button id="hint">Підказка</button><button id="again">Повтори</button>
@@ -91,7 +90,7 @@ let st = null; // { turns, help, seconds }
 const key = () => `volta.talk.${talk.id}`;
 const save = () => store.set(key(), { ...st, at: Date.now() });
 
-// ---------- голос персонажа ----------
+// ---------- голос Claude ----------
 let rate = 0.8, speaking = 0;
 const localVoice = () => window.speechSynthesis?.getVoices().find((v) => /^el/i.test(v.lang));
 async function speak(text, language = 'el') {
@@ -264,6 +263,7 @@ function finishTalk() { ctl?.abort(); hush(); stopListening(); summarize(); }
 async function begin(old) {
   st = old || { turns: [], help: {}, seconds: 0 };
   ending = false; rate = C.RATE[talk.level] || 0.8;
+  $('mine').append($('plan')); $('mine').open = !!talk.user.image || talk.user.parts.some((p) => p.card);
   show('talk'); setText(false);
   try { wake = await navigator.wakeLock?.request('screen'); } catch {}
   clearInterval(tick);
@@ -306,7 +306,7 @@ async function summarize() {
   let raw;
   try { raw = await sample.json(C.summaryPrompt(talk, card, st.turns, st.help), { cache: false }); }
   catch (e) { $('sumstate').textContent = `${errText(e)} Розмову збережено на цьому пристрої.`; $('retry').hidden = false; $('retry').onclick = summarize; return; }
-  result = C.verify(raw, talk, card, st.turns, st.help, talk.registry || []);
+  result = C.verify(raw, talk, card, st.turns, st.help);
   $('sumstate').textContent = '';
   render(result);
   $('back').href = C.voltaLink(result, st.seconds, card.names); $('back').hidden = $('backnote').hidden = false;
@@ -320,7 +320,7 @@ function render(r) {
   const box = $('result'); box.replaceChildren(); box.hidden = false;
   const block = (title, rows) => { if (!rows.length) return; const ul = el('ul'); rows.forEach((x) => { const li = el('li'); li.append(...x); ul.append(li); }); box.append(el('h2', title), ul); };
   if (r.score) box.append(el('p', `Оцінка ${r.score} з 5 (орієнтовно, за текстом розмови)`));
-  block('Що вдалося дізнатися', r.items.map((x) => [el('b', `${x.got ? '✓' : '—'} ${x.label}`), ...(x.got && x.uk ? [el('p', x.uk, { class: 'dim' })] : [])]));
+  box.append(el('p', `Частини: ${r.parts[0]} з ${r.parts[1]}${r.recovery === 'не було' ? '' : ` · порозумілися після несподіванки: ${r.recovery}`}`));
   block('Добре', r.good.map((x) => [el('span', x)]));
   block('Правильно вжито', r.constructions.map((x) => [el('b', x, { lang: 'el' })]));
   block('Виправлення', r.errors.map((e) => [el('s', e.was, { lang: 'el' }), el('p'), el('b', e.right, { lang: 'el' }), el('p', [e.uk, e.why].filter(Boolean).join(' '), { class: 'dim' })]));
@@ -331,6 +331,21 @@ function render(r) {
 }
 
 // ---------- старт ----------
+function partView(p, i) {
+  const box = el('div', '', { class: 'card' });
+  box.append(el('b', `${i + 1}. ${p.title}`), el('p', p.text || '', { class: 'dim' }));
+  if (p.card) {
+    const ul = el('ul');
+    [['Твоя роль', p.card.role], ['Мета', p.card.goal], ...(p.card.limits || []).map((x) => ['Обмеження', x])].forEach(([k, v]) => { const li = el('li'); li.append(el('b', `${k}: `), v); ul.append(li); });
+    box.append(ul, el('p', 'Маєш дві хвилини на підготовку, потім починай.', { class: 'dim small' }));
+  }
+  if (p.kind === 'picture' && /^data:image\/(jpeg|png|webp);base64,/.test(talk.user.image || '')) {
+    const img = el('img', '', { alt: 'Фото для опису. Торкнись, щоб збільшити', src: talk.user.image });
+    img.onclick = () => img.classList.toggle('zoom');
+    box.append(img, el('p', talk.user.credit || '', { class: 'dim small' }));
+  }
+  return box;
+}
 async function boot() {
   const slow = setTimeout(() => { $('loadmsg').textContent = 'Довго не відкривається. Перевір, що ти ввійшов у Claude в цьому браузері, і перезавантаж сторінку.'; }, 12000);
   [db, sample, tts] = await Promise.all([use('db'), use('sample'), use('tts')]);
@@ -341,10 +356,9 @@ async function boot() {
   if (!talk) { $('loadmsg').textContent = 'На сьогодні розмови немає.'; return; }
   card = JSON.parse(C.unb64(talk.secret));
   $('title').textContent = talk.title; $('mins').textContent = `${talk.minutes} хв, у навушниках`;
-  $('role').textContent = talk.user.role; $('context').textContent = talk.user.context || ''; $('task').textContent = talk.user.task;
-  $('items').replaceChildren(...(talk.user.items || []).map((x) => el('li', x.label)));
+  $('task').textContent = talk.user.task || ''; $('task').hidden = !talk.user.task;
+  $('plan').replaceChildren(...talk.user.parts.map(partView));
   $('phrases').replaceChildren(...(talk.user.phrases || []).map((p) => { const li = el('li'); li.append(el('b', p.el, { lang: 'el' }), el('p', p.uk, { class: 'dim' })); return li; }));
-  if (/^data:image\/(jpeg|png|webp);base64,/.test(talk.user.image || '')) { $('pic').src = talk.user.image; $('pic').alt = 'Картинка для опису'; $('pic').hidden = false; }
   if (SR && !store.get('volta.talk.mic')) $('start').textContent = 'Перевірити мікрофон і почати';
   const old = store.get(key());
   $('resume').hidden = !(old?.turns?.length > 1);
