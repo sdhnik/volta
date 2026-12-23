@@ -1,28 +1,4 @@
-  katerina: ModuleNotFoundError: No module named 'numpy'
-  kostas: ModuleNotFoundError: No module named 'numpy'
-  katerina: ModuleNotFoundError: No module named 'numpy'
-  kostas: ModuleNotFoundError: No module named 'numpy'
-  katerina: ModuleNotFoundError: No module named 'numpy'
-  kostas: ModuleNotFoundError: No module named 'numpy'
-  katerina: ModuleNotFoundError: No module named 'numpy'
-  kostas: ModuleNotFoundError: No module named 'numpy'
-друге коло для 8 фраз
-  katerina: ModuleNotFoundError: No module named 'numpy'
-  kostas: ModuleNotFoundError: No module named 'numpy'
-  katerina: ModuleNotFoundError: No module named 'numpy'
-  kostas: ModuleNotFoundError: No module named 'numpy'
-  katerina: ModuleNotFoundError: No module named 'numpy'
-  kostas: ModuleNotFoundError: No module named 'numpy'
-  katerina: ModuleNotFoundError: No module named 'numpy'
-  kostas: ModuleNotFoundError: No module named 'numpy'
-  athina: ModuleNotFoundError: No module named 'numpy'
-  запасний голос google:el для 4 фраз: Συγγνώμη, πού είναι η στάση;
-  spyros: ModuleNotFoundError: No module named 'numpy'
-  nikos: ModuleNotFoundError: No module named 'numpy'
-cards: ready 780, new 0, upgraded 0, fallback 4
-на запасному голосі зараз: 4
-не озвучено зовсім: 4
-  - m3 slow Εκεί, απέναντι.
-  - m3 slow Ορίστε. Ένα ευρώ και πενήντα.
-  - m3 normal Εκεί, απέναντι.
-  - m3 normal Ορίστε. Ένα ευρώ και πενήντα.
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+gtts 2.5.4 requires click<8.2,>=7.1, but you have click 8.5.1 which is incompatible.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+cards: ready 780, new 4, upgraded 4, fallback 0
