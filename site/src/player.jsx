@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { engine } from './engine.js';
-import { examLines } from './timeline.js';
+import { examLines, lineTempo } from './timeline.js';
 import { aboutMeText } from './offline.js';
 import { fmtTime, gender } from './data.js';
 import { currentPart, isActive, PartRow, SLOT } from './today.jsx';
@@ -52,7 +52,7 @@ function Stage({ part, seg, lt }) {
   }
   if (part.type === 'dialogue') {
     const line = part.lines[item];
-    const slow = (part.speeds || [])[seg.pass] === 'slow';
+    const slow = lineTempo(part, (part.speeds || ['normal'])[seg.pass], line.el) !== 'normal';
     return (
       <div class="stage">
         <span class="lbl">{part.shadow && seg.role === 'answer' ? 'Повтори вголос' : `${voiceName(line.voice)} · ${slow ? 'повільно' : 'у звичайному темпі'}`}</span>
@@ -99,7 +99,7 @@ function Stage({ part, seg, lt }) {
   const g = gender(it.el);
   return (
     <div class="stage">
-      <span class="lbl">Як сказати грецькою?</span>
+      <span class="lbl">{seg.role === 'repeat' ? 'Повтори вголос' : 'Як сказати грецькою?'}</span>
       <span class="uk">{it.uk}</span>
       <Down size={20} color="#6A6A6A" />
       <span class={`el${revealed ? '' : ' hidden'}`} lang="el">{revealed ? it.el : '…'}</span>

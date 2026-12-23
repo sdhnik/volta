@@ -69,6 +69,12 @@ class PartsAgree(unittest.TestCase):
                     # тиша в плеєрі трохи довша за номінал (5.06 с замість 5) і тік перед першим словом
                     self.assertAlmostEqual(est, played["dur"], delta=2 + 0.04 * played["dur"])
 
+    def test_long_phrase_is_read_in_pieces(self):
+        text = "Με καλέσατε για να δώσω μια κατάθεση για το ατύχημα."
+        self.assertEqual(tts.pieces(text), ["Με καλέσατε,", "για να δώσω μια κατάθεση,", "για το ατύχημα."])
+        card = {"parts": [{"type": "review", "items": [{"uk": "x", "el": text}, {"uk": "y", "el": "Πώς ονομάζεστε;"}]}]}
+        self.assertEqual([s for v, s, _ in tts.jobs_for_lesson(card) if v == "m"], ["pieces", "slow", "slow", "normal"])
+
 
 if __name__ == "__main__":
     unittest.main()

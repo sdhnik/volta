@@ -4,7 +4,7 @@
 шукає готовий файл або озвучує його.
 
 Ідентифікатор фрази (card id) = sha1("<голос>|<темп>|<текст>")[:16], де голос
-це ключ із VOICES (f, m, uk; f2, f3, m2, m3, m4 для інших персонажів), а темп це slow або normal. Плеєр знаходить файл
+це ключ із VOICES (f, m, uk; f2, f3, m2, m3, m4 для інших персонажів), а темп це pieces, slow або normal. Плеєр знаходить файл
 через audio/index.json:
 
     "<card id>": {"file": "<ім'я>.mp3", "voice": "...", "rate": "...", "fallback": false,
@@ -14,6 +14,7 @@ duration (секунди) потрібна плеєру для смужки пр
 
 Порядок спроб для кожної фрази:
   1. основний голос, кілька спроб;
+     (повільна фраза не вийшла — розтягуємо швидший запис того самого голосу);
   2. ще одне коло наприкінці запуску для всього, що не вийшло;
   3. запасний голос (BACKUP, потім Google), файл позначається fallback: true.
 Персонаж діалогу завжди має один голос: якщо не вийшла хоч одна його репліка, запасний голос читає всі
@@ -27,7 +28,9 @@ import asyncio
 import hashlib
 import json
 import pathlib
+import re
 import sys
+import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CARDS = ROOT / "audio" / "cards"
@@ -46,8 +49,47 @@ VOICES = {
     "m4": "pocket:nikos",
 }
 GREEK = tuple(v for v in VOICES if v != "uk")
-RATES = {"slow": "-25%", "normal": "+0%"}
-TEMPO = {"slow": 0.75, "normal": 1}
+RATES = {"pieces": "-35%", "slow": "-25%", "normal": "+0%"}
+TEMPO = {"pieces": 0.6, "slow": 0.75, "normal": 1}
+
+# Довгі фрази (рішення користувача 23 грудня 2026: «хай буде довше, але зрозуміло»). На слух -25% для них
+# усе одно швидко, тож замість slow звучить pieces (по 2–4 слова з паузами), а замість normal — slow.
+# Довжину рахує також isLong у site/src/timeline.js: міняй разом. Завдань іспиту й «За столом» це не стосується.
+LONG = 11  # груп голосних, приблизно від 5–6 слів
+PIECE_GAP = 0.8  # пауза між шматками, с
+STARTERS = set("""και κι αλλά γιατί επειδή όταν αν ότι που για από σε στο στη στην στον στα στις στους με χωρίς μέχρι
+    πριν μετά να""".split())
+
+
+def is_long(text: str) -> bool:
+    plain = "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
+    return len(re.findall("[αεηιουω]+", plain)) >= LONG
+
+
+def tempo(speed: str, text: str) -> str:
+    """Темп із поправкою на довжину фрази."""
+    return {"slow": "pieces", "normal": "slow"}[speed] if is_long(text) else speed
+
+
+def line_tempo(part: dict, speed: str, text: str) -> str:
+    """Репліка діалогу: другий прохід лишається у звичайному темпі, а в шедоуінгу її треба встигнути повторити."""
+    return tempo(speed, text) if speed == "slow" or part.get("shadow") else speed
+
+
+def pieces(text: str) -> list[str]:
+    """Ділить фразу на смислові шматки: після розділових знаків і перед прийменником чи сполучником."""
+    words, out, cur = text.split(), [], []
+    for i, word in enumerate(words):
+        w = word.lower()
+        enough = 3 if w == "να" else 2
+        if w in STARTERS and len(cur) >= enough and len(words) - i >= 2 and cur[-1].lower() not in STARTERS:
+            out.append(" ".join(cur) + ",")  # кома: диктор не завершує фразу
+            cur = []
+        cur.append(word)
+        if re.search(r"[.,;!?:·…][»)\"]*$", word):
+            out.append(" ".join(cur))
+            cur = []
+    return out + ([" ".join(cur)] if cur else [])
 
 # Запасні голоси по черзі: ("pocket"|"edge", голос) або ("google", мова).
 FEMALE = [("pocket", "athina"), ("pocket", "katerina")]
@@ -146,19 +188,19 @@ def jobs_for_lesson(lesson: dict):
             voice = part.get("voice", WORD_VOICE)
             for item in part["items"]:
                 out.append(("uk", "normal", item["uk"]))
-                out.append((voice, "slow", item["el"]))
-                out.append((voice, "normal", item["el"]))
+                out.append((voice, tempo("slow", item["el"]), item["el"]))
+                out.append((voice, tempo("normal", item["el"]), item["el"]))
         elif part["type"] == "dialogue":
             for speed in part.get("speeds", ["normal"]):
                 for line in part["lines"]:
-                    out.append((line.get("voice", "f"), speed, line["el"]))
+                    out.append((line.get("voice", "f"), line_tempo(part, speed, line["el"]), line["el"]))
         elif part["type"] == "explain":
             for line in part["lines"]:
                 if line.get("uk"):
                     out.append(("uk", "normal", line["uk"]))
                 if line.get("el"):
-                    out.append(("m", "slow", line["el"]))
-                    out.append(("m", "normal", line["el"]))
+                    out.append(("m", tempo("slow", line["el"]), line["el"]))
+                    out.append(("m", tempo("normal", line["el"]), line["el"]))
         elif part["type"] == "exam":
             # завдання іспиту: як examSegs у site/src/timeline.js
             if part.get("instruction"):
@@ -180,9 +222,9 @@ def jobs_for_lesson(lesson: dict):
         elif part["type"] == "questions":
             # запитання читає Nestoras повільно, зразок відповіді Athina
             for item in part["items"]:
-                out.append(("m", "slow", item["el"]))
+                out.append(("m", tempo("slow", item["el"]), item["el"]))
                 if not item.get("me") and not item.get("open"):  # me озвучує volta-media; open без зразка
-                    out.append(("f", "normal", item["answer"]))
+                    out.append(("f", tempo("normal", item["answer"]), item["answer"]))
     return out
 
 
@@ -223,12 +265,61 @@ async def google_save(text: str, lang: str, speed: str, path: pathlib.Path, trie
 
     for attempt in range(1, tries + 1):
         try:
-            await asyncio.to_thread(gTTS(text, lang=lang, slow=(speed == "slow")).save, str(path))
+            await asyncio.to_thread(gTTS(text, lang=lang, slow=(speed != "normal")).save, str(path))
             return True
         except Exception as exc:
             print(f"  google {lang} {speed} спроба {attempt}/{tries}: {type(exc).__name__}")
             path.unlink(missing_ok=True)
             await asyncio.sleep(5 * attempt)
+    return False
+
+
+async def pieces_save(text: str, voice: str, path: pathlib.Path, tries: int) -> bool:
+    """Озвучує шматки фрази окремо (щоб у кожного була своя інтонація) і склеює з паузами."""
+    import subprocess
+
+    files, ok = [], True
+    for i, piece in enumerate(pieces(text)):
+        files.append(path.with_name(f"{path.stem}.part{i}.mp3"))
+        ok = await edge_save(piece, voice, "pieces", files[-1], tries)
+        if not ok:
+            break
+    if ok:
+        # edge-tts додає понад секунду тиші в кінці: обрізаємо по краях і ставимо свою паузу
+        cut = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08"
+        chains = [f"[{i}:a]{cut},areverse,{cut},areverse,apad=pad_dur={PIECE_GAP if i < len(files) - 1 else 0.3}[p{i}]"
+                  for i in range(len(files))]
+        joined = "".join(f"[p{i}]" for i in range(len(files)))
+        graph = ";".join([*chains, f"{joined}concat=n={len(files)}:v=0:a=1[out]"])
+        inputs = [a for f in files for a in ("-i", str(f))]
+        res = subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", graph, "-map", "[out]",
+                              "-ac", "1", "-b:a", "48k", str(path)], capture_output=True, text=True)
+        ok = res.returncode == 0
+        if not ok:
+            print(f"  склеювання не вдалося: {res.stderr.strip()[:200]}")
+    for f in files:
+        f.unlink(missing_ok=True)
+    return ok
+
+
+async def stretched(text: str, voice: str, speed: str, path: pathlib.Path) -> bool:
+    """Розтягує швидший запис того самого голосу. Афіна часто збоїть, і так персонаж не переходить на запасний голос."""
+    import subprocess
+
+    key = next((k for k, v in VOICES.items() if v == voice), None)
+    for faster in [s for s in ("slow", "normal") if TEMPO[s] > TEMPO[speed]]:
+        src = CARDS / f"{card_id(key, faster, text)}.mp3"
+        own = src if key and src.exists() else path.with_name(f"{path.stem}.{faster}.mp3")
+        if own != src and not await edge_save(text, voice, faster, own, 2):
+            continue
+        cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(own), "-af", f"atempo={TEMPO[speed] / TEMPO[faster]}",
+               "-ac", "1", "-b:a", "48k", str(path)]
+        ok = subprocess.run(cmd).returncode == 0
+        if own != src:
+            own.unlink(missing_ok=True)
+        if ok:
+            return True
+        path.unlink(missing_ok=True)
     return False
 
 
@@ -239,7 +330,10 @@ async def synth(engine: str, name: str, speed: str, text: str, path: pathlib.Pat
         return local_voice.save(name, TEMPO[speed], text, path)
     if engine == "google":
         return await google_save(text, name, speed, path)
-    return await edge_save(text, name, speed, path, tries)
+    if speed == "pieces":
+        return await pieces_save(text, name, path, tries) or await stretched(text, name, speed, path)
+    ok = await edge_save(text, name, speed, path, tries)
+    return ok or (speed != "normal" and await stretched(text, name, speed, path))
 
 
 async def render(engine, name, fx, speed, text, path, tries) -> bool:
@@ -289,8 +383,10 @@ def scenes(data: dict, desk: bool = False):
             who = {}
             for line in lines:
                 voice = line.get("voice", "f")
-                key = voice if not desk and part["type"] == "dialogue" else fx_voice(voice, line.get("fx", part.get("fx")))
-                who.setdefault(voice, set()).update(card_id(key, sp, line["el"]) for sp in speeds)
+                dialogue = not desk and part["type"] == "dialogue"
+                key = voice if dialogue else fx_voice(voice, line.get("fx", part.get("fx")))
+                who.setdefault(voice, set()).update(
+                    card_id(key, line_tempo(part, sp, line["el"]) if dialogue else sp, line["el"]) for sp in speeds)
             out.append(who)
     return out
 
