@@ -20,6 +20,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+from phrase_voices import default_voice, known_voices, phrases  # noqa: E402
 from tts import DESK_DLG, GREEK, card_id, desk_jobs, is_long, jobs_for_lesson, line_tempo, tempo  # noqa: E402
 AUDIO = json.loads((ROOT / "audio" / "index.json").read_text("utf-8"))
 WORD_VOICE = "m"
@@ -67,8 +68,8 @@ def part_seconds(p, i):
         t += clip("uk", "normal", p["intro"]) + PAUSE["afterIntro"]
     kind = p["type"]
     if kind in ("words", "review"):
-        v = p.get("voice", WORD_VOICE)
         for it in p.get("items", []):
+            v = it.get("voice") or p.get("voice", WORD_VOICE)
             t += TICK + clip("uk", "normal", it["uk"]) + p.get("pause", PAUSE["answer"])
             c = clip(v, tempo("slow", it["el"]), it["el"])
             t += c + (math.ceil(c) + 1 if is_long(it["el"]) else 1) + clip(v, tempo("normal", it["el"]), it["el"]) + PAUSE["afterWord"]
@@ -93,7 +94,8 @@ def part_seconds(p, i):
             if line.get("uk"):
                 t += clip("uk", "normal", line["uk"])
             if line.get("el"):
-                t += 0.5 + clip("m", tempo("slow", line["el"]), line["el"]) + 1 + clip("m", tempo("normal", line["el"]), line["el"])
+                v = line.get("voice") or WORD_VOICE
+                t += 0.5 + clip(v, tempo("slow", line["el"]), line["el"]) + 1 + clip(v, tempo("normal", line["el"]), line["el"])
             t += 1
     elif kind == "exam":
         if p.get("instruction"):
@@ -168,6 +170,7 @@ def check(path: pathlib.Path, tracks, pods):
         errors.append("повторюються id частин")
     core = bonus = 0
     known = known_before(date)
+    voices = known_voices()
     for i, p in enumerate(L.get("parts", [])):
         tag = f"{p.get('id')} ({p.get('type')})"
         if p.get("type") not in TYPES:
@@ -176,6 +179,12 @@ def check(path: pathlib.Path, tracks, pods):
         if not p.get("title"):
             errors.append(f"{tag}: немає title")
         kind = p["type"]
+        for x in phrases(p):
+            voice = x.get("voice") or default_voice(p)
+            if voice not in GREEK:
+                errors.append(f"{tag}: voice має бути одним з {VOICE_KEYS}: {x}")
+            elif voices.get(x["el"], voice) != voice:
+                errors.append(f"{tag}: «{x['el']}» каже персонаж з голосом {voices[x['el']]}, а не {voice}: запусти tools/phrase_voices.py")
         if kind in ("words", "review"):
             for it in p.get("items", []):
                 if not it.get("el") or not it.get("uk"):

@@ -185,8 +185,8 @@ def jobs_for_lesson(lesson: dict):
         if part.get("intro"):
             out.append(("uk", "normal", part["intro"]))
         if part["type"] in ("words", "review"):
-            voice = part.get("voice", WORD_VOICE)
             for item in part["items"]:
+                voice = item.get("voice") or part.get("voice", WORD_VOICE)  # фразу персонажа читає його голос
                 out.append(("uk", "normal", item["uk"]))
                 out.append((voice, tempo("slow", item["el"]), item["el"]))
                 out.append((voice, tempo("normal", item["el"]), item["el"]))
@@ -199,8 +199,9 @@ def jobs_for_lesson(lesson: dict):
                 if line.get("uk"):
                     out.append(("uk", "normal", line["uk"]))
                 if line.get("el"):
-                    out.append(("m", tempo("slow", line["el"]), line["el"]))
-                    out.append(("m", tempo("normal", line["el"]), line["el"]))
+                    voice = line.get("voice") or WORD_VOICE
+                    out.append((voice, tempo("slow", line["el"]), line["el"]))
+                    out.append((voice, tempo("normal", line["el"]), line["el"]))
         elif part["type"] == "exam":
             # завдання іспиту: як examSegs у site/src/timeline.js
             if part.get("instruction"):

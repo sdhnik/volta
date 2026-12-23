@@ -80,8 +80,8 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
   }
 
   if (part.type === 'words' || part.type === 'review') {
-    const voice = part.voice || WORD_VOICE;
     for (const [i, it] of (part.items || []).entries()) {
+      const voice = it.voice || part.voice || WORD_VOICE; // фразу персонажа читає його голос
       const b = { part: pi, item: i };
       if (i > 0) segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
       segs.push(...(await clip(ctx, audioIndex, 'uk', 'normal', it.uk, { ...b, role: 'uk' })));
@@ -142,9 +142,10 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
       if (line.uk) segs.push(...(await clip(ctx, audioIndex, 'uk', 'normal', line.uk, { ...b, role: 'uk' })));
       if (line.el) {
         if (line.uk) segs.push(...gaps(0.5, b));
-        segs.push(...(await clip(ctx, audioIndex, 'm', tempo('slow', line.el), line.el, { ...b, role: 'el' })));
+        const voice = line.voice || WORD_VOICE;
+        segs.push(...(await clip(ctx, audioIndex, voice, tempo('slow', line.el), line.el, { ...b, role: 'el' })));
         segs.push(...gaps(1, b));
-        segs.push(...(await clip(ctx, audioIndex, 'm', tempo('normal', line.el), line.el, { ...b, role: 'el' })));
+        segs.push(...(await clip(ctx, audioIndex, voice, tempo('normal', line.el), line.el, { ...b, role: 'el' })));
       }
       segs.push(...gaps(1, b));
     }
