@@ -73,7 +73,7 @@ class PartsAgree(unittest.TestCase):
         text = "Με καλέσατε για να δώσω μια κατάθεση για το ατύχημα."
         self.assertEqual(tts.pieces(text), ["Με καλέσατε,", "για να δώσω μια κατάθεση,", "για το ατύχημα."])
         card = {"parts": [{"type": "review", "items": [{"uk": "x", "el": text}, {"uk": "y", "el": "Πώς ονομάζεστε;"}]}]}
-        self.assertEqual([s for v, s, _ in tts.jobs_for_lesson(card) if v == "m"], ["pieces", "slow", "slow", "normal"])
+        self.assertEqual([s for v, s, _ in tts.jobs_for_lesson(card) if v == "m"], ["pieces", "normal", "slow", "normal"])
 
     def test_character_phrase_keeps_character_voice(self):
         card = {"parts": [{"type": "review", "items": [{"uk": "x", "el": "Μένω στην Πλάκα.", "voice": "f"}, {"uk": "y", "el": "η οδός"}]}]}

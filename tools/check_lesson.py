@@ -21,7 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from phrase_voices import default_voice, known_voices, phrases  # noqa: E402
-from tts import DESK_DLG, GREEK, card_id, desk_jobs, is_long, jobs_for_lesson, line_tempo, tempo  # noqa: E402
+from tts import DESK_DLG, GREEK, card_id, desk_jobs, is_long, jobs_for_lesson, tempo  # noqa: E402
 AUDIO = json.loads((ROOT / "audio" / "index.json").read_text("utf-8"))
 WORD_VOICE = "m"
 VOICE_KEYS = "/".join(GREEK)
@@ -72,12 +72,12 @@ def part_seconds(p, i):
             v = it.get("voice") or p.get("voice", WORD_VOICE)
             t += TICK + clip("uk", "normal", it["uk"]) + p.get("pause", PAUSE["answer"])
             c = clip(v, tempo("slow", it["el"]), it["el"])
-            t += c + (math.ceil(c) + 1 if is_long(it["el"]) else 1) + clip(v, tempo("normal", it["el"]), it["el"]) + PAUSE["afterWord"]
+            t += c + (math.ceil(c) + 1 if is_long(it["el"]) else 1) + clip(v, "normal", it["el"]) + PAUSE["afterWord"]
     elif kind == "dialogue":
         for si, speed in enumerate(p.get("speeds", ["normal"])):
             t += PAUSE["betweenSpeeds"] if si else 0
             for line in p.get("lines", []):
-                c = clip(line.get("voice", "f"), line_tempo(p, speed, line["el"]), line["el"])
+                c = clip(line.get("voice", "f"), tempo(speed, line["el"]), line["el"])
                 t += TICK + c + (math.ceil(c) + 1 if p.get("shadow") else PAUSE["dialogueLine"])
     elif kind == "questions":
         for it in p.get("items", []):
@@ -88,14 +88,14 @@ def part_seconds(p, i):
             elif it.get("open"):  # непідготовлене запитання: лише пауза, зразка немає
                 t += it.get("pause", PAUSE["open"])
             else:
-                t += p.get("pause", PAUSE["question"]) + clip("f", tempo("normal", it["answer"]), it["answer"]) + PAUSE["afterAnswer"]
+                t += p.get("pause", PAUSE["question"]) + clip("f", "normal", it["answer"]) + PAUSE["afterAnswer"]
     elif kind == "explain":
         for line in p.get("lines", []):
             if line.get("uk"):
                 t += clip("uk", "normal", line["uk"])
             if line.get("el"):
                 v = line.get("voice") or WORD_VOICE
-                t += 0.5 + clip(v, tempo("slow", line["el"]), line["el"]) + 1 + clip(v, tempo("normal", line["el"]), line["el"])
+                t += 0.5 + clip(v, tempo("slow", line["el"]), line["el"]) + 1 + clip(v, "normal", line["el"])
             t += 1
     elif kind == "exam":
         if p.get("instruction"):

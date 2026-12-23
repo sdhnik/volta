@@ -53,7 +53,8 @@ RATES = {"pieces": "-35%", "slow": "-25%", "normal": "+0%"}
 TEMPO = {"pieces": 0.6, "slow": 0.75, "normal": 1}
 
 # Довгі фрази (рішення користувача 23 грудня 2026: «хай буде довше, але зрозуміло»). На слух -25% для них
-# усе одно швидко, тож замість slow звучить pieces (по 2–4 слова з паузами), а замість normal — slow.
+# усе одно швидко, тож замість slow звучить pieces (по 2–4 слова з паузами). Друге читання завжди у звичайному
+# темпі: порядок «повільно, потім нормально» користувач просив повернути того ж вечора.
 # Довжину рахує також isLong у site/src/timeline.js: міняй разом. Завдань іспиту й «За столом» це не стосується.
 LONG = 11  # груп голосних, приблизно від 5–6 слів
 PIECE_GAP = 0.8  # пауза між шматками, с
@@ -68,12 +69,7 @@ def is_long(text: str) -> bool:
 
 def tempo(speed: str, text: str) -> str:
     """Темп із поправкою на довжину фрази."""
-    return {"slow": "pieces", "normal": "slow"}[speed] if is_long(text) else speed
-
-
-def line_tempo(part: dict, speed: str, text: str) -> str:
-    """Репліка діалогу: другий прохід лишається у звичайному темпі, а в шедоуінгу її треба встигнути повторити."""
-    return tempo(speed, text) if speed == "slow" or part.get("shadow") else speed
+    return "pieces" if speed == "slow" and is_long(text) else speed
 
 
 def pieces(text: str) -> list[str]:
@@ -189,11 +185,11 @@ def jobs_for_lesson(lesson: dict):
                 voice = item.get("voice") or part.get("voice", WORD_VOICE)  # фразу персонажа читає його голос
                 out.append(("uk", "normal", item["uk"]))
                 out.append((voice, tempo("slow", item["el"]), item["el"]))
-                out.append((voice, tempo("normal", item["el"]), item["el"]))
+                out.append((voice, "normal", item["el"]))
         elif part["type"] == "dialogue":
             for speed in part.get("speeds", ["normal"]):
                 for line in part["lines"]:
-                    out.append((line.get("voice", "f"), line_tempo(part, speed, line["el"]), line["el"]))
+                    out.append((line.get("voice", "f"), tempo(speed, line["el"]), line["el"]))
         elif part["type"] == "explain":
             for line in part["lines"]:
                 if line.get("uk"):
@@ -201,7 +197,7 @@ def jobs_for_lesson(lesson: dict):
                 if line.get("el"):
                     voice = line.get("voice") or WORD_VOICE
                     out.append((voice, tempo("slow", line["el"]), line["el"]))
-                    out.append((voice, tempo("normal", line["el"]), line["el"]))
+                    out.append((voice, "normal", line["el"]))
         elif part["type"] == "exam":
             # завдання іспиту: як examSegs у site/src/timeline.js
             if part.get("instruction"):
@@ -225,7 +221,7 @@ def jobs_for_lesson(lesson: dict):
             for item in part["items"]:
                 out.append(("m", tempo("slow", item["el"]), item["el"]))
                 if not item.get("me") and not item.get("open"):  # me озвучує volta-media; open без зразка
-                    out.append(("f", tempo("normal", item["answer"]), item["answer"]))
+                    out.append(("f", "normal", item["answer"]))
     return out
 
 
@@ -389,7 +385,7 @@ def scenes(data: dict, desk: bool = False):
                 dialogue = not desk and part["type"] == "dialogue"
                 key = voice if dialogue else fx_voice(voice, line.get("fx", part.get("fx")))
                 who.setdefault(voice, set()).update(
-                    card_id(key, line_tempo(part, sp, line["el"]) if dialogue else sp, line["el"]) for sp in speeds)
+                    card_id(key, tempo(sp, line["el"]) if dialogue else sp, line["el"]) for sp in speeds)
             out.append(who)
     return out
 

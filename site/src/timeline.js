@@ -48,12 +48,11 @@ function gaps(sec, base) {
 
 // ctx.missing рахує фрази без озвучки: «Сьогодні» показує «N фраз без озвучки»
 // Довга фраза на слух швидка навіть повільно, тож замість slow звучить pieces (шматками з паузами),
-// а замість normal — slow. Як is_long, tempo й line_tempo у tools/tts.py: міняй разом.
+// а друге читання завжди у звичайному темпі. Як is_long і tempo у tools/tts.py: міняй разом.
 const LONG = 11; // груп голосних
 export const isLong = (text) =>
   (text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').match(/[αεηιουω]+/g) || []).length >= LONG;
-export const tempo = (speed, text) => (isLong(text) ? { slow: 'pieces', normal: 'slow' }[speed] : speed);
-export const lineTempo = (part, speed, text) => (speed === 'slow' || part.shadow ? tempo(speed, text) : speed);
+export const tempo = (speed, text) => (speed === 'slow' && isLong(text) ? 'pieces' : speed);
 
 async function clip(ctx, audioIndex, voice, speed, text, base) {
   // повільнішого варіанта ще немає (озвучка триває): краще швидша фраза, ніж тиша
@@ -91,7 +90,7 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
       // довгу фразу після читання шматками встигаєш повторити вголос
       if (isLong(it.el)) segs.push(...gaps(Math.ceil(c[0]?.dur || 2) + 1, { ...b, role: 'repeat' }));
       else segs.push(...gaps(PAUSE.slowToNormal, b));
-      segs.push(...(await clip(ctx, audioIndex, voice, tempo('normal', it.el), it.el, { ...b, role: 'el' })));
+      segs.push(...(await clip(ctx, audioIndex, voice, 'normal', it.el, { ...b, role: 'el' })));
       segs.push(...gaps(PAUSE.afterWord, b));
     }
   } else if (part.type === 'dialogue') {
@@ -101,7 +100,7 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
       for (const [i, line] of (part.lines || []).entries()) {
         const b = { part: pi, item: i, pass: si };
         if (i > 0 || si > 0) segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
-        const c = await clip(ctx, audioIndex, line.voice || 'f', lineTempo(part, speed, line.el), line.el, { ...b, role: 'el' });
+        const c = await clip(ctx, audioIndex, line.voice || 'f', tempo(speed, line.el), line.el, { ...b, role: 'el' });
         segs.push(...c);
         // шедоуінг: пауза, щоб повторити репліку вголос (її тривалість + 1 с)
         if (part.shadow) segs.push(...gaps(Math.ceil(c[0]?.dur || 2) + 1, { ...b, role: 'answer' }));
@@ -132,7 +131,7 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
         continue;
       }
       segs.push(...gaps(part.pause ?? PAUSE.question, { ...b, role: 'answer' }));
-      segs.push(...(await clip(ctx, audioIndex, 'f', tempo('normal', it.answer), it.answer, { ...b, role: 'el' })));
+      segs.push(...(await clip(ctx, audioIndex, 'f', 'normal', it.answer, { ...b, role: 'el' })));
       segs.push(...gaps(PAUSE.afterAnswer, b));
     }
   } else if (part.type === 'explain') {
@@ -145,7 +144,7 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
         const voice = line.voice || WORD_VOICE;
         segs.push(...(await clip(ctx, audioIndex, voice, tempo('slow', line.el), line.el, { ...b, role: 'el' })));
         segs.push(...gaps(1, b));
-        segs.push(...(await clip(ctx, audioIndex, voice, tempo('normal', line.el), line.el, { ...b, role: 'el' })));
+        segs.push(...(await clip(ctx, audioIndex, voice, 'normal', line.el, { ...b, role: 'el' })));
       }
       segs.push(...gaps(1, b));
     }
