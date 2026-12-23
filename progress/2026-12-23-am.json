@@ -11,20 +11,20 @@
   {
    "id": "p1",
    "type": "explain",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 42
   },
   {
    "id": "p2",
    "type": "media",
    "media": "neohel-a2/cd/1.mp3",
-   "status": "none",
-   "heard": 0
+   "status": "done",
+   "heard": 135
   },
   {
    "id": "p3",
    "type": "words",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -126,5 +126,5 @@
  "items": [],
  "device": "ht38vl6e",
  "app": "2026-12-23 · d823cb7",
- "saved": "2026-12-23T07:12:06.985Z"
+ "saved": "2026-12-23T07:15:04.778Z"
 }
