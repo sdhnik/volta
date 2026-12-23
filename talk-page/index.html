@@ -264,7 +264,7 @@ async function begin(old) {
   st = old || { turns: [], help: {}, seconds: 0 };
   ending = false; rate = C.RATE[talk.level] || 0.8;
   $('mine').append($('plan')); $('mine').open = !!talk.user.image || talk.user.parts.some((p) => p.card);
-  show('talk'); setText(false);
+  show('talk'); scrollTo(0, 0); setText(false);
   try { wake = await navigator.wakeLock?.request('screen'); } catch {}
   clearInterval(tick);
   tick = setInterval(() => { if (document.visibilityState !== 'visible') return; st.seconds++; $('clock').textContent = `${Math.floor(st.seconds / 60)}:${String(st.seconds % 60).padStart(2, '0')} · ${talk.minutes} хв`; if (st.seconds % 15 === 0) save(); }, 1000);
