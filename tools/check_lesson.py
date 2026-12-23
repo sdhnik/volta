@@ -21,7 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from phrase_voices import default_voice, known_voices, phrases  # noqa: E402
-from tts import DESK_DLG, GREEK, card_id, desk_jobs, is_long, jobs_for_lesson, tempo  # noqa: E402
+from tts import DESK_DLG, GREEK, card_id, desk_jobs, is_long, jobs_for_lesson, question_voices, tempo  # noqa: E402
 AUDIO = json.loads((ROOT / "audio" / "index.json").read_text("utf-8"))
 WORD_VOICE = "m"
 VOICE_KEYS = "/".join(GREEK)
@@ -80,15 +80,17 @@ def part_seconds(p, i):
                 c = clip(line.get("voice", "f"), tempo(speed, line["el"]), line["el"])
                 t += TICK + c + (math.ceil(c) + 1 if p.get("shadow") else PAUSE["dialogueLine"])
     elif kind == "questions":
+        ask, reply = question_voices(p)
         for it in p.get("items", []):
-            t += TICK + clip("m", tempo("slow", it["el"]), it["el"])
+            t += TICK + clip(ask, tempo("slow", it["el"]), it["el"])
             if it.get("me"):  # як у timeline.js: пауза → зразок → повтор уголос → зразок
                 d = it["me"].get("duration") or 5
                 t += it.get("pause", p.get("pause", max(12, math.ceil(d) + 8))) + d + math.ceil(d) + 2 + d + PAUSE["afterAnswer"]
             elif it.get("open"):  # непідготовлене запитання: лише пауза, зразка немає
                 t += it.get("pause", PAUSE["open"])
             else:
-                t += p.get("pause", PAUSE["question"]) + clip("f", "normal", it["answer"]) + PAUSE["afterAnswer"]
+                t += p.get("pause", PAUSE["question"]) + clip(reply, tempo("slow", it["answer"]), it["answer"]) + 1
+                t += clip(reply, "normal", it["answer"]) + PAUSE["afterAnswer"]
     elif kind == "explain":
         for line in p.get("lines", []):
             if line.get("uk"):

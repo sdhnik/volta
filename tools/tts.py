@@ -51,11 +51,15 @@ VOICES = {
 GREEK = tuple(v for v in VOICES if v != "uk")
 RATES = {"pieces": "-35%", "slow": "-25%", "normal": "+0%"}
 TEMPO = {"pieces": 0.6, "slow": 0.75, "normal": 1}
+TEMPO_EDGE = {"pieces": 0.65, "slow": 0.75}  # те саме, що RATES
 
 # Довгі фрази (рішення користувача 23 грудня 2026: «хай буде довше, але зрозуміло»). На слух -25% для них
 # усе одно швидко, тож замість slow звучить pieces (по 2–4 слова з паузами). Друге читання завжди у звичайному
 # темпі: порядок «повільно, потім нормально» користувач просив повернути того ж вечора.
 # Довжину рахує також isLong у site/src/timeline.js: міняй разом. Завдань іспиту й «За столом» це не стосується.
+# Однаковий відсоток дає різну швидкість: «Πώς ονομάζεστε;» повільне, а «το επώνυμο» майже як у розмові.
+# Тому повільні записи (slow, pieces) ще й міряємо: швидші за CALM_MAX перечитуємо до CALM складів за секунду.
+CALM, CALM_MAX = 4.5, 4.8
 LONG = 11  # груп голосних, приблизно від 5–6 слів
 PIECE_GAP = 0.8  # пауза між шматками, с
 STARTERS = set("""και κι αλλά γιατί επειδή όταν αν ότι που για από σε στο στη στην στον στα στις στους με χωρίς μέχρι
@@ -65,6 +69,36 @@ STARTERS = set("""και κι αλλά γιατί επειδή όταν αν ό�
 def is_long(text: str) -> bool:
     plain = "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
     return len(re.findall("[αεηιουω]+", plain)) >= LONG
+
+
+def syllables(text: str) -> int:
+    t = unicodedata.normalize("NFC", text.lower())
+    t = re.sub("[αά]ι|αί|[εέ]ι|εί|[οό]ι|οί|ού|ου|υι|αυ|αύ|ευ|εύ", "α", t)
+    t = "".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c))
+    return len(re.findall("[αεηιουω]", t))
+
+
+def pace(path: pathlib.Path, text: str) -> float:
+    """Складів за секунду мовлення, без пауз довших за чверть секунди. 0, якщо виміряти не вдалося."""
+    import array
+    import subprocess
+
+    raw = subprocess.run(["ffmpeg", "-v", "quiet", "-i", str(path), "-f", "s16le", "-ar", "8000", "-ac", "1", "-"],
+                         capture_output=True).stdout
+    a = array.array("h", raw[: len(raw) // 2 * 2])
+    spoken = quiet = 0
+    for i in range(0, len(a), 160):  # кадри по 20 мс
+        if max(map(abs, a[i : i + 160])) > 330:
+            spoken += 1 + (quiet if spoken and quiet <= 12 else 0)
+            quiet = 0
+        else:
+            quiet += 1
+    return round(syllables(text) / (spoken * 0.02), 2) if spoken else 0
+
+
+def needs_calm(key: str, speed: str, text: str) -> bool:
+    """Довге slow буває лише в завданнях іспиту: там темп не сповільнюємо."""
+    return split_voice(key) != ("uk", None) and (speed == "pieces" or (speed == "slow" and not is_long(text)))
 
 
 def tempo(speed: str, text: str) -> str:
@@ -174,6 +208,11 @@ def file_id(engine: str, voice: str, speed: str, text: str) -> str:
     return hashlib.sha1(f"{engine}:{voice}|{speed}|{text}".encode("utf-8")).hexdigest()[:16]
 
 
+def question_voices(part: dict) -> tuple[str, str]:
+    """Голоси запитання й відповіді. Відповідь від імені користувача позначає answer_voice: "m"."""
+    return ("f", "m") if part.get("answer_voice") == "m" else ("m", "f")
+
+
 def jobs_for_lesson(lesson: dict):
     """Повертає список (voice, speed, text) для всіх фраз уроку."""
     out = []
@@ -217,11 +256,13 @@ def jobs_for_lesson(lesson: dict):
                 if item.get("why"):
                     out.append(("uk", "normal", item["why"]))
         elif part["type"] == "questions":
-            # запитання читає Nestoras повільно, зразок відповіді Athina
+            # запитання читає Nestoras повільно, зразок відповіді Athina повільно й у темпі (answer_voice: "m" — навпаки)
             for item in part["items"]:
-                out.append(("m", tempo("slow", item["el"]), item["el"]))
+                ask, answer = question_voices(part)
+                out.append((ask, tempo("slow", item["el"]), item["el"]))
                 if not item.get("me") and not item.get("open"):  # me озвучує volta-media; open без зразка
-                    out.append(("f", "normal", item["answer"]))
+                    out.append((answer, tempo("slow", item["answer"]), item["answer"]))
+                    out.append((answer, "normal", item["answer"]))
     return out
 
 
@@ -241,12 +282,17 @@ def desk_jobs(desk: dict):
     return out
 
 
-async def edge_save(text: str, voice: str, speed: str, path: pathlib.Path, tries: int) -> bool:
+def ready(path: pathlib.Path) -> bool:
+    """Запис є і не порожній (перерваний запуск лишає файл без звуку)."""
+    return path.exists() and path.stat().st_size > 0
+
+
+async def edge_save(text: str, voice: str, speed: str, path: pathlib.Path, tries: int, rate: str | None = None) -> bool:
     import edge_tts  # тут, щоб check_lesson міг брати jobs_for_lesson без edge-tts
 
     for attempt in range(1, tries + 1):
         try:
-            await edge_tts.Communicate(text, voice, rate=RATES[speed]).save(str(path))
+            await edge_tts.Communicate(text, voice, rate=rate or RATES[speed]).save(str(path))
             await asyncio.sleep(1)  # не засипати сервіс запитами
             return True
         except Exception as exc:  # мережа або сервіс
@@ -271,14 +317,14 @@ async def google_save(text: str, lang: str, speed: str, path: pathlib.Path, trie
     return False
 
 
-async def pieces_save(text: str, voice: str, path: pathlib.Path, tries: int) -> bool:
+async def pieces_save(text: str, voice: str, path: pathlib.Path, tries: int, rate: str | None = None) -> bool:
     """Озвучує шматки фрази окремо (щоб у кожного була своя інтонація) і склеює з паузами."""
     import subprocess
 
     files, ok = [], True
     for i, piece in enumerate(pieces(text)):
         files.append(path.with_name(f"{path.stem}.part{i}.mp3"))
-        ok = await edge_save(piece, voice, "pieces", files[-1], tries)
+        ok = await edge_save(piece, voice, "pieces", files[-1], tries, rate)
         if not ok:
             break
     if ok:
@@ -308,7 +354,7 @@ async def stretched(text: str, voice: str, speed: str, path: pathlib.Path) -> bo
     key = next((k for k, v in VOICES.items() if v == voice), None)
     for other in [s for s in ("slow", "normal") if s != speed]:
         src = CARDS / f"{card_id(key, other, text)}.mp3"
-        own = src if key and src.exists() else path.with_name(f"{path.stem}.{other}.mp3")
+        own = src if key and ready(src) else path.with_name(f"{path.stem}.{other}.mp3")
         if own != src and not await edge_save(text, voice, other, own, 2):
             continue
         cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(own), "-af", f"atempo={TEMPO[speed] / TEMPO[other]}",
@@ -337,12 +383,33 @@ async def synth(engine: str, name: str, speed: str, text: str, path: pathlib.Pat
 
 async def render(engine, name, fx, speed, text, path, tries) -> bool:
     """Файл уже є або озвучено (з ефектом, якщо треба)."""
-    if path.exists():
+    if ready(path):
         return True  # ефект накладено, коли файл створювали
     ok = await synth(engine, name, speed, text, path, tries) and (not fx or apply_fx(path, fx, text))
     if not ok:
         path.unlink(missing_ok=True)
     return ok
+
+
+async def calm(engine, name, speed, text, path, now: float) -> pathlib.Path | None:
+    """Перечитує надто швидкий «повільний» запис. Файл має інше ім'я, бо телефон кешує аудіо за адресою."""
+    import subprocess
+
+    out = path.with_name(f"{path.stem}-calm.mp3")
+    if ready(out):
+        return out
+    factor = max(CALM / now, 0.6)
+    if engine == "edge":
+        rate = f"{round((TEMPO_EDGE[speed] * factor - 1) * 100):+d}%"
+        save = pieces_save(text, name, out, 2, rate) if speed == "pieces" else edge_save(text, name, speed, out, 2, rate)
+        if await save:
+            return out
+    out.unlink(missing_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(path), "-af", f"atempo={factor:.3f}", "-ac", "1", "-b:a", "48k", str(out)]
+    if subprocess.run(cmd).returncode == 0:
+        return out
+    out.unlink(missing_ok=True)
+    return None
 
 
 async def primary(key: str, speed: str, text: str, tries: int) -> dict | None:
@@ -353,6 +420,10 @@ async def primary(key: str, speed: str, text: str, tries: int) -> dict | None:
     if not await render(engine, name, fx, speed, text, path, tries):
         return None
     entry = {"file": path.name, "voice": full, "rate": RATES[speed], "fallback": False}
+    if needs_calm(key, speed, text):
+        entry["pace"] = pace(path, text)
+        if entry["pace"] > CALM_MAX and (slower := await calm(engine, name, speed, text, path, entry["pace"])):
+            entry |= {"file": slower.name, "pace": pace(slower, text)}
     return entry | ({"fx": fx} if fx else {})
 
 
@@ -467,7 +538,7 @@ async def build_lessons() -> list:
     got = {}
     for cid, (voice, speed, text) in jobs.items():
         entry = index.get(cid)
-        if entry and not entry["fallback"]:
+        if entry and not entry["fallback"] and ("pace" in entry or not needs_calm(voice, speed, text)):
             stats["ready"] += 1
             got[cid] = entry
             continue

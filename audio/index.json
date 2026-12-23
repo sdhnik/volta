@@ -32,6 +32,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 3.96,
   "duration": 5.64
  },
  "031b4a84dfcaca4e": {
@@ -48,26 +49,37 @@
   "fallback": false,
   "duration": 1.87
  },
+ "0336417a283953ac": {
+  "file": "0336417a283953ac-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.49,
+  "duration": 3.48
+ },
  "035fde967cab0a33": {
-  "file": "035fde967cab0a33.mp3",
+  "file": "035fde967cab0a33-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.54
- },
- "0432886bb2e12734": {
-  "file": "0432886bb2e12734.mp3",
-  "voice": "el-GR-AthinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 2.18
+  "pace": 4.48,
+  "duration": 3.46
  },
  "04df2a2ca2dea0f0": {
   "file": "04df2a2ca2dea0f0.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.55,
   "duration": 2.18
+ },
+ "04e2042ae61b7db5": {
+  "file": "04e2042ae61b7db5.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-35%",
+  "fallback": false,
+  "pace": 4.19,
+  "duration": 5.21
  },
  "069df5eb9b5425d7": {
   "file": "069df5eb9b5425d7.mp3",
@@ -116,7 +128,15 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.76,
   "duration": 2.38
+ },
+ "08b048f70c0c9dc8": {
+  "file": "08b048f70c0c9dc8.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 2.52
  },
  "0922bc129658614b": {
   "file": "0922bc129658614b.mp3",
@@ -181,6 +201,14 @@
   "fallback": false,
   "duration": 3.29
  },
+ "0d3be43ddee87499": {
+  "file": "0d3be43ddee87499.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.55,
+  "duration": 2.54
+ },
  "0d4eb1f0903b3171": {
   "file": "0d4eb1f0903b3171.mp3",
   "voice": "el-GR-NestorasNeural",
@@ -236,6 +264,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.69,
   "duration": 2.21
  },
  "120d0bad0b9acf23": {
@@ -253,11 +282,12 @@
   "duration": 1.87
  },
  "122e8c6663220e34": {
-  "file": "122e8c6663220e34.mp3",
+  "file": "122e8c6663220e34-calm.mp3",
   "voice": "el-GR-AthinaNeural",
   "rate": "-35%",
   "fallback": false,
-  "duration": 3.41
+  "pace": 4.49,
+  "duration": 3.62
  },
  "125edd77f9523018": {
   "file": "125edd77f9523018.mp3",
@@ -265,13 +295,6 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 2.02
- },
- "12a376ac76d2793b": {
-  "file": "12a376ac76d2793b.mp3",
-  "voice": "el-GR-AthinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 2.45
  },
  "12a611e479c495a1": {
   "file": "12a611e479c495a1.mp3",
@@ -299,6 +322,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 3.68,
   "duration": 8.47
  },
  "137f623917b3e11d": {
@@ -320,28 +344,24 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.05,
   "duration": 2.33
  },
  "13f59ab01605d4b7": {
-  "file": "13f59ab01605d4b7.mp3",
+  "file": "13f59ab01605d4b7-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.5
+  "pace": 4.46,
+  "duration": 2.95
  },
  "1423d14b1fc4ca52": {
   "file": "1423d14b1fc4ca52.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.72,
   "duration": 3.67
- },
- "14d4fff081c41e4a": {
-  "file": "14d4fff081c41e4a.mp3",
-  "voice": "el-GR-AthinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 2.35
  },
  "150dd306be29963f": {
   "file": "150dd306be29963f.mp3",
@@ -376,6 +396,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.76,
   "duration": 2.38
  },
  "186c239d80c9e873": {
@@ -390,6 +411,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.17,
   "duration": 2.23
  },
  "189645e6bb6c3f2c": {
@@ -397,6 +419,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.65,
   "duration": 2.4
  },
  "19455f05a3ce1389": {
@@ -418,6 +441,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.72,
   "duration": 2.62
  },
  "19e9dfa76c868aef": {
@@ -454,6 +478,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.33,
   "duration": 2.35
  },
  "1a40232c5ca73d70": {
@@ -464,18 +489,28 @@
   "duration": 2.28
  },
  "1a5c1679e26cd677": {
-  "file": "1a5c1679e26cd677.mp3",
+  "file": "1a5c1679e26cd677-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.54
+  "pace": 4.55,
+  "duration": 2.93
  },
- "1b4c1d450e4ea057": {
-  "file": "1b4c1d450e4ea057.mp3",
+ "1ada5e054599eb20": {
+  "file": "1ada5e054599eb20.mp3",
   "voice": "el-GR-AthinaNeural",
-  "rate": "+0%",
+  "rate": "-35%",
   "fallback": false,
-  "duration": 2.88
+  "pace": 4.19,
+  "duration": 6.72
+ },
+ "1b4a874af784d8f8": {
+  "file": "1b4a874af784d8f8-calm.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.49,
+  "duration": 3.24
  },
  "1b5598abb74655fd": {
   "file": "1b5598abb74655fd.mp3",
@@ -497,6 +532,14 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 2.93
+ },
+ "1b5b65f0498ee535": {
+  "file": "1b5b65f0498ee535-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.44,
+  "duration": 2.54
  },
  "1b9d697847e1b322": {
   "file": "1b9d697847e1b322.mp3",
@@ -525,6 +568,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.62,
   "duration": 4.01
  },
  "1cbfee13b55af049": {
@@ -560,6 +604,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.78,
   "duration": 4.13
  },
  "1d6e187b766fa5e5": {
@@ -581,6 +626,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.65,
   "duration": 2.4
  },
  "1df1ec0d2f051623": {
@@ -588,6 +634,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.85,
   "duration": 2.81
  },
  "1e4f09ed6ab2575a": {
@@ -616,6 +663,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.66,
   "duration": 2.26
  },
  "20c1e618b1e32f83": {
@@ -637,6 +685,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.38,
   "duration": 3.0
  },
  "22aedcc3d6e74345": {
@@ -682,11 +731,12 @@
   "duration": 1.87
  },
  "24bc68f43eab4142": {
-  "file": "24bc68f43eab4142.mp3",
+  "file": "24bc68f43eab4142-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 4.01
+  "pace": 4.47,
+  "duration": 4.56
  },
  "24bffac4cff24122": {
   "file": "24bffac4cff24122.mp3",
@@ -714,6 +764,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.17,
   "duration": 2.45
  },
  "25e7451a0baa9486": {
@@ -736,13 +787,6 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 4.08
- },
- "264be5630d8b6c15": {
-  "file": "264be5630d8b6c15.mp3",
-  "voice": "el-GR-AthinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 2.3
  },
  "2707c7d57f969543": {
   "file": "2707c7d57f969543.mp3",
@@ -808,11 +852,12 @@
   "duration": 1.9
  },
  "29745c8dab533336": {
-  "file": "29745c8dab533336.mp3",
+  "file": "29745c8dab533336-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.14
+  "pace": 4.46,
+  "duration": 4.44
  },
  "2a4aca4b7edddbed": {
   "file": "2a4aca4b7edddbed.mp3",
@@ -829,11 +874,12 @@
   "duration": 3.62
  },
  "2accf1a24f57cabf": {
-  "file": "2accf1a24f57cabf.mp3",
+  "file": "2accf1a24f57cabf-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.98
+  "pace": 4.49,
+  "duration": 3.38
  },
  "2b2b960a014724bf": {
   "file": "2b2b960a014724bf.mp3",
@@ -871,11 +917,12 @@
   "duration": 2.3
  },
  "2c6a1d897de5f006": {
-  "file": "2c6a1d897de5f006.mp3",
+  "file": "2c6a1d897de5f006-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.9
+  "pace": 4.55,
+  "duration": 3.74
  },
  "2c9769bc17241ef7": {
   "file": "2c9769bc17241ef7.mp3",
@@ -920,18 +967,20 @@
   "duration": 8.86
  },
  "2e8ef4b19154b79d": {
-  "file": "2e8ef4b19154b79d.mp3",
+  "file": "2e8ef4b19154b79d-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.05
+  "pace": 4.55,
+  "duration": 3.62
  },
  "2ea8ac1ca82f16b7": {
-  "file": "2ea8ac1ca82f16b7.mp3",
+  "file": "2ea8ac1ca82f16b7-calm.mp3",
   "voice": "el-GR-AthinaNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.9
+  "pace": 4.44,
+  "duration": 3.48
  },
  "2f2fc3c414f03299": {
   "file": "2f2fc3c414f03299.mp3",
@@ -939,13 +988,6 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 1.87
- },
- "2f338d2c699c1e04": {
-  "file": "2f338d2c699c1e04.mp3",
-  "voice": "el-GR-AthinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 1.99
  },
  "2f4734a19123eb99": {
   "file": "2f4734a19123eb99.mp3",
@@ -980,6 +1022,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.35,
   "duration": 2.47
  },
  "30f7a8312bbed21d": {
@@ -990,11 +1033,12 @@
   "duration": 1.87
  },
  "31a99ef70f2db7fe": {
-  "file": "31a99ef70f2db7fe.mp3",
+  "file": "31a99ef70f2db7fe-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.22
+  "pace": 4.46,
+  "duration": 4.37
  },
  "31ebf160e5175ef5": {
   "file": "31ebf160e5175ef5.mp3",
@@ -1011,17 +1055,19 @@
   "duration": 10.51
  },
  "3222568d0b4a2447": {
-  "file": "3222568d0b4a2447.mp3",
+  "file": "3222568d0b4a2447-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.57
+  "pace": 4.55,
+  "duration": 2.78
  },
  "32a66fda216afbed": {
   "file": "32a66fda216afbed.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.41,
   "duration": 3.26
  },
  "32acb64c95f90ce3": {
@@ -1050,6 +1096,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.85,
   "duration": 2.26
  },
  "3386fe416bb61841": {
@@ -1060,11 +1107,12 @@
   "duration": 1.87
  },
  "33d1e64913c6c1f1": {
-  "file": "33d1e64913c6c1f1.mp3",
+  "file": "33d1e64913c6c1f1-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.52
+  "pace": 4.48,
+  "duration": 3.41
  },
  "340a1abf6872dd4b": {
   "file": "340a1abf6872dd4b.mp3",
@@ -1093,7 +1141,16 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.95,
   "duration": 2.3
+ },
+ "364769d1e136d9f0": {
+  "file": "364769d1e136d9f0-calm.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.5,
+  "duration": 3.96
  },
  "36b48cfc55576d82": {
   "file": "36b48cfc55576d82.mp3",
@@ -1103,17 +1160,19 @@
   "duration": 2.09
  },
  "36fa24dd945ec576": {
-  "file": "36fa24dd945ec576.mp3",
+  "file": "36fa24dd945ec576-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.42
+  "pace": 4.55,
+  "duration": 2.93
  },
  "372b83a8830da94a": {
   "file": "372b83a8830da94a.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.3,
   "duration": 5.16
  },
  "37496e8db0278914": {
@@ -1180,11 +1239,12 @@
   "duration": 8.02
  },
  "3a325491fc898412": {
-  "file": "3a325491fc898412.mp3",
+  "file": "3a325491fc898412-calm.mp3",
   "voice": "el-GR-AthinaNeural",
   "rate": "-35%",
   "fallback": false,
-  "duration": 6.55
+  "pace": 4.46,
+  "duration": 7.97
  },
  "3a8276652fa71bae": {
   "file": "3a8276652fa71bae.mp3",
@@ -1194,11 +1254,12 @@
   "duration": 1.87
  },
  "3aeca5ae169c0cf5": {
-  "file": "3aeca5ae169c0cf5.mp3",
+  "file": "3aeca5ae169c0cf5-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.22
+  "pace": 4.46,
+  "duration": 3.96
  },
  "3af4dc9d98601148": {
   "file": "3af4dc9d98601148.mp3",
@@ -1212,6 +1273,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.75,
   "duration": 2.26
  },
  "3c2aad6a49fa35fd": {
@@ -1219,14 +1281,8 @@
   "voice": "el-GR-AthinaNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.17,
   "duration": 5.26
- },
- "3c408e4166c35c5c": {
-  "file": "3c408e4166c35c5c.mp3",
-  "voice": "el-GR-NestorasNeural",
-  "rate": "-25%",
-  "fallback": false,
-  "duration": 2.38
  },
  "3c68e2b137bbce2b": {
   "file": "3c68e2b137bbce2b.mp3",
@@ -1234,13 +1290,6 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 2.59
- },
- "3caa47d5cb18fc90": {
-  "file": "3caa47d5cb18fc90.mp3",
-  "voice": "el-GR-AthinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 2.23
  },
  "3cf5ad1a5e3ab86f": {
   "file": "3cf5ad1a5e3ab86f.mp3",
@@ -1310,7 +1359,16 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.76,
   "duration": 2.4
+ },
+ "400006d7dd0ddd62": {
+  "file": "400006d7dd0ddd62-calm.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.46,
+  "duration": 3.91
  },
  "40029ddfdd24f50e": {
   "file": "40029ddfdd24f50e.mp3",
@@ -1326,11 +1384,20 @@
   "fallback": false,
   "duration": 1.9
  },
+ "40cf1e0f2fda144a": {
+  "file": "40cf1e0f2fda144a-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.46,
+  "duration": 4.01
+ },
  "41e01a5d0915a9e7": {
   "file": "41e01a5d0915a9e7.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.44,
   "duration": 4.13
  },
  "42197f958ff442f3": {
@@ -1338,14 +1405,16 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.0,
   "duration": 2.52
  },
  "4226f4c5d689a9ae": {
-  "file": "4226f4c5d689a9ae.mp3",
+  "file": "4226f4c5d689a9ae-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.66
+  "pace": 4.55,
+  "duration": 3.17
  },
  "423aec85d5744fa7": {
   "file": "423aec85d5744fa7.mp3",
@@ -1439,11 +1508,12 @@
   "duration": 3.34
  },
  "45a717171f9211c2": {
-  "file": "45a717171f9211c2.mp3",
+  "file": "45a717171f9211c2-calm.mp3",
   "voice": "el-GR-AthinaNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.93
+  "pace": 4.5,
+  "duration": 3.82
  },
  "469495be3ade4fc1": {
   "file": "469495be3ade4fc1.mp3",
@@ -1471,6 +1541,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.95,
   "duration": 2.3
  },
  "4762cd34d76fc44d": {
@@ -1506,6 +1577,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.45,
   "duration": 2.71
  },
  "491669158e1bcee5": {
@@ -1513,6 +1585,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.55,
   "duration": 4.92
  },
  "49813fd47c8b6023": {
@@ -1523,24 +1596,34 @@
   "duration": 1.87
  },
  "498ab8682237fadb": {
-  "file": "498ab8682237fadb.mp3",
+  "file": "498ab8682237fadb-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.52
+  "pace": 4.55,
+  "duration": 3.43
  },
  "4a135b1663087b22": {
-  "file": "4a135b1663087b22.mp3",
+  "file": "4a135b1663087b22-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.47
+  "pace": 4.55,
+  "duration": 2.98
+ },
+ "4a3348544a1e227b": {
+  "file": "4a3348544a1e227b.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 1.87
  },
  "4a5b4ff3c87ce17e": {
   "file": "4a5b4ff3c87ce17e.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.11,
   "duration": 2.9
  },
  "4a899549cab3d2c3": {
@@ -1558,18 +1641,20 @@
   "duration": 8.42
  },
  "4abedb07075f443f": {
-  "file": "4abedb07075f443f.mp3",
+  "file": "4abedb07075f443f-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.71
+  "pace": 4.48,
+  "duration": 2.95
  },
  "4b0968f8fbc6bcf2": {
-  "file": "4b0968f8fbc6bcf2.mp3",
+  "file": "4b0968f8fbc6bcf2-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.64
+  "pace": 4.48,
+  "duration": 3.29
  },
  "4b16b39f61c74409": {
   "file": "4b16b39f61c74409.mp3",
@@ -1604,6 +1689,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 2.98,
   "duration": 3.24
  },
  "4d12a0379ae9fb4b": {
@@ -1625,6 +1711,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.92,
   "duration": 3.0
  },
  "4e0a705cd5333eb0": {
@@ -1639,6 +1726,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 2.22,
   "duration": 2.35
  },
  "4e5f844fe9a0b59a": {
@@ -1667,6 +1755,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.65,
   "duration": 2.38
  },
  "4f4f78a75f414e4a": {
@@ -1674,6 +1763,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.1,
   "duration": 4.1
  },
  "50a0ff59ed98b2df": {
@@ -1681,6 +1771,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.55,
   "duration": 2.86
  },
  "517a837d9d7aaadd": {
@@ -1702,6 +1793,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.55,
   "duration": 2.45
  },
  "52647395bc8cf4cb": {
@@ -1719,11 +1811,12 @@
   "duration": 1.87
  },
  "5280ddafaa279a7c": {
-  "file": "5280ddafaa279a7c.mp3",
+  "file": "5280ddafaa279a7c-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.26
+  "pace": 4.55,
+  "duration": 4.2
  },
  "52907614cc78d550": {
   "file": "52907614cc78d550.mp3",
@@ -1744,14 +1837,16 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.95,
   "duration": 2.52
  },
  "5340d0f8e49e963e": {
-  "file": "5340d0f8e49e963e.mp3",
+  "file": "5340d0f8e49e963e-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.0
+  "pace": 4.59,
+  "duration": 4.01
  },
  "53497cb71dbf394f": {
   "file": "53497cb71dbf394f.mp3",
@@ -1782,6 +1877,14 @@
   "fallback": false,
   "duration": 2.28
  },
+ "53a6e014e612bd0c": {
+  "file": "53a6e014e612bd0c-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.55,
+  "duration": 3.29
+ },
  "53f7da6d706d1f69": {
   "file": "53f7da6d706d1f69.mp3",
   "voice": "uk-UA-PolinaNeural",
@@ -1789,11 +1892,19 @@
   "fallback": false,
   "duration": 5.18
  },
+ "5412c13ece380dc2": {
+  "file": "5412c13ece380dc2.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 2.52
+ },
  "544d5a4bf6b42713": {
   "file": "544d5a4bf6b42713.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.66,
   "duration": 2.38
  },
  "54c5a92581fd0e62": {
@@ -1801,6 +1912,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.73,
   "duration": 2.9
  },
  "54e8c06d2c710fc8": {
@@ -1815,13 +1927,23 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.12,
   "duration": 2.57
+ },
+ "55536961ebebf64b": {
+  "file": "55536961ebebf64b-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.49,
+  "duration": 3.46
  },
  "55f00468a4d4a6f0": {
   "file": "55f00468a4d4a6f0.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.49,
   "duration": 2.45
  },
  "561719e94a306c6c": {
@@ -1831,19 +1953,13 @@
   "fallback": false,
   "duration": 1.87
  },
- "5653b8a8ed7e657a": {
-  "file": "5653b8a8ed7e657a.mp3",
-  "voice": "uk-UA-PolinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 1.87
- },
  "5677fead328e6483": {
-  "file": "5677fead328e6483.mp3",
+  "file": "5677fead328e6483-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.4
+  "pace": 4.63,
+  "duration": 2.95
  },
  "56ac2b921520e119": {
   "file": "56ac2b921520e119.mp3",
@@ -1857,6 +1973,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.05,
   "duration": 2.3
  },
  "572b702ed4ca2f20": {
@@ -1867,11 +1984,12 @@
   "duration": 1.87
  },
  "57a2f801859216c6": {
-  "file": "57a2f801859216c6.mp3",
+  "file": "57a2f801859216c6-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.18
+  "pace": 4.41,
+  "duration": 2.33
  },
  "58130fa1f1a9a3e5": {
   "file": "58130fa1f1a9a3e5.mp3",
@@ -1892,6 +2010,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.85,
   "duration": 2.3
  },
  "58ebc421f6d34527": {
@@ -1902,11 +2021,12 @@
   "duration": 6.22
  },
  "5939dee343ac31df": {
-  "file": "5939dee343ac31df.mp3",
+  "file": "5939dee343ac31df-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.62
+  "pace": 4.55,
+  "duration": 3.17
  },
  "59658cc105018718": {
   "file": "59658cc105018718.mp3",
@@ -1920,6 +2040,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.74,
   "duration": 5.64
  },
  "59c685bfef106362": {
@@ -1993,11 +2114,12 @@
   "duration": 2.18
  },
  "5bfac3e37f2406fd": {
-  "file": "5bfac3e37f2406fd.mp3",
+  "file": "5bfac3e37f2406fd-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.12
+  "pace": 4.55,
+  "duration": 4.01
  },
  "5ca2d89dc6a102ed": {
   "file": "5ca2d89dc6a102ed.mp3",
@@ -2005,6 +2127,14 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 3.6
+ },
+ "5cc5c804ef621d38": {
+  "file": "5cc5c804ef621d38-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-35%",
+  "fallback": false,
+  "pace": 4.45,
+  "duration": 4.9
  },
  "5d52ca404a4d6db0": {
   "file": "5d52ca404a4d6db0.mp3",
@@ -2032,28 +2162,32 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.35,
   "duration": 3.62
  },
  "5de405f453728a3c": {
-  "file": "5de405f453728a3c.mp3",
+  "file": "5de405f453728a3c-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.52
+  "pace": 4.63,
+  "duration": 2.9
  },
  "5e40587915659062": {
-  "file": "5e40587915659062.mp3",
+  "file": "5e40587915659062-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.26
+  "pace": 4.55,
+  "duration": 2.86
  },
  "5e48eb80421fadb6": {
-  "file": "5e48eb80421fadb6.mp3",
+  "file": "5e48eb80421fadb6-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.5
+  "pace": 4.55,
+  "duration": 2.88
  },
  "5e559f6e6ac89a68": {
   "file": "5e559f6e6ac89a68.mp3",
@@ -2109,6 +2243,7 @@
   "voice": "el-GR-AthinaNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.68,
   "duration": 3.26
  },
  "60e231a9874bfe4a": {
@@ -2137,6 +2272,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.62,
   "duration": 2.74
  },
  "616f2ae33fb95c15": {
@@ -2207,6 +2343,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.26,
   "duration": 3.7
  },
  "64fc04e1e8b604e7": {
@@ -2252,18 +2389,20 @@
   "duration": 1.94
  },
  "665c767be03b8ad6": {
-  "file": "665c767be03b8ad6.mp3",
+  "file": "665c767be03b8ad6-calm.mp3",
   "voice": "el-GR-AthinaNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.26
+  "pace": 4.44,
+  "duration": 4.27
  },
  "6661f6b2c380df62": {
-  "file": "6661f6b2c380df62.mp3",
+  "file": "6661f6b2c380df62-calm.mp3",
   "voice": "el-GR-AthinaNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.76
+  "pace": 4.43,
+  "duration": 3.29
  },
  "666d977c2e8592dd": {
   "file": "666d977c2e8592dd.mp3",
@@ -2287,11 +2426,12 @@
   "duration": 1.87
  },
  "66f605edcfd82597": {
-  "file": "66f605edcfd82597.mp3",
+  "file": "66f605edcfd82597-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.45
+  "pace": 4.55,
+  "duration": 2.95
  },
  "671f3234cb3e8333": {
   "file": "671f3234cb3e8333.mp3",
@@ -2389,6 +2529,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.35,
   "duration": 2.93
  },
  "6c75a987b4be66ae": {
@@ -2424,6 +2565,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.05,
   "duration": 2.28
  },
  "6e40ab6a00db8f7c": {
@@ -2431,21 +2573,24 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.17,
   "duration": 2.23
  },
  "6ed1fd7a536c71d4": {
-  "file": "6ed1fd7a536c71d4.mp3",
+  "file": "6ed1fd7a536c71d4-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.71
+  "pace": 4.48,
+  "duration": 3.17
  },
  "6f9c1b1ca697395b": {
-  "file": "6f9c1b1ca697395b.mp3",
+  "file": "6f9c1b1ca697395b-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.0
+  "pace": 4.55,
+  "duration": 3.67
  },
  "6fef2e261e0a57f5": {
   "file": "6fef2e261e0a57f5.mp3",
@@ -2453,6 +2598,13 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 2.04
+ },
+ "6ffad1c6e8320cb5": {
+  "file": "6ffad1c6e8320cb5.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 2.4
  },
  "70a5a36684af0508": {
   "file": "70a5a36684af0508.mp3",
@@ -2476,11 +2628,12 @@
   "duration": 3.55
  },
  "72536949831205a2": {
-  "file": "72536949831205a2.mp3",
+  "file": "72536949831205a2-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.78
+  "pace": 4.55,
+  "duration": 2.98
  },
  "72b404ebb9901c9d": {
   "file": "72b404ebb9901c9d.mp3",
@@ -2504,24 +2657,27 @@
   "duration": 6.26
  },
  "737711907cd70e69": {
-  "file": "737711907cd70e69.mp3",
+  "file": "737711907cd70e69-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.05
+  "pace": 4.49,
+  "duration": 3.7
  },
  "73c86d8a6cd99a68": {
-  "file": "73c86d8a6cd99a68.mp3",
+  "file": "73c86d8a6cd99a68-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
-  "duration": 4.39
+  "pace": 4.49,
+  "duration": 4.75
  },
  "73eeb9fb98ca3c88": {
   "file": "73eeb9fb98ca3c88.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.17,
   "duration": 3.62
  },
  "7426f5dc1b3ab8d1": {
@@ -2559,11 +2715,20 @@
   "fallback": false,
   "duration": 1.87
  },
+ "75e4d05c3f866b9c": {
+  "file": "75e4d05c3f866b9c-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-35%",
+  "fallback": false,
+  "pace": 4.48,
+  "duration": 4.63
+ },
  "75fe52080520668e": {
   "file": "75fe52080520668e.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.12,
   "duration": 2.42
  },
  "761d102b64e6314d": {
@@ -2571,6 +2736,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.0,
   "duration": 2.59
  },
  "76ae9a3f68781adf": {
@@ -2595,11 +2761,12 @@
   "duration": 2.06
  },
  "775a23f314682379": {
-  "file": "775a23f314682379.mp3",
+  "file": "775a23f314682379-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.3
+  "pace": 4.44,
+  "duration": 2.71
  },
  "796b54d253f8065e": {
   "file": "796b54d253f8065e.mp3",
@@ -2615,12 +2782,28 @@
   "fallback": false,
   "duration": 6.31
  },
+ "7a1184d7834a1be3": {
+  "file": "7a1184d7834a1be3-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.43,
+  "duration": 3.24
+ },
  "7a7046550bae7a3f": {
   "file": "7a7046550bae7a3f.mp3",
   "voice": "uk-UA-PolinaNeural",
   "rate": "+0%",
   "fallback": false,
   "duration": 2.09
+ },
+ "7a7cb26e391dd0b4": {
+  "file": "7a7cb26e391dd0b4.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "-35%",
+  "fallback": false,
+  "pace": 4.79,
+  "duration": 3.41
  },
  "7ace39ddbcdfaa6c": {
   "file": "7ace39ddbcdfaa6c.mp3",
@@ -2655,7 +2838,16 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.65,
   "duration": 2.4
+ },
+ "7bb1d0cd21d5fc3d": {
+  "file": "7bb1d0cd21d5fc3d-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.43,
+  "duration": 3.26
  },
  "7bdd30dff6eda73e": {
   "file": "7bdd30dff6eda73e.mp3",
@@ -2683,6 +2875,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.26,
   "duration": 2.38
  },
  "7ddc0aa7865a5d4e": {
@@ -2690,13 +2883,23 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.03,
   "duration": 2.69
+ },
+ "7e154ba92ae91f33": {
+  "file": "7e154ba92ae91f33-calm.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.55,
+  "duration": 4.54
  },
  "7e438331696e0039": {
   "file": "7e438331696e0039.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.55,
   "duration": 2.4
  },
  "7e641e4f80ff2eac": {
@@ -2718,14 +2921,16 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.31,
   "duration": 2.64
  },
  "7f3c9536dd268cbe": {
-  "file": "7f3c9536dd268cbe.mp3",
+  "file": "7f3c9536dd268cbe-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.54
+  "pace": 4.48,
+  "duration": 3.58
  },
  "7f8edeae0044dbd5": {
   "file": "7f8edeae0044dbd5.mp3",
@@ -2735,11 +2940,12 @@
   "duration": 2.23
  },
  "7fc9965e0a94a6f8": {
-  "file": "7fc9965e0a94a6f8.mp3",
+  "file": "7fc9965e0a94a6f8-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.18
+  "pace": 4.41,
+  "duration": 2.33
  },
  "7ffc3299f2802044": {
   "file": "7ffc3299f2802044.mp3",
@@ -2756,11 +2962,12 @@
   "duration": 3.98
  },
  "80f472eecd6b5b0c": {
-  "file": "80f472eecd6b5b0c.mp3",
+  "file": "80f472eecd6b5b0c-calm.mp3",
   "voice": "el-GR-AthinaNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.86
+  "pace": 4.47,
+  "duration": 4.44
  },
  "813bbf89a6a824af": {
   "file": "813bbf89a6a824af.mp3",
@@ -2769,12 +2976,28 @@
   "fallback": false,
   "duration": 1.87
  },
+ "816e8ab57c88410d": {
+  "file": "816e8ab57c88410d.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 2.4
+ },
  "81b0d5a7a08c0181": {
-  "file": "81b0d5a7a08c0181.mp3",
+  "file": "81b0d5a7a08c0181-calm.mp3",
   "voice": "el-GR-AthinaNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.05
+  "pace": 4.5,
+  "duration": 3.67
+ },
+ "82209cc02b785c7c": {
+  "file": "82209cc02b785c7c-calm.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.46,
+  "duration": 4.22
  },
  "82345269fc277e54": {
   "file": "82345269fc277e54.mp3",
@@ -2788,6 +3011,7 @@
   "voice": "el-GR-AthinaNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.45,
   "duration": 4.68
  },
  "8382e86a7b3d61ef": {
@@ -2798,11 +3022,12 @@
   "duration": 7.85
  },
  "83fdae8fdc7c539a": {
-  "file": "83fdae8fdc7c539a.mp3",
+  "file": "83fdae8fdc7c539a-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.0
+  "pace": 4.49,
+  "duration": 3.62
  },
  "8441bcd01dcf04b1": {
   "file": "8441bcd01dcf04b1.mp3",
@@ -2818,6 +3043,14 @@
   "fallback": false,
   "duration": 1.87
  },
+ "846c76c5cf566f2d": {
+  "file": "846c76c5cf566f2d-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.48,
+  "duration": 2.88
+ },
  "848515e02343d5fd": {
   "file": "848515e02343d5fd.mp3",
   "voice": "uk-UA-PolinaNeural",
@@ -2826,18 +3059,20 @@
   "duration": 1.87
  },
  "850e6e2b06a08837": {
-  "file": "850e6e2b06a08837.mp3",
+  "file": "850e6e2b06a08837-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.66
+  "pace": 4.55,
+  "duration": 2.86
  },
  "85a536ffc1c6975b": {
-  "file": "85a536ffc1c6975b.mp3",
+  "file": "85a536ffc1c6975b-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.0
+  "pace": 4.55,
+  "duration": 3.41
  },
  "85b1d091e42f9fcf": {
   "file": "85b1d091e42f9fcf.mp3",
@@ -2886,6 +3121,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.08,
   "duration": 2.42
  },
  "8752f992fb081f62": {
@@ -2903,17 +3139,19 @@
   "duration": 1.87
  },
  "87b345f4b722c707": {
-  "file": "87b345f4b722c707.mp3",
+  "file": "87b345f4b722c707-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.86
+  "pace": 4.49,
+  "duration": 3.14
  },
  "87b847fde07f8031": {
   "file": "87b847fde07f8031.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.29,
   "duration": 2.26
  },
  "87c2b0ff830ffccd": {
@@ -2938,11 +3176,12 @@
   "duration": 2.42
  },
  "88f26b3dfe9007f3": {
-  "file": "88f26b3dfe9007f3.mp3",
+  "file": "88f26b3dfe9007f3-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.48
+  "pace": 4.55,
+  "duration": 4.01
  },
  "8912ba434c9bf58b": {
   "file": "8912ba434c9bf58b.mp3",
@@ -2958,13 +3197,6 @@
   "fallback": false,
   "duration": 6.07
  },
- "898f7f843cbcd64c": {
-  "file": "898f7f843cbcd64c.mp3",
-  "voice": "el-GR-NestorasNeural",
-  "rate": "-25%",
-  "fallback": false,
-  "duration": 2.71
- },
  "8a0fde33e1d57fd1": {
   "file": "8a0fde33e1d57fd1.mp3",
   "voice": "uk-UA-PolinaNeural",
@@ -2977,6 +3209,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.26,
   "duration": 2.35
  },
  "8b37dbcfa58857a4": {
@@ -2984,6 +3217,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.62,
   "duration": 2.83
  },
  "8b7dbd13abea44ed": {
@@ -3001,11 +3235,12 @@
   "duration": 1.87
  },
  "8c4970426ac7fc66": {
-  "file": "8c4970426ac7fc66.mp3",
+  "file": "8c4970426ac7fc66-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.54
+  "pace": 4.48,
+  "duration": 3.46
  },
  "8c58e8a501149941": {
   "file": "8c58e8a501149941.mp3",
@@ -3035,6 +3270,13 @@
   "fallback": false,
   "duration": 2.45
  },
+ "8cff7136fe63deae": {
+  "file": "8cff7136fe63deae.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 3.1
+ },
  "8d0706f1f327f9a7": {
   "file": "8d0706f1f327f9a7.mp3",
   "voice": "uk-UA-PolinaNeural",
@@ -3054,6 +3296,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.26,
   "duration": 2.5
  },
  "8e81f77122f451a7": {
@@ -3061,7 +3304,16 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.29,
   "duration": 2.23
+ },
+ "8eb935482525cd9f": {
+  "file": "8eb935482525cd9f.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-35%",
+  "fallback": false,
+  "pace": 4.32,
+  "duration": 4.2
  },
  "8ebae16600483457": {
   "file": "8ebae16600483457.mp3",
@@ -3131,6 +3383,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.76,
   "duration": 2.38
  },
  "9171d8bf96118b49": {
@@ -3173,6 +3426,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.33,
   "duration": 2.45
  },
  "9438e09d5dd49b63": {
@@ -3208,6 +3462,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.17,
   "duration": 2.4
  },
  "966b2949c381cf22": {
@@ -3216,6 +3471,14 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 2.47
+ },
+ "96a8742610707619": {
+  "file": "96a8742610707619-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.46,
+  "duration": 3.79
  },
  "970ace6ed09ddf75": {
   "file": "970ace6ed09ddf75.mp3",
@@ -3239,11 +3502,12 @@
   "duration": 6.98
  },
  "98243134a373da55": {
-  "file": "98243134a373da55.mp3",
+  "file": "98243134a373da55-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.74
+  "pace": 4.48,
+  "duration": 3.1
  },
  "98c0f8c4702bca32": {
   "file": "98c0f8c4702bca32.mp3",
@@ -3288,13 +3552,6 @@
   "fallback": false,
   "duration": 1.87
  },
- "9a2bc963e0773dce": {
-  "file": "9a2bc963e0773dce.mp3",
-  "voice": "el-GR-NestorasNeural",
-  "rate": "-25%",
-  "fallback": false,
-  "duration": 2.74
- },
  "9aae42b5cc23928d": {
   "file": "9aae42b5cc23928d.mp3",
   "voice": "el-GR-NestorasNeural",
@@ -3316,18 +3573,28 @@
   "fallback": false,
   "duration": 6.24
  },
+ "9b35bf8b210f5851": {
+  "file": "9b35bf8b210f5851.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.79,
+  "duration": 3.6
+ },
  "9b75a016c9498087": {
-  "file": "9b75a016c9498087.mp3",
+  "file": "9b75a016c9498087-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.5
+  "pace": 4.55,
+  "duration": 2.95
  },
  "9c9803f5d65b5822": {
   "file": "9c9803f5d65b5822.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.66,
   "duration": 2.4
  },
  "9ca2d21645b7fb74": {
@@ -3344,6 +3611,13 @@
   "fallback": false,
   "duration": 1.99
  },
+ "9dc53da4f72563ba": {
+  "file": "9dc53da4f72563ba.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 2.62
+ },
  "9dc869e42f183f59": {
   "file": "9dc869e42f183f59.mp3",
   "voice": "el-GR-AthinaNeural",
@@ -3357,14 +3631,16 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.92,
   "duration": 2.57
  },
  "9e97283a32f1b2bb": {
-  "file": "9e97283a32f1b2bb.mp3",
+  "file": "9e97283a32f1b2bb-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.3
+  "pace": 4.65,
+  "duration": 2.54
  },
  "9ea965bf7e3a4b4e": {
   "file": "9ea965bf7e3a4b4e.mp3",
@@ -3420,6 +3696,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.44,
   "duration": 2.45
  },
  "a11bb9d2eec1e94e": {
@@ -3448,6 +3725,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 3.55,
   "duration": 6.02
  },
  "a2cb008cb0a07176": {
@@ -3464,12 +3742,21 @@
   "fallback": false,
   "duration": 1.87
  },
+ "a331add578237e23": {
+  "file": "a331add578237e23-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.41,
+  "duration": 3.6
+ },
  "a3b4386aa31a5ac9": {
-  "file": "a3b4386aa31a5ac9.mp3",
+  "file": "a3b4386aa31a5ac9-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.02
+  "pace": 4.49,
+  "duration": 3.6
  },
  "a3bf0e44b552d738": {
   "file": "a3bf0e44b552d738.mp3",
@@ -3490,6 +3777,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.55,
   "duration": 2.54
  },
  "a427b29088534556": {
@@ -3546,6 +3834,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.33,
   "duration": 2.35
  },
  "a74ef73aef28a697": {
@@ -3553,6 +3842,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.76,
   "duration": 2.4
  },
  "a77191799d8ca2c4": {
@@ -3560,34 +3850,39 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.57,
   "duration": 2.35
  },
  "a77d0586063230f2": {
-  "file": "a77d0586063230f2.mp3",
+  "file": "a77d0586063230f2-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.95
+  "pace": 4.55,
+  "duration": 3.67
  },
- "a7c9e48eae3cf0e3": {
-  "file": "a7c9e48eae3cf0e3.mp3",
+ "a81a05101e9cf78d": {
+  "file": "a81a05101e9cf78d.mp3",
   "voice": "el-GR-AthinaNeural",
-  "rate": "+0%",
+  "rate": "-35%",
   "fallback": false,
-  "duration": 2.18
+  "pace": 4.14,
+  "duration": 7.34
  },
- "a7f2dde21b587e57": {
-  "file": "a7f2dde21b587e57.mp3",
-  "voice": "el-GR-NestorasNeural",
+ "a87288f412d216d5": {
+  "file": "a87288f412d216d5-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.5
+  "pace": 4.55,
+  "duration": 3.65
  },
  "a9325a845c5ec772": {
   "file": "a9325a845c5ec772.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.01,
   "duration": 3.22
  },
  "a96808094fca9302": {
@@ -3605,11 +3900,12 @@
   "duration": 1.87
  },
  "a98fc2e83a21ef2a": {
-  "file": "a98fc2e83a21ef2a.mp3",
+  "file": "a98fc2e83a21ef2a-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.52
+  "pace": 4.55,
+  "duration": 2.86
  },
  "a9a0bc2b7a6ca7b3": {
   "file": "a9a0bc2b7a6ca7b3.mp3",
@@ -3625,6 +3921,14 @@
   "fallback": false,
   "duration": 1.87
  },
+ "aaadb3d8df1299ec": {
+  "file": "aaadb3d8df1299ec.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-35%",
+  "fallback": false,
+  "pace": 4.37,
+  "duration": 6.96
+ },
  "ab77cd049f1eb863": {
   "file": "ab77cd049f1eb863.mp3",
   "voice": "el-GR-NestorasNeural",
@@ -3637,6 +3941,7 @@
   "voice": "pocket:kostas",
   "rate": "-35%",
   "fallback": false,
+  "pace": 3.25,
   "duration": 4.75
  },
  "ab827d3ac6f46c6c": {
@@ -3654,11 +3959,12 @@
   "duration": 1.87
  },
  "abdd5e3626d89959": {
-  "file": "abdd5e3626d89959.mp3",
+  "file": "abdd5e3626d89959-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.45
+  "pace": 4.55,
+  "duration": 2.98
  },
  "ad25002027ed085a": {
   "file": "ad25002027ed085a.mp3",
@@ -3688,6 +3994,13 @@
   "fallback": false,
   "duration": 5.71
  },
+ "ae08419dcea495d6": {
+  "file": "ae08419dcea495d6.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 1.9
+ },
  "aecd61880ef71f3c": {
   "file": "aecd61880ef71f3c.mp3",
   "voice": "el-GR-AthinaNeural",
@@ -3703,11 +4016,12 @@
   "duration": 1.87
  },
  "af483f6dbbab9458": {
-  "file": "af483f6dbbab9458.mp3",
+  "file": "af483f6dbbab9458-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.3
+  "pace": 4.44,
+  "duration": 2.78
  },
  "afdf6ba0a7e309be": {
   "file": "afdf6ba0a7e309be.mp3",
@@ -3717,11 +4031,20 @@
   "fx": "phone",
   "duration": 4.3
  },
+ "b001974ce5e45e12": {
+  "file": "b001974ce5e45e12.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.48,
+  "duration": 2.78
+ },
  "b04c8377f5e081be": {
   "file": "b04c8377f5e081be.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 2.53,
   "duration": 3.12
  },
  "b09d0eff79d08a8f": {
@@ -3729,6 +4052,7 @@
   "voice": "el-GR-AthinaNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.72,
   "duration": 2.47
  },
  "b0acb8476e7e1cad": {
@@ -3736,6 +4060,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.17,
   "duration": 2.45
  },
  "b0df0d3392a01d46": {
@@ -3743,6 +4068,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.17,
   "duration": 2.28
  },
  "b11489b097a77aa5": {
@@ -3767,11 +4093,12 @@
   "duration": 6.7
  },
  "b1b72581381aa593": {
-  "file": "b1b72581381aa593.mp3",
+  "file": "b1b72581381aa593-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
-  "duration": 4.66
+  "pace": 4.49,
+  "duration": 4.97
  },
  "b20010c689610f3f": {
   "file": "b20010c689610f3f.mp3",
@@ -3781,11 +4108,12 @@
   "duration": 7.9
  },
  "b20d9bc385e3a469": {
-  "file": "b20d9bc385e3a469.mp3",
+  "file": "b20d9bc385e3a469-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.71
+  "pace": 4.55,
+  "duration": 3.62
  },
  "b217553b03fb2d6d": {
   "file": "b217553b03fb2d6d.mp3",
@@ -3813,6 +4141,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.55,
   "duration": 4.06
  },
  "b29f65f935aa5792": {
@@ -3830,11 +4159,12 @@
   "duration": 1.87
  },
  "b307f8f4198df8c3": {
-  "file": "b307f8f4198df8c3.mp3",
+  "file": "b307f8f4198df8c3-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.26
+  "pace": 4.5,
+  "duration": 4.2
  },
  "b30e5de9b42da688": {
   "file": "b30e5de9b42da688.mp3",
@@ -3848,6 +4178,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.28,
   "duration": 4.46
  },
  "b311943500304d34": {
@@ -3869,6 +4200,7 @@
   "voice": "el-GR-AthinaNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.15,
   "duration": 5.98
  },
  "b42abb3cd4b831c8": {
@@ -3886,11 +4218,12 @@
   "duration": 1.9
  },
  "b4f0a2f75fc58e1c": {
-  "file": "b4f0a2f75fc58e1c.mp3",
+  "file": "b4f0a2f75fc58e1c-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.36
+  "pace": 4.51,
+  "duration": 4.49
  },
  "b51ff9900527b7e6": {
   "file": "b51ff9900527b7e6.mp3",
@@ -3935,18 +4268,20 @@
   "duration": 4.13
  },
  "b685204cae0cbafd": {
-  "file": "b685204cae0cbafd.mp3",
+  "file": "b685204cae0cbafd-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.91
+  "pace": 4.55,
+  "duration": 4.51
  },
  "b6c38db31cd09f1b": {
-  "file": "b6c38db31cd09f1b.mp3",
+  "file": "b6c38db31cd09f1b-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.33
+  "pace": 4.55,
+  "duration": 3.29
  },
  "b6e13a9bb339d9cb": {
   "file": "b6e13a9bb339d9cb.mp3",
@@ -3991,11 +4326,12 @@
   "duration": 7.7
  },
  "b85e55c694e816a4": {
-  "file": "b85e55c694e816a4.mp3",
+  "file": "b85e55c694e816a4-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.34
+  "pace": 4.46,
+  "duration": 3.96
  },
  "b8f221cfa50ae849": {
   "file": "b8f221cfa50ae849.mp3",
@@ -4009,6 +4345,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.29,
   "duration": 2.3
  },
  "ba201ed78487847c": {
@@ -4016,6 +4353,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.23,
   "duration": 3.43
  },
  "ba22a4fdfae13ca1": {
@@ -4033,22 +4371,16 @@
   "duration": 1.87
  },
  "ba51772b0e9e89c7": {
-  "file": "ba51772b0e9e89c7.mp3",
+  "file": "ba51772b0e9e89c7-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.71
+  "pace": 4.55,
+  "duration": 3.17
  },
  "bacdf7b82caeeb6f": {
   "file": "bacdf7b82caeeb6f.mp3",
   "voice": "el-GR-AthinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 1.87
- },
- "bad547c256d89a98": {
-  "file": "bad547c256d89a98.mp3",
-  "voice": "uk-UA-PolinaNeural",
   "rate": "+0%",
   "fallback": false,
   "duration": 1.87
@@ -4079,6 +4411,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 3.55,
   "duration": 5.74
  },
  "bb74281612b4160f": {
@@ -4086,6 +4419,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 2.08,
   "duration": 2.09
  },
  "bbd1b8eed2cf1c05": {
@@ -4107,6 +4441,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 2.86,
   "duration": 2.21
  },
  "bc267fa01129e949": {
@@ -4121,6 +4456,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.68,
   "duration": 2.83
  },
  "bc5b18322713429f": {
@@ -4128,6 +4464,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.71,
   "duration": 3.12
  },
  "bc5f61e944b6d23e": {
@@ -4135,6 +4472,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.29,
   "duration": 3.31
  },
  "bd1cb3e5bc2b4216": {
@@ -4149,6 +4487,7 @@
   "voice": "el-GR-AthinaNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.75,
   "duration": 5.3
  },
  "bdd81dcb409df795": {
@@ -4156,6 +4495,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.57,
   "duration": 2.28
  },
  "be306e456e80044e": {
@@ -4170,6 +4510,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.05,
   "duration": 2.33
  },
  "be834c1ae3cedfc6": {
@@ -4219,6 +4560,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.69,
   "duration": 2.21
  },
  "c149c0aa462dc3ed": {
@@ -4250,11 +4592,12 @@
   "duration": 5.83
  },
  "c2980513dfacacec": {
-  "file": "c2980513dfacacec.mp3",
+  "file": "c2980513dfacacec-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.1
+  "pace": 4.46,
+  "duration": 3.79
  },
  "c2e110a06c34c790": {
   "file": "c2e110a06c34c790.mp3",
@@ -4264,18 +4607,28 @@
   "duration": 2.3
  },
  "c39ba50a479bb5e4": {
-  "file": "c39ba50a479bb5e4.mp3",
+  "file": "c39ba50a479bb5e4-calm.mp3",
   "voice": "el-GR-AthinaNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.21
+  "pace": 4.44,
+  "duration": 2.54
+ },
+ "c3cf367c516518e0": {
+  "file": "c3cf367c516518e0-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.49,
+  "duration": 3.67
  },
  "c3e8876a396fe828": {
-  "file": "c3e8876a396fe828.mp3",
+  "file": "c3e8876a396fe828-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
-  "duration": 4.7
+  "pace": 4.52,
+  "duration": 4.97
  },
  "c3ed161a7ccae47f": {
   "file": "c3ed161a7ccae47f.mp3",
@@ -4318,14 +4671,16 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.55,
   "duration": 2.88
  },
  "c5d43eeba278de75": {
-  "file": "c5d43eeba278de75.mp3",
+  "file": "c5d43eeba278de75-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.24
+  "pace": 4.46,
+  "duration": 4.25
  },
  "c5ded5036b11d15d": {
   "file": "c5ded5036b11d15d.mp3",
@@ -4360,6 +4715,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.12,
   "duration": 2.18
  },
  "c6968229f0dc0218": {
@@ -4367,6 +4723,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 3.92,
   "duration": 5.69
  },
  "c6aaf649c898f2b7": {
@@ -4385,11 +4742,12 @@
   "duration": 7.2
  },
  "c7d806b0a9b38b6f": {
-  "file": "c7d806b0a9b38b6f.mp3",
+  "file": "c7d806b0a9b38b6f-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.05
+  "pace": 4.55,
+  "duration": 4.06
  },
  "c836251a25bfe9ef": {
   "file": "c836251a25bfe9ef.mp3",
@@ -4419,6 +4777,14 @@
   "fallback": false,
   "duration": 8.23
  },
+ "c930c3aeae88b3a8": {
+  "file": "c930c3aeae88b3a8-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.42,
+  "duration": 3.94
+ },
  "c976795f5dec9356": {
   "file": "c976795f5dec9356.mp3",
   "voice": "el-GR-NestorasNeural",
@@ -4438,6 +4804,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.46,
   "duration": 2.64
  },
  "cbd68f1d363523f4": {
@@ -4536,14 +4903,16 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.55,
   "duration": 2.4
  },
  "d0c3d4fd1b6c79f5": {
-  "file": "d0c3d4fd1b6c79f5.mp3",
+  "file": "d0c3d4fd1b6c79f5-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.64
+  "pace": 4.48,
+  "duration": 3.19
  },
  "d166117c88973eb4": {
   "file": "d166117c88973eb4.mp3",
@@ -4574,11 +4943,12 @@
   "duration": 1.87
  },
  "d3deac276667c2d7": {
-  "file": "d3deac276667c2d7.mp3",
+  "file": "d3deac276667c2d7-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.23
+  "pace": 4.65,
+  "duration": 2.83
  },
  "d43be77d0f401353": {
   "file": "d43be77d0f401353.mp3",
@@ -4599,6 +4969,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.69,
   "duration": 2.18
  },
  "d4a3f47970e43b2e": {
@@ -4615,13 +4986,6 @@
   "fallback": false,
   "duration": 2.09
  },
- "d50a55d4d6482716": {
-  "file": "d50a55d4d6482716.mp3",
-  "voice": "uk-UA-PolinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 1.87
- },
  "d526d11ec13aa34d": {
   "file": "d526d11ec13aa34d.mp3",
   "voice": "el-GR-AthinaNeural",
@@ -4634,14 +4998,8 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.41,
   "duration": 2.4
- },
- "d5afe1b892476230": {
-  "file": "d5afe1b892476230.mp3",
-  "voice": "el-GR-NestorasNeural",
-  "rate": "-25%",
-  "fallback": false,
-  "duration": 2.83
  },
  "d66273da145fc1b1": {
   "file": "d66273da145fc1b1.mp3",
@@ -4649,6 +5007,13 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 1.92
+ },
+ "d6817a81dd387a6b": {
+  "file": "d6817a81dd387a6b.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 2.4
  },
  "d68a779c662eb2b9": {
   "file": "d68a779c662eb2b9.mp3",
@@ -4664,6 +5029,13 @@
   "fallback": false,
   "duration": 1.87
  },
+ "d6f7fc9f3f7cb139": {
+  "file": "d6f7fc9f3f7cb139.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 1.87
+ },
  "d75e46242587bbc5": {
   "file": "d75e46242587bbc5.mp3",
   "voice": "uk-UA-PolinaNeural",
@@ -4672,11 +5044,12 @@
   "duration": 4.22
  },
  "d7b4d9a47b070795": {
-  "file": "d7b4d9a47b070795.mp3",
+  "file": "d7b4d9a47b070795-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.24
+  "pace": 4.46,
+  "duration": 3.84
  },
  "d8108859c6be58f6": {
   "file": "d8108859c6be58f6.mp3",
@@ -4692,18 +5065,28 @@
   "fallback": false,
   "duration": 1.87
  },
+ "d8b091fbfa710891": {
+  "file": "d8b091fbfa710891-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.47,
+  "duration": 4.2
+ },
  "d962f29baca480b3": {
-  "file": "d962f29baca480b3.mp3",
+  "file": "d962f29baca480b3-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.47
+  "pace": 4.55,
+  "duration": 2.9
  },
  "d9663adc7db0adf2": {
   "file": "d9663adc7db0adf2.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.0,
   "duration": 2.04
  },
  "d993c636836ec18a": {
@@ -4718,14 +5101,16 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.55,
   "duration": 2.45
  },
  "da44511335ea7363": {
-  "file": "da44511335ea7363.mp3",
+  "file": "da44511335ea7363-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.14
+  "pace": 4.49,
+  "duration": 3.5
  },
  "daeabc620fa3fb03": {
   "file": "daeabc620fa3fb03.mp3",
@@ -4739,20 +5124,39 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 2.34,
   "duration": 2.81
  },
- "dcab0b737eae9f39": {
-  "file": "dcab0b737eae9f39.mp3",
-  "voice": "el-GR-NestorasNeural",
+ "db53e64fd5625ee7": {
+  "file": "db53e64fd5625ee7-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.93
+  "pace": 4.41,
+  "duration": 3.07
+ },
+ "dbba13d39cf0f2be": {
+  "file": "dbba13d39cf0f2be-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.84,
+  "duration": 3.65
+ },
+ "dc390f17d6ae9116": {
+  "file": "dc390f17d6ae9116-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.47,
+  "duration": 4.44
  },
  "dcd5f9f5405c2012": {
   "file": "dcd5f9f5405c2012.mp3",
   "voice": "el-GR-AthinaNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.72,
   "duration": 2.54
  },
  "dcf8975e0034fbc7": {
@@ -4760,21 +5164,24 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.63,
   "duration": 2.59
  },
  "dd4ef6cd5bab69c9": {
-  "file": "dd4ef6cd5bab69c9.mp3",
+  "file": "dd4ef6cd5bab69c9-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.52
+  "pace": 4.55,
+  "duration": 2.9
  },
  "dd9525614fa7ec36": {
-  "file": "dd9525614fa7ec36.mp3",
+  "file": "dd9525614fa7ec36-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.86
+  "pace": 4.55,
+  "duration": 3.29
  },
  "ddffeb6fd28fb757": {
   "file": "ddffeb6fd28fb757.mp3",
@@ -4812,11 +5219,12 @@
   "duration": 1.87
  },
  "e02e2d2192723a48": {
-  "file": "e02e2d2192723a48.mp3",
+  "file": "e02e2d2192723a48-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.14
+  "pace": 4.55,
+  "duration": 4.27
  },
  "e04fb06f592a8cd4": {
   "file": "e04fb06f592a8cd4.mp3",
@@ -4826,11 +5234,12 @@
   "duration": 1.87
  },
  "e0549819a4fd48cb": {
-  "file": "e0549819a4fd48cb.mp3",
+  "file": "e0549819a4fd48cb-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.05
+  "pace": 4.5,
+  "duration": 4.49
  },
  "e05a79af15ddf1c4": {
   "file": "e05a79af15ddf1c4.mp3",
@@ -4859,6 +5268,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.12,
   "duration": 2.45
  },
  "e1beb04756457d02": {
@@ -4873,6 +5283,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.55,
   "duration": 1.99
  },
  "e2304c8bb2499c9b": {
@@ -4880,6 +5291,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.65,
   "duration": 2.4
  },
  "e28e19d3dca7fc4d": {
@@ -4917,6 +5329,13 @@
   "fallback": false,
   "duration": 2.16
  },
+ "e2e4c4ceb9cb5b08": {
+  "file": "e2e4c4ceb9cb5b08.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 2.26
+ },
  "e2f80f7af3a289eb": {
   "file": "e2f80f7af3a289eb.mp3",
   "voice": "uk-UA-PolinaNeural",
@@ -4929,6 +5348,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.44,
   "duration": 2.47
  },
  "e466ff1361173596": {
@@ -4936,6 +5356,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.35,
   "duration": 2.47
  },
  "e514d4cf32c4e1e3": {
@@ -4945,11 +5366,28 @@
   "fallback": false,
   "duration": 4.54
  },
+ "e52e5ac49d4ae225": {
+  "file": "e52e5ac49d4ae225-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-35%",
+  "fallback": false,
+  "pace": 4.47,
+  "duration": 6.0
+ },
+ "e57966a4227e597c": {
+  "file": "e57966a4227e597c-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.46,
+  "duration": 3.91
+ },
  "e5bfb39831430a87": {
   "file": "e5bfb39831430a87.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 3.6,
   "duration": 7.7
  },
  "e5d2eb5690ee56ed": {
@@ -4992,14 +5430,24 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.45,
   "duration": 2.14
  },
  "e7649806fbd5898f": {
-  "file": "e7649806fbd5898f.mp3",
+  "file": "e7649806fbd5898f-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.81
+  "pace": 4.49,
+  "duration": 3.5
+ },
+ "e78027488673d89c": {
+  "file": "e78027488673d89c-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.55,
+  "duration": 3.74
  },
  "e794b3f869251f89": {
   "file": "e794b3f869251f89.mp3",
@@ -5030,11 +5478,12 @@
   "duration": 2.21
  },
  "e8628c4292e9b527": {
-  "file": "e8628c4292e9b527.mp3",
+  "file": "e8628c4292e9b527-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.38
+  "pace": 4.44,
+  "duration": 2.57
  },
  "e8893a011c9a4e0b": {
   "file": "e8893a011c9a4e0b.mp3",
@@ -5048,6 +5497,7 @@
   "voice": "pocket:katerina",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.05,
   "duration": 3.02
  },
  "e8fe278533f2f98b": {
@@ -5083,6 +5533,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.55,
   "duration": 2.18
  },
  "ebc59c2e7cdb1fdd": {
@@ -5090,6 +5541,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.76,
   "duration": 2.69
  },
  "ecbaf5b2665109c3": {
@@ -5113,6 +5565,14 @@
   "fallback": false,
   "fx": "room",
   "duration": 5.16
+ },
+ "ed7b392d0f4770b8": {
+  "file": "ed7b392d0f4770b8-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.49,
+  "duration": 3.31
  },
  "edc1b7c9748864bf": {
   "file": "edc1b7c9748864bf.mp3",
@@ -5140,6 +5600,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.57,
   "duration": 2.28
  },
  "ef4378afe93aa6c3": {
@@ -5207,11 +5668,12 @@
   "duration": 6.14
  },
  "f3545baa00247639": {
-  "file": "f3545baa00247639.mp3",
+  "file": "f3545baa00247639-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.95
+  "pace": 4.49,
+  "duration": 3.26
  },
  "f36b56b4efe81963": {
   "file": "f36b56b4efe81963.mp3",
@@ -5260,6 +5722,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.41,
   "duration": 2.23
  },
  "f622f1f3eec97d08": {
@@ -5267,6 +5730,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.44,
   "duration": 2.35
  },
  "f64bfe1e3b524bcb": {
@@ -5295,6 +5759,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 2.94,
   "duration": 2.47
  },
  "f74f1ec02b1fa13a": {
@@ -5303,6 +5768,14 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 6.74
+ },
+ "f7cdb65f42f5e35a": {
+  "file": "f7cdb65f42f5e35a.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-35%",
+  "fallback": false,
+  "pace": 4.33,
+  "duration": 4.8
  },
  "f7d22f3dbb73c3b2": {
   "file": "f7d22f3dbb73c3b2.mp3",
@@ -5318,6 +5791,14 @@
   "fallback": false,
   "fx": "phone",
   "duration": 3.6
+ },
+ "f8099fc10d760828": {
+  "file": "f8099fc10d760828-calm.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.46,
+  "duration": 3.86
  },
  "f8367483a9df230d": {
   "file": "f8367483a9df230d.mp3",
@@ -5341,17 +5822,19 @@
   "duration": 3.43
  },
  "f8a4a750d45c3308": {
-  "file": "f8a4a750d45c3308.mp3",
+  "file": "f8a4a750d45c3308-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.81
+  "pace": 4.55,
+  "duration": 3.46
  },
  "f8e1a699561131df": {
   "file": "f8e1a699561131df.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.95,
   "duration": 2.35
  },
  "f90ad6c5d1552be3": {
@@ -5362,25 +5845,36 @@
   "duration": 1.87
  },
  "f913fb7db7fd0dc0": {
-  "file": "f913fb7db7fd0dc0.mp3",
+  "file": "f913fb7db7fd0dc0-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 3.38
+  "pace": 4.55,
+  "duration": 4.03
+ },
+ "f920312417b0bc19": {
+  "file": "f920312417b0bc19-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.29,
+  "duration": 3.31
  },
  "f9568d933c320d23": {
   "file": "f9568d933c320d23.mp3",
   "voice": "pocket:kostas",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.85,
   "duration": 2.4
  },
  "f96d664aff1f4e21": {
-  "file": "f96d664aff1f4e21.mp3",
+  "file": "f96d664aff1f4e21-calm.mp3",
   "voice": "pocket:katerina",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.38
+  "pace": 4.51,
+  "duration": 3.05
  },
  "f97187669417020f": {
   "file": "f97187669417020f.mp3",
@@ -5422,6 +5916,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 3.85,
   "duration": 2.21
  },
  "fa8466f13e822b4c": {
@@ -5436,6 +5931,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
+  "pace": 4.76,
   "duration": 2.38
  },
  "fab1badedf2fb7be": {
@@ -5443,6 +5939,7 @@
   "voice": "el-GR-NestorasNeural",
   "rate": "-35%",
   "fallback": false,
+  "pace": 4.52,
   "duration": 4.97
  },
  "fabf3c1bb80518d9": {
@@ -5466,12 +5963,21 @@
   "fallback": false,
   "duration": 1.87
  },
- "fbb76f2715d00759": {
-  "file": "fbb76f2715d00759.mp3",
+ "fba7f7d5b7e49095": {
+  "file": "fba7f7d5b7e49095-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.45
+  "pace": 4.55,
+  "duration": 4.01
+ },
+ "fbb76f2715d00759": {
+  "file": "fbb76f2715d00759-calm.mp3",
+  "voice": "el-GR-NestorasNeural",
+  "rate": "-25%",
+  "fallback": false,
+  "pace": 4.55,
+  "duration": 3.0
  },
  "fc7b6e0a66292270": {
   "file": "fc7b6e0a66292270.mp3",
@@ -5494,6 +6000,14 @@
   "fallback": false,
   "duration": 3.89
  },
+ "fdbf4f522e8f9a3b": {
+  "file": "fdbf4f522e8f9a3b-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
+  "rate": "-35%",
+  "fallback": false,
+  "pace": 4.51,
+  "duration": 4.54
+ },
  "fe094060e49e56f0": {
   "file": "fe094060e49e56f0.mp3",
   "voice": "el-GR-AthinaNeural",
@@ -5502,18 +6016,20 @@
   "duration": 1.87
  },
  "fe43dcc0524b124d": {
-  "file": "fe43dcc0524b124d.mp3",
+  "file": "fe43dcc0524b124d-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.35
+  "pace": 4.55,
+  "duration": 2.54
  },
  "fe9a3b5270dd3f0a": {
-  "file": "fe9a3b5270dd3f0a.mp3",
+  "file": "fe9a3b5270dd3f0a-calm.mp3",
   "voice": "el-GR-NestorasNeural",
   "rate": "-25%",
   "fallback": false,
-  "duration": 2.69
+  "pace": 4.55,
+  "duration": 2.9
  },
  "feaccb8c9931849b": {
   "file": "feaccb8c9931849b.mp3",

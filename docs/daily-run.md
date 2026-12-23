@@ -181,7 +181,7 @@ gh api repos/sdhnik/volta-media/contents/neohel-a2/transcripts/<n>.json -H "Acce
 | `words` | `title`, `intro`, `items: [{uk, el, translit}]` | uk → пауза 5 с → el повільно → el |
 | `review` | як words, без translit; `pause` (8 для фраз) | те саме |
 | `dialogue` | `title`, `intro`, `speeds: ["slow","normal"]`, `lines: [{voice, el, uk}]`, `shadow: true` для шедоуінгу | репліки; у шедоуінгу пауза на повтор |
-| `questions` | `title`, `intro`, `items: [{el, uk, answer, answer_uk}]` | запитання (m, повільно) → 8 с → відповідь (f) |
+| `questions` | `title`, `intro`, `items: [{el, uk, answer, answer_uk}]`; «Запитання про тебе»: `answer_voice: "m"` | запитання (m, повільно) → 8 с → відповідь (f) повільно, потім у темпі; з `answer_voice: "m"` питає f, відповідає m |
 | `exam` | `task` (tf/choice/fill/match), `title`, `intro`, `instruction` (el), `options: [{el, uk}]` (лише match: місця, більше ніж пунктів), `recording: [{voice, el, uk, pause?, fx?}]`, `items: [{el, options?: [3–4 el], answer, say?, why?}]`; необовʼязково `plays` (2), `read_pause` (5), `answer_pause` (4), `speed` (normal), `fx` (room/phone) | інструкція → завдання (m, повільно) → пауза «прочитати» → запис `plays` разів → пункт → пауза → відповідь (f) → чому (Поліна) |
 | `media` | `title`, `intro`, `subtitle`, `media: {source, n, title, src, duration, gain}` або `media: {source, n, title, tracks: [...]}` | чужий трек з volta-media |
 | `podcast` | `bonus: true`, `title`, `intro`, `why`, `podcast: {source, n, title, url, duration}` | епізод з `sources/super-easy-greek.json`, `wondergreek4u.json` |
@@ -189,6 +189,7 @@ gh api repos/sdhnik/volta-media/contents/neohel-a2/transcripts/<n>.json -H "Acce
 **Довгі фрази** (від ~5–6 слів, 11 груп голосних) плеєр і `tts.py` самі читають повільніше: спершу шматками по 2–4 слова
 з паузами (-35%), у картках далі пауза, щоб повторити вголос, потім цілу фразу у звичайному темпі. Порядок завжди
 «повільно, потім нормально» (рішення користувача 23 грудня): сповільнюється лише перше, повільне читання, `normal` не чіпай.
+Повільні записи `tts.py` ще й міряє: швидші за 4,8 складу за секунду перечитує спокійніше (поле `pace` в `audio/index.json`).
 Завдань `exam` і «За столом» це не стосується: там темп як на іспиті. У полях уроку нічого додавати не треба;
 для частин з довгими фразами став `pause: 8`. Фразу, довшу за ~10 слів, у картки краще дай двома коротшими.
 

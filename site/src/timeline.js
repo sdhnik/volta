@@ -108,11 +108,13 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
       }
     }
   } else if (part.type === 'questions') {
-    // запитання (чоловічий голос, повільно) → пауза на відповідь → зразок відповіді (жіночий голос)
+    // запитання (повільно) → пауза на відповідь → зразок відповіді (повільно, потім у темпі)
+    // answer_voice: 'm' — відповідь від імені користувача, тоді питає жіночий голос (question_voices у tts.py)
+    const [ask, reply] = part.answer_voice === 'm' ? ['f', 'm'] : ['m', 'f'];
     for (const [i, it] of (part.items || []).entries()) {
       const b = { part: pi, item: i };
       if (i > 0) segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
-      segs.push(...(await clip(ctx, audioIndex, 'm', tempo('slow', it.el), it.el, { ...b, role: 'q' })));
+      segs.push(...(await clip(ctx, audioIndex, ask, tempo('slow', it.el), it.el, { ...b, role: 'q' })));
       if (it.me) {
         // відповідь про користувача (приватно, volta-media about-me/): довша пауза на свою відповідь,
         // зразок → пауза повторити його вголос → зразок ще раз
@@ -131,7 +133,9 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
         continue;
       }
       segs.push(...gaps(part.pause ?? PAUSE.question, { ...b, role: 'answer' }));
-      segs.push(...(await clip(ctx, audioIndex, 'f', 'normal', it.answer, { ...b, role: 'el' })));
+      segs.push(...(await clip(ctx, audioIndex, reply, tempo('slow', it.answer), it.answer, { ...b, role: 'el' })));
+      segs.push(...gaps(PAUSE.slowToNormal, b));
+      segs.push(...(await clip(ctx, audioIndex, reply, 'normal', it.answer, { ...b, role: 'el' })));
       segs.push(...gaps(PAUSE.afterAnswer, b));
     }
   } else if (part.type === 'explain') {
