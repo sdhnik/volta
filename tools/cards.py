@@ -39,6 +39,7 @@ OUT = ROOT / "state" / "cards.json"
 PROGRAM = json.loads((ROOT / "program.json").read_text("utf-8"))
 PACE = PROGRAM["pace"]
 INTERVALS = PACE["intervals"]  # [1, 2, 4, 8, 16, 32]
+CONTROL = {i["el"] for b in json.loads((ROOT / "sources" / "grammar.json").read_text("utf-8"))["blocks"] for i in b["control"]}
 LEARNED = len(INTERVALS)  # рівень 6
 
 
@@ -137,6 +138,8 @@ def build():
                 continue
             hard = bool(it.get("back")) or it.get("check") == "hard"
             c = cards.get(el)
+            if c is None and el in CONTROL and not hard:  # контроль граматики: карткою стає лише те, що не вдалося
+                continue
             if c is None:
                 kind = "phrase" if kinds.get(it.get("part")) == "dialogue" else "word"
                 c = cards[el] = {"uk": it.get("uk", ""), "kind": kind, "added": date, "level": 0, "due": date, "seen": 0, "hard": 0}

@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import cards as cardslib  # noqa: E402
+import grammar  # noqa: E402
 import word_echo  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -376,6 +377,7 @@ def main():
         "morning": morning(date),
         "lessons_exist": {s: (LESSONS / date / f"{s}.json").exists() for s in ("am", "pm")},
         "duties": duties(date, working),
+        "grammar": grammar.plan(date, diagnostic=bool((duties(date, working) or {}).get("diagnostic"))) if working else [],
         "used_media": used_media(date),
         "known_words": known_words(date),
         "recent_words": word_echo.recent_words(date),

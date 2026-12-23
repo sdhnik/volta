@@ -1,0 +1,39 @@
+{
+ "id": "grammar",
+ "title": "Граматика з Міхалісом",
+ "explain_lang": "uk",
+ "level": "A1–A2",
+ "note": "Власні пояснення замість лекцій SpeakASAP; план у sources/grammar.json, сценарії у volta-media grammar/scenes/.",
+ "media_repo": "sdhnik/volta-media",
+ "total_hours": 0.46,
+ "tracks": [
+  {
+   "n": 1,
+   "title": "Закінчення: хто це зробив",
+   "duration": 504.4,
+   "src": "grammar/audio/gr3-1-29ba5fdb.mp3",
+   "lesson": 3
+  },
+  {
+   "n": 2,
+   "title": "Наголос у кінці: αργώ, μπορώ",
+   "duration": 423.7,
+   "src": "grammar/audio/gr3-2-96a79f2d.mp3",
+   "lesson": 3
+  },
+  {
+   "n": 3,
+   "title": "Короткі закінчення: πάω, μιλάω",
+   "duration": 391.2,
+   "src": "grammar/audio/gr3-3-5db83542.mp3",
+   "lesson": 3
+  },
+  {
+   "n": 4,
+   "title": "Від, з, для: από, με, για",
+   "duration": 331.7,
+   "src": "grammar/audio/gr3-4-18daa375.mp3",
+   "lesson": 3
+  }
+ ]
+}
