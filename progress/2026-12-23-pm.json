@@ -84,14 +84,14 @@
    "id": "p10",
    "type": "media",
    "media": "50languages/uk-el/UKEL022.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 217
   },
   {
    "id": "p11",
    "type": "media",
    "media": "deltos/pes-to-ellinika/17.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -309,5 +309,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-23 · 86566bb",
- "saved": "2026-12-23T18:27:44.117Z"
+ "saved": "2026-12-23T18:31:22.290Z"
 }
