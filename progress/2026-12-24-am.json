@@ -37,8 +37,8 @@
    "id": "p5",
    "type": "media",
    "media": "speakasap/lesson2_part1.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 617
   },
   {
    "id": "p6",
@@ -46,7 +46,7 @@
    "media": [
     "neohel-a2/cd/7.mp3"
    ],
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -226,5 +226,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-24 · edb66a5",
- "saved": "2026-12-24T07:55:26.646Z"
+ "saved": "2026-12-24T08:05:49.480Z"
 }
