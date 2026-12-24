@@ -88,8 +88,8 @@
    "id": "p11",
    "type": "media",
    "media": "youtube-a2/04-t01-imia-adresa-robota.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 108
   },
   {
    "id": "p12",
@@ -98,7 +98,7 @@
     "neohel-a2/cd/8.mp3",
     "neohel-a2/cd/9.mp3"
    ],
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -226,5 +226,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-24 · edb66a5",
- "saved": "2026-12-24T08:18:52.769Z"
+ "saved": "2026-12-24T08:20:41.225Z"
 }
