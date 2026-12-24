@@ -4,7 +4,7 @@
  "lesson": "2026-12-24",
  "title": "Хто такий Сотос: розбір",
  "started": "2026-12-24T07:50:03.552Z",
- "finished": null,
+ "finished": "2026-12-24T08:23:39.482Z",
  "ended": null,
  "checked": null,
  "parts": [
@@ -98,14 +98,14 @@
     "neohel-a2/cd/8.mp3",
     "neohel-a2/cd/9.mp3"
    ],
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 177
   },
   {
    "id": "p13",
    "type": "explain",
    "bonus": true,
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -226,5 +226,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-24 · edb66a5",
- "saved": "2026-12-24T08:20:41.225Z"
+ "saved": "2026-12-24T08:23:39.526Z"
 }
