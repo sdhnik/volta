@@ -4,7 +4,7 @@
  "lesson": "2026-12-24",
  "title": "Хто такий Сотос: повторення",
  "started": "2026-12-24T15:18:32.308Z",
- "finished": null,
+ "finished": "2026-12-24T15:53:15.982Z",
  "ended": null,
  "checked": null,
  "parts": [
@@ -87,14 +87,14 @@
    "id": "p10",
    "type": "media",
    "media": "50languages/uk-el/UKEL021.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 212
   },
   {
    "id": "p11",
    "type": "explain",
    "bonus": true,
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -341,5 +341,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-24 · c0dc16c",
- "saved": "2026-12-24T15:49:42.146Z"
+ "saved": "2026-12-24T15:53:16.109Z"
 }
