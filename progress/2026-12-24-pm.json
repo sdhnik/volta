@@ -80,14 +80,14 @@
     "deltos/pes-to-ellinika/75.mp3",
     "deltos/pes-to-ellinika/68.mp3"
    ],
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 370
   },
   {
    "id": "p10",
    "type": "media",
    "media": "50languages/uk-el/UKEL021.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -341,5 +341,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-24 · c0dc16c",
- "saved": "2026-12-24T15:43:30.064Z"
+ "saved": "2026-12-24T15:49:42.146Z"
 }
