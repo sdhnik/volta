@@ -46,14 +46,14 @@
    "media": [
     "neohel-a2/cd/7.mp3"
    ],
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 74
   },
   {
    "id": "p7",
    "type": "media",
    "media": "50languages/uk-el/UKEL004.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -226,5 +226,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-24 · edb66a5",
- "saved": "2026-12-24T08:05:49.480Z"
+ "saved": "2026-12-24T08:07:03.515Z"
 }
