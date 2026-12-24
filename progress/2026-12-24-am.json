@@ -5,7 +5,7 @@
  "title": "Хто такий Сотос: розбір",
  "started": "2026-12-24T07:50:03.552Z",
  "finished": "2026-12-24T08:23:39.482Z",
- "ended": null,
+ "ended": "2026-12-24T08:37:25.539Z",
  "checked": null,
  "parts": [
   {
@@ -128,8 +128,8 @@
    "type": "podcast",
    "bonus": true,
    "podcast": "super-easy-greek:10",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 339
   }
  ],
  "items": [
@@ -226,5 +226,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-24 · edb66a5",
- "saved": "2026-12-24T08:31:43.131Z"
+ "saved": "2026-12-24T08:37:28.546Z"
 }
