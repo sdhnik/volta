@@ -46,8 +46,8 @@
    "id": "p6",
    "type": "media",
    "media": "50languages/uk-el/UKEL002.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 190
   },
   {
    "id": "p7",
@@ -56,7 +56,7 @@
     "neohel-a2/cd/4.mp3",
     "neohel-a2/cd/10.mp3"
    ],
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -341,5 +341,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-24 · c0dc16c",
- "saved": "2026-12-24T15:34:39.891Z"
+ "saved": "2026-12-24T15:37:50.853Z"
 }
