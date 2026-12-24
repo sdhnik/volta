@@ -113,14 +113,14 @@
    "type": "podcast",
    "bonus": true,
    "podcast": "super-easy-greek:7",
-   "status": "partial",
-   "heard": 341
+   "status": "done",
+   "heard": 348
   },
   {
    "id": "p15",
    "type": "explain",
    "bonus": true,
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -226,5 +226,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-24 · edb66a5",
- "saved": "2026-12-24T08:30:31.122Z"
+ "saved": "2026-12-24T08:30:36.069Z"
 }
