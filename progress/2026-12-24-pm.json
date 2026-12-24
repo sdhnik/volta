@@ -56,8 +56,8 @@
     "neohel-a2/cd/4.mp3",
     "neohel-a2/cd/10.mp3"
    ],
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 194
   },
   {
    "id": "p8",
@@ -66,7 +66,7 @@
     "deltos/pes-to-ellinika/111.mp3",
     "deltos/pes-to-ellinika/63.mp3"
    ],
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -341,5 +341,5 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-24 · c0dc16c",
- "saved": "2026-12-24T15:37:50.853Z"
+ "saved": "2026-12-24T15:41:06.032Z"
 }
