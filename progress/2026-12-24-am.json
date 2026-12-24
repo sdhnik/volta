@@ -1,0 +1,139 @@
+{
+ "date": "2026-12-24",
+ "slot": "am",
+ "lesson": "2026-12-24",
+ "title": "Хто такий Сотос: розбір",
+ "started": "2026-12-24T07:50:03.552Z",
+ "finished": null,
+ "ended": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "explain",
+   "status": "partial",
+   "heard": 1
+  },
+  {
+   "id": "p2",
+   "type": "media",
+   "media": "neohel-a2/cd/2.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p3",
+   "type": "words",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p5",
+   "type": "media",
+   "media": "speakasap/lesson2_part1.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p6",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/7.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p7",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL004.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p8",
+   "type": "media",
+   "media": [
+    "deltos/pes-to-ellinika/30.mp3",
+    "deltos/pes-to-ellinika/43.mp3",
+    "deltos/pes-to-ellinika/49.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p9",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/14.mp3",
+    "neohel-a2/cd/15.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p10",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL013.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p11",
+   "type": "media",
+   "media": "youtube-a2/04-t01-imia-adresa-robota.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p12",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/8.mp3",
+    "neohel-a2/cd/9.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p13",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p14",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:7",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p15",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p16",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:10",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [],
+ "device": "ht38vl6e",
+ "app": "2026-12-24 · edb66a5",
+ "saved": "2026-12-24T07:50:07.464Z"
+}
