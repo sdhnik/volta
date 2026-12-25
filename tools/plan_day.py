@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import cards as cardslib  # noqa: E402
+import vocab  # noqa: E402
 import word_echo  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -357,8 +358,7 @@ def main():
         "where": locate(n),
         "tomorrow": next_working(date, True),
         "words_per_day": state["pace"]["words_per_day"],
-        "due_cards_tonight": [{"el": el, "uk": c["uk"], "level": c["level"], "hard": c["hard"]}
-                              for el, c in cardslib.due(state, date, PROGRAM["pace"]["evening_review_max"])],
+        "vocab": vocab.queue(date, "pm" if walked(date) else "am"),
         "morning": morning(date),
         "lessons_exist": {s: (LESSONS / date / f"{s}.json").exists() for s in ("am", "pm")},
         "duties": duties(date, working),

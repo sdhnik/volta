@@ -14,7 +14,10 @@
   * почуте без «важко» піднімає рівень на 1 (не частіше разу на день), якщо повтор уже настав
     або рівень 0; наступний повтор через intervals[рівень-1] днів: 1-2-4-8-16;
   * рівень 6 = вивчено: контрольний повтор через 32 дні;
-  * пропущене не змінює нічого: картка лишається на свою дату.
+  * пропущене не змінює нічого: картка лишається на свою дату;
+  * не перевірене (перевірку пропущено або відповіді немає) теж не змінює нічого;
+  * «З підказкою» (поле answer: hint) не піднімає й не скидає рівень, повтор завтра;
+  * повтор за диктором у шедоуінгу не є пригадуванням: репліки діалогів мають історію, але в чергу не стають.
 
 Темп нових слів: старт words_per_day.start; після кожного завершеного тижня програми
 частка «важко» серед слів (частини words і review, без реплік діалогів) < hard_low додає step, > hard_high знімає step, у межах min…max.
@@ -37,6 +40,7 @@ PROGRESS = ROOT / "progress"
 OUT = ROOT / "state" / "cards.json"
 PROGRAM = json.loads((ROOT / "program.json").read_text("utf-8"))
 PACE = PROGRAM["pace"]
+STRICT = True  # правила Λέξεις 0.2: ядро звіряє з ними свій перерахунок
 INTERVALS = PACE["intervals"]  # [1, 2, 4, 8, 16, 32]
 LEARNED = len(INTERVALS)  # рівень 6
 
@@ -94,6 +98,7 @@ def talk_cards(cards, prog):
         c["hard"] += 1
         c["level"] = 0
         c["due"] = plus(date, 1)
+        c["queued"] = True  # виправлена фраза стає в чергу, навіть якщо раніше була реплікою діалогу
         c.pop("learned", None)
     for w in prog.get("words", []):
         el = w.get("el")
@@ -122,13 +127,24 @@ def build():
             if not el:
                 continue
             hard = bool(it.get("back")) or it.get("check") == "hard"
+            answer = it.get("answer")  # три відповіді для активних слів; решта — двійкова перевірка
+            tested = answer != "untested" and (hard or it.get("check") == "ok" or bool(answer))
+            if answer:  # власна відповідь важить більше за «назад» у дорозі
+                hard = answer in ("hint", "miss")
+            shadow = kinds.get(it.get("part")) == "dialogue"
             c = cards.get(el)
             if c is None:
-                kind = "phrase" if kinds.get(it.get("part")) == "dialogue" else "word"
+                kind = "phrase" if shadow else "word"
                 c = cards[el] = {"uk": it.get("uk", ""), "kind": kind, "added": date, "level": 0, "due": date, "seen": 0, "hard": 0}
             c["seen"] += 1
-            if hard:
-                c["hard"] += 1
+            if not tested:
+                continue
+            c["hard"] += hard
+            if shadow:
+                continue
+            if answer == "hint":
+                c["due"] = plus(date, 1)
+            elif hard:
                 c["level"] = 0
                 c["due"] = plus(date, 1)
                 c.pop("learned", None)
@@ -176,10 +192,28 @@ def build():
     }
 
 
+def passive_words(date: str):
+    """Слова, які зараз лише для розуміння. Важить остання позначка: слово може стати активним і навпаки.
+
+    Позначки: target у словах дня та повторенні й targets у корені уроку (зміни статусу, які переказало ядро Λέξεις)."""
+    status = {}
+    for f in sorted((ROOT / "lessons").glob("20*/*.json")):
+        if f.parent.name > date or f.stem not in ("am", "pm"):
+            continue
+        lesson = json.loads(f.read_text("utf-8"))
+        for p in lesson.get("parts", []):
+            if p.get("type") in ("words", "review"):
+                status.update({i["el"]: i["target"] for i in p.get("items", []) if i.get("target")})
+        status.update(lesson.get("targets") or {})
+    return {el for el, v in status.items() if v == "passive"}
+
+
 def due(state: dict, date: str, limit: int):
     """Картки на повторення: спершу прострочені й важкі, потім за рівнем."""
-    rows = [(el, c) for el, c in state["cards"].items() if c["due"] <= date and not c.get("learned")]
-    rows += [(el, c) for el, c in state["cards"].items() if c.get("learned") and c["due"] <= date]
+    skip = passive_words(date)
+    cards = [(el, c) for el, c in state["cards"].items() if (c["kind"] != "phrase" or c.get("queued")) and el not in skip]
+    rows = [(el, c) for el, c in cards if c["due"] <= date and not c.get("learned")]
+    rows += [(el, c) for el, c in cards if c.get("learned") and c["due"] <= date]
     rows.sort(key=lambda r: (r[1]["level"], r[1]["due"], -r[1]["hard"]))
     return rows[:limit]
 

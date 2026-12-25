@@ -120,6 +120,9 @@ export function pending() {
 // ---- файл прогресу ----
 const LISTS = { words: 'items', review: 'items', dialogue: 'lines' };
 
+// Активне слово: треба пригадати самому (позначка в уроці або перевірка першого вечора чи через 7 днів)
+export const isActive = (part, item) => (part.type === 'words' || part.type === 'review') && (item.target === 'active' || !!part.probe);
+
 export function buildProgress(date, slot, w, lesson) {
   if (slot === 'off') return { date, slot, off: !!w.off, changed: w.changed || null, app: BUILD, saved: new Date().toISOString() };
   if (slot === 'talk') return buildTalk(date, w);
@@ -146,8 +149,11 @@ export function buildProgress(date, slot, w, lesson) {
     list.forEach((it, i) => {
       const n = back.filter((h) => h.item === i).reduce((t, h) => t + (h.count || 1), 0);
       if (!n && !heardItem(st, i)) return;
-      const c = w.checked ? (w.check?.[`${p.id}:${i}`] ? 'hard' : 'ok') : undefined;
-      items.push({ part: p.id, item: i, el: it.el, uk: it.uk, ...(n ? { back: n } : {}), ...(c ? { check: c } : {}) });
+      const key = `${p.id}:${i}`;
+      // активні слова мають три відповіді; без відповіді слово лишається неперевіреним
+      const a = w.checked && w.answers && isActive(p, it) ? w.answers[key] || 'untested' : undefined;
+      const c = !w.checked || a === 'untested' ? undefined : a ? (a === 'self' ? 'ok' : 'hard') : w.check?.[key] ? 'hard' : 'ok';
+      items.push({ part: p.id, item: i, el: it.el, uk: it.uk, ...(n ? { back: n } : {}), ...(c ? { check: c } : {}), ...(a ? { answer: a } : {}) });
     });
   }
   const { exam, open } = examResults(w, lesson);

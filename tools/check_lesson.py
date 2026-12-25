@@ -22,6 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from phrase_voices import default_voice, known_voices, phrases  # noqa: E402
 from tts import DESK_DLG, GREEK, card_id, desk_jobs, is_long, jobs_for_lesson, question_voices, tempo  # noqa: E402
+import vocab  # noqa: E402
 AUDIO = json.loads((ROOT / "audio" / "index.json").read_text("utf-8"))
 WORD_VOICE = "m"
 VOICE_KEYS = "/".join(GREEK)
@@ -29,6 +30,7 @@ TYPES = {"explain", "words", "review", "dialogue", "questions", "exam", "media",
 EXAM_TASKS = {"tf", "choice", "fill", "match"}
 CORE_MIN, CORE_MAX = 30 * 60, 42 * 60  # ядро прогулянки: ціль 32–35 хв, довше можна заради повільних фраз
 TOTAL_MIN, TOTAL_MAX = 40 * 60, 55 * 60  # з бонусом: ціль 40–45 хв, теж можна довше (прогулянка 35–45 хв, тиші в кінці не має бути)
+REVIEW_MAX = {"am": 3 * 60, "pm": 10 * 60}  # погоджені межі повторення разом з перевірками активних слів
 PAUSE = dict(answer=5, slowToNormal=1, afterWord=2, afterIntro=1, dialogueLine=1, betweenSpeeds=2, question=8, afterAnswer=2,
              examRead=5, examAnswer=4, examPlays=2, open=15)
 TICK, CHIME = 0.24, 1.51
@@ -408,6 +410,11 @@ def main():
             bad |= bool(errors)
             continue
         errors, warns, core, bonus = check(f, tracks, pods)
+        errors += vocab.check(L := json.loads(f.read_text("utf-8")))
+        spent = sum(part_seconds(p, i) for i, p in enumerate(L.get("parts", [])) if p.get("type") == "review")
+        top = REVIEW_MAX[f.stem] if L.get("date", "") >= "2026-12-28" else math.inf
+        if spent > top:
+            errors.append(f"повторення {spent / 60:.1f} хв, можна до {top // 60}")
         if audio:
             miss = missing_audio(f)
             if miss:
