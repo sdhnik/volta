@@ -38,6 +38,8 @@ const isWeekday = (iso) => {
   return wd !== 0 && wd !== 6;
 };
 export const holiday = (program, iso) => program?.holidays?.[iso] || null;
+// Субота, неділя чи свято: прогулянок за програмою немає
+export const isRestDay = (program, iso) => !isWeekday(iso) || !!holiday(program, iso);
 
 // Робочі дні з прогулянками від старту до дня перед екзаменом (без свят і вихідних)
 export function walkingDays(program) {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { isoDate, loadDesk, loadTalk, loadTalkRules, loadAudioIndex, loadCards, loadLesson, loadLessonIndex, loadLT, loadProgram } from './data.js';
+import { isRestDay } from './plan.js';
 import { buildPlaylist, urlsOf } from './timeline.js';
 import { cleanup, loadAboutMe, persistStorage, prefetch } from './offline.js';
 import { getLessonSnap, getWalk, lessonKey, onWalkChange, resetWalk } from './store.js';
@@ -42,10 +43,11 @@ function useEngine() {
 }
 
 // Шукає урок на день; якщо його немає, бере останній готовий (запасний плейлист).
-async function findLesson(date, slot, index) {
+// У вихідні й свята уроку й не мало бути, тож запасний не потрібен.
+async function findLesson(date, slot, index, program) {
   const lesson = await loadLesson(date, slot);
   if (lesson) return { lesson, date };
-  if (date.startsWith('_')) return null;
+  if (date.startsWith('_') || isRestDay(program, date)) return null;
   const days = Object.keys(index.days || {})
     .filter((d) => d < date && /^\d{4}-/.test(d) && index.days[d].includes(slot))
     .sort();
@@ -79,7 +81,7 @@ async function loadDay(date) {
   const [index, audioIndex, lt, program, cards] = await Promise.all([loadLessonIndex(), loadAudioIndex(), loadLT(), loadProgram(), loadCards()]);
   const sessions = {};
   for (const slot of ['am', 'pm']) {
-    const found = await findLesson(date, slot, index);
+    const found = await findLesson(date, slot, index, program);
     if (!found) continue;
     const lesson = pickLesson(date, slot, found.lesson);
     const parts = await buildPlaylist(lesson, audioIndex, lt);

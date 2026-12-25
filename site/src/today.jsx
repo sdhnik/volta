@@ -1,6 +1,7 @@
 import { engine } from './engine.js';
 import { fmtMin, fmtTime, isoDate } from './data.js';
 import { getTimes, getWalk, isOff, minutesOf, partStatus, setOff } from './store.js';
+import { holiday } from './plan.js';
 import { needsCheck } from './check.jsx';
 import { TalkCard } from './talk.jsx';
 import { DeskCard } from './desk.jsx';
@@ -35,7 +36,7 @@ export function Header({ date }) {
   );
 }
 
-export function Week({ date }) {
+export function Week({ date, program }) {
   const d = dateOf(date);
   const monday = new Date(d);
   monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
@@ -47,7 +48,7 @@ export function Week({ date }) {
         day.setDate(monday.getDate() + i);
         const iso = isoDate(day);
         const both = getWalk(iso, 'am')?.finished && getWalk(iso, 'pm')?.finished;
-        const off = isOff(iso);
+        const off = isOff(iso) || !!holiday(program, iso);
         const cls = iso === todayIso ? 'today' : both ? 'done' : off ? 'off' : iso < todayIso ? 'missed' : '';
         return (
           <span class={`pill ${cls}`} key={name}>
@@ -291,7 +292,8 @@ export function Today({ day, dl, open }) {
   if (needsCheck(am) && !pm?.walk?.started) focus = 'am';
   if (needsCheck(pm)) focus = 'pm';
   if (engine.playing && engine.session?.date === day.date) focus = engine.session.slot;
-  const off = !day.date.startsWith('_') && !weekend && isOff(day.date);
+  const hol = weekend ? null : holiday(day.program, day.date);
+  const off = !day.date.startsWith('_') && !weekend && (!!hol || isOff(day.date));
   const s = !off && focus && day.sessions[focus];
   // розмова після вечірньої прогулянки: тоді картка вгорі, над списком частин
   const talkFirst = !!pm?.walk?.finished && !needsCheck(pm);
@@ -301,7 +303,7 @@ export function Today({ day, dl, open }) {
     <>
       <div class="screen">
         <Header date={day.date} />
-        <Week date={day.date} />
+        <Week date={day.date} program={day.program} />
         <SyncBanner />
         {s?.fallback && (
           <div class="notice">
@@ -312,7 +314,7 @@ export function Today({ day, dl, open }) {
         {!s && weekend && <Weekend date={day.date} />}
         {day.desk && (weekend || !s || talkFirst) && <DeskCard desk={day.desk} date={day.date} />}
         {day.talk && (weekend || !s || talkFirst) && <TalkCard talk={day.talk} rules={day.talkRules} date={day.date} />}
-        {off && <DayOff date={day.date} />}
+        {off && <DayOff date={day.date} holiday={hol} />}
         {!s && !weekend && !off && (
           <div class="notice">
             <b>Плейлистів на сьогодні ще немає</b>
@@ -343,13 +345,13 @@ export function Today({ day, dl, open }) {
 }
 
 // Вихідний: прогулянок немає, програма продовжиться з наступного робочого дня
-function DayOff({ date }) {
+function DayOff({ date, holiday }) {
   return (
     <section class="hero" style="gap:16px;min-height:0">
-      <span style="font-size:16px;font-weight:600">Сьогодні вихідний</span>
+      <span style="font-size:16px;font-weight:600">{holiday ? `Сьогодні свято: ${holiday}` : 'Сьогодні вихідний'}</span>
       <span class="hero-title" style="padding-right:0">Прогулянок немає.<br />Відпочивай.</span>
-      <span style="font-size:16px;font-weight:500">Програма просто зсунеться: цей день продовжиться з наступного робочого.</span>
-      <button class="btn" style="background:#111111;color:#FFFFFF !important" onClick={() => { setOff(date, false); syncSoon(); }}>Скасувати вихідний</button>
+      <span style="font-size:16px;font-weight:500">{holiday ? 'Програма продовжиться з наступного робочого дня.' : 'Програма просто зсунеться: цей день продовжиться з наступного робочого.'}</span>
+      {!holiday && <button class="btn" style="background:#111111;color:#FFFFFF !important" onClick={() => { setOff(date, false); syncSoon(); }}>Скасувати вихідний</button>}
     </section>
   );
 }
