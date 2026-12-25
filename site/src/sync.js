@@ -3,12 +3,19 @@
 // Кожна зміна прогулянки збільшує walk.rev; прогулянка з rev більшим за відправлений
 // чекає в черзі й іде, коли застосунок відкривається чи ховається, після кожної частини, на паузі,
 // після кінця прогулянки й після перевірки.
+// Прогулянка має два файли: повний (самооцінки, повтори, результати, помилки розмови) — лише в приватному
+// lexeis-data, data/volta/progress/; у публічному volta той самий файл без них (publicView).
 
 import { loadLesson } from './data.js';
 import { allWalks, getLessonSnap, getWalk } from './store.js';
 
 const REPO = 'sdhnik/volta';
 const API = `https://api.github.com/repos/${REPO}`;
+export const PRIVATE_REPO = 'sdhnik/lexeis-data';
+const PRIVATE_API = `https://api.github.com/repos/${PRIVATE_REPO}`;
+const PRIVATE_DIR = 'data/volta/progress';
+export const PRIVATE_FROM = '2026-12-26'; // раніші прогулянки вже лежать у volta повністю
+const isPrivate = (date, slot) => slot !== 'off' && date >= PRIVATE_FROM;
 const BUILD = typeof __BUILD__ !== 'undefined' ? __BUILD__ : 'dev';
 
 // Ідентифікатор пристрою: прогулянку, яку вже пише інший пристрій (телефон), цей не перезаписує
@@ -44,8 +51,8 @@ export function tokenDaysLeft() {
   return Math.ceil((new Date(`${e}T23:59:59`) - new Date()) / 86400000);
 }
 
-async function gh(token, path, opts = {}) {
-  return fetch(API + path, {
+async function gh(token, path, opts = {}, api = API) {
+  return fetch(api + path, {
     ...opts,
     cache: 'no-store',
     headers: {
@@ -53,34 +60,39 @@ async function gh(token, path, opts = {}) {
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
       ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+      ...opts.headers,
     },
   });
 }
 
 // Перевірка токена без запису: PUT з навмисно хибним sha.
 // Є право на запис → GitHub відповідає 409 (sha не збігся); немає → 403/404.
+async function canWrite(token, api, name) {
+  const r = await gh(token, '/contents/README.md', {
+    method: 'PUT',
+    body: JSON.stringify({ message: 'volta: перевірка токена', content: 'eA==', sha: '0'.repeat(40) }),
+  }, api);
+  if (r.status === 401) throw new Error('Токен недійсний або прострочений');
+  if (r.status === 403 || r.status === 404)
+    throw new Error(`Токен не має права на запис у ${name}: додай репозиторій до токена, Contents → Read and write`);
+  if (r.status !== 409 && r.status !== 422) throw new Error(`Не вдалося перевірити запис у ${name}: ${r.status}`);
+}
 export async function verifyToken(token, expires) {
   token = token.trim();
   if (!token) throw new Error('Встав токен');
-  let r = await gh(token, '');
+  const r = await gh(token, '');
   if (r.status === 401) throw new Error('Токен недійсний або прострочений');
   if (!r.ok) throw new Error(`GitHub відповів ${r.status}`);
-  r = await gh(token, '/contents/README.md', {
-    method: 'PUT',
-    body: JSON.stringify({ message: 'volta: перевірка токена', content: 'eA==', sha: '0'.repeat(40) }),
-  });
-  if (r.status === 401) throw new Error('Токен недійсний або прострочений');
-  if (r.status === 403 || r.status === 404)
-    throw new Error('Токен не має права на запис у volta: потрібен Contents → Read and write');
-  if (r.status !== 409 && r.status !== 422) throw new Error(`Не вдалося перевірити запис: ${r.status}`);
+  await canWrite(token, API, 'volta');
+  await canWrite(token, PRIVATE_API, 'lexeis-data');
   setGh({ token, expires: expires || null, ok: new Date().toISOString() });
   return true;
 }
 export const forgetToken = () => setGh(null);
 
 // ---- стан синхронізації ----
-// volta.sync.<дата>-<slot> = { rev, sha, at }
-// volta.syncState = { at: <остання вдала>, error: { kind: 'token'|'net'|'other', msg, at } }
+// volta.sync.<дата>-<slot> = { rev, sha, at, priv: { rev, sha } }   // priv — повний файл у приватному репозиторії
+// volta.syncState = { at: <остання вдала>, error: { kind: 'token'|'private'|'net'|'other', msg, at } }
 const recKey = (key) => `volta.sync.${key}`;
 const getRec = (key) => {
   try {
@@ -114,11 +126,22 @@ function emit() {
 
 // Прогулянки, які ще не дійшли до репо. Порожні (не початі) не рахуються.
 export function pending() {
-  return allWalks().filter(({ key, walk }) => walk.started && (walk.rev || 0) > (getRec(key).rev || 0));
+  return allWalks().filter(({ key, date, slot, walk }) => {
+    const rec = getRec(key);
+    const rev = walk.rev || 0;
+    return walk.started && (rev > (rec.rev || 0) || (isPrivate(date, slot) && !rec.foreign && rev > (rec.priv?.rev || 0)));
+  });
 }
 
 // ---- файл прогресу ----
 const LISTS = { words: 'items', review: 'items', dialogue: 'lines' };
+
+// Активне слово: треба пригадати самому (позначка в уроці або перевірка першого вечора чи через 7 днів)
+export const isActive = (part, item) => (part.type === 'words' || part.type === 'review') && (item.target === 'active' || !!part.probe);
+// Скільки разів слово чи фразу повторено «назад». Це окремий сигнал, а не самооцінка: могло завадити що завгодно.
+export const replays = (w, part, i) => (w?.hard || []).filter((h) => h.part === part.id && h.item === i).reduce((t, h) => t + (h.count || 1), 0);
+// Три явні відповіді без жодної наперед обраної: активні слова й ті, які довелося повторити
+export const asksAnswer = (w, part, item, i) => isActive(part, item) || ((part.type === 'words' || part.type === 'review') && replays(w, part, i) > 0);
 
 export function buildProgress(date, slot, w, lesson) {
   if (slot === 'off') return { date, slot, off: !!w.off, changed: w.changed || null, app: BUILD, saved: new Date().toISOString() };
@@ -144,10 +167,13 @@ export function buildProgress(date, slot, w, lesson) {
     const list = p[LISTS[p.type]];
     if (!list || !heardPart(st)) continue;
     list.forEach((it, i) => {
-      const n = back.filter((h) => h.item === i).reduce((t, h) => t + (h.count || 1), 0);
+      const n = replays(w, p, i);
       if (!n && !heardItem(st, i)) return;
-      const c = w.checked ? (w.check?.[`${p.id}:${i}`] ? 'hard' : 'ok') : undefined;
-      items.push({ part: p.id, item: i, el: it.el, uk: it.uk, ...(n ? { back: n } : {}), ...(c ? { check: c } : {}) });
+      const key = `${p.id}:${i}`;
+      // без явної відповіді слово лишається неперевіреним, навіть якщо його повторювали
+      const a = w.checked && w.answers && asksAnswer(w, p, it, i) ? w.answers[key] || 'untested' : undefined;
+      const c = !w.checked || a === 'untested' ? undefined : a ? (a === 'self' ? 'ok' : 'hard') : w.check?.[key] ? 'hard' : 'ok';
+      items.push({ part: p.id, item: i, el: it.el, uk: it.uk, ...(n ? { back: n } : {}), ...(c ? { check: c } : {}), ...(a ? { answer: a } : {}) });
     });
   }
   const { exam, open } = examResults(w, lesson);
@@ -167,6 +193,23 @@ export function buildProgress(date, slot, w, lesson) {
     device: DEVICE,
     app: BUILD,
     saved: new Date().toISOString(),
+  };
+}
+
+// Публічна версія файлу: що й коли прослухано, без самооцінок, повторів, результатів і помилок
+export function publicView(body) {
+  const { date, slot, app, saved, device } = body;
+  if (slot === 'talk') return { date, slot, opened: body.opened, private: true, app, saved };
+  if (slot === 'desk') {
+    const { kind, title, started, ended, checked } = body;
+    return { date, slot, kind, title, started, ended, checked, private: true, device, app, saved };
+  }
+  const { exam, open, ...rest } = body;
+  return {
+    ...rest,
+    private: true,
+    parts: body.parts.map(({ back, ...p }) => p),
+    items: body.items.map(({ part, item, el, uk }) => ({ part, item, el, uk })),
   };
 }
 
@@ -249,8 +292,8 @@ const b64 = (str) => {
 };
 
 // Файл прогресу в репо: { sha, data } або null, якщо його немає
-async function remoteFile(token, path) {
-  const r = await gh(token, `/contents/${path}?ref=main`);
+async function remoteFile(token, path, api = API) {
+  const r = await gh(token, `/contents/${path}?ref=main`, {}, api);
   if (r.status === 404) return null;
   if (!r.ok) throw httpError(r);
   const j = await r.json();
@@ -277,12 +320,39 @@ function httpError(r) {
   return e;
 }
 
+// Повний файл у приватний репозиторій. Немає доступу — кидаємо помилку, і відповіді чекають на телефоні.
+async function pushPrivate(key, rev, body, token, keepalive) {
+  const path = `${PRIVATE_DIR}/${key}.json`;
+  const have = getRec(key).priv;
+  const put = (sha) =>
+    gh(token, `/contents/${path}`, {
+      method: 'PUT',
+      keepalive,
+      body: JSON.stringify({ message: `volta: ${key}`, content: b64(JSON.stringify(body, null, 1) + '\n'), branch: 'main', ...(sha ? { sha } : {}) }),
+    }, PRIVATE_API);
+  let sha = have?.sha;
+  if (!sha) sha = (await remoteFile(token, path, PRIVATE_API))?.sha;
+  let r = await put(sha);
+  // 409 буває й тоді, коли в репозиторій саме пише щось інше: свіжий sha і ще раз
+  for (let n = 0; n < 2 && (r.status === 409 || r.status === 422); n++) r = await put((await remoteFile(token, path, PRIVATE_API))?.sha);
+  if (r.status === 403 || r.status === 404) {
+    const e = new Error('Токен не має доступу до приватного lexeis-data');
+    e.kind = 'private';
+    throw e;
+  }
+  if (!r.ok) throw httpError(r);
+  const res = await r.json();
+  setRec(key, { ...getRec(key), priv: { rev, sha: res.content?.sha } });
+}
+
 async function pushOne({ key, date, slot }, token, keepalive) {
   const w = getWalk(date, slot);
   const rev = w.rev || 0;
   // урок, з яким почато прогулянку (копія на телефоні), а не переписаний пізніше
   const lesson = slot === 'off' || slot === 'talk' || slot === 'desk' ? null : getLessonSnap(date, slot) || (await loadLesson(w.source || date, slot));
-  const body = buildProgress(date, slot, w, lesson);
+  const full = buildProgress(date, slot, w, lesson);
+  const secret = isPrivate(date, slot);
+  const body = secret ? publicView(full) : full;
   const path = `progress/${key}.json`;
   const rec = getRec(key);
   let sha = rec.sha;
@@ -294,6 +364,19 @@ async function pushOne({ key, date, slot }, token, keepalive) {
     const f = await remoteFile(token, path);
     if (foreign(f, slot, body)) return skip(f);
     sha = f?.sha ?? null;
+  }
+  // спершу приватний файл; якщо доступу немає, публічний усе одно йде: з нього Claude знає, що прогулянка була
+  let failed = null;
+  if (secret && rev > (rec.priv?.rev || 0)) {
+    try {
+      await pushPrivate(key, rev, full, token, keepalive);
+    } catch (e) {
+      failed = e;
+    }
+  }
+  if (secret && rev <= (rec.rev || 0)) {
+    if (failed) throw failed;
+    return;
   }
   const put = (sha) =>
     gh(token, `/contents/${path}`, {
@@ -315,7 +398,20 @@ async function pushOne({ key, date, slot }, token, keepalive) {
   }
   if (!r.ok) throw httpError(r);
   const res = await r.json();
-  setRec(key, { rev, sha: res.content?.sha, at: new Date().toISOString() });
+  setRec(key, { ...(getRec(key).priv ? { priv: getRec(key).priv } : {}), rev, sha: res.content?.sha, at: new Date().toISOString() });
+  if (failed) throw failed;
+}
+
+// Файл із приватного репозиторію або null (немає токена, доступу, мережі чи файлу)
+export async function readPrivate(path) {
+  const { token } = getGh();
+  if (!token) return null;
+  try {
+    const r = await gh(token, `/contents/${path}?ref=main`, { signal: AbortSignal.timeout(8000), headers: { Accept: 'application/vnd.github.raw+json' } }, PRIVATE_API);
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  }
 }
 
 let running = null;
@@ -336,7 +432,16 @@ export function syncNow({ keepalive = false } = {}) {
       if (!token || !list.length) return;
       if (!navigator.onLine) return setState({ error: { kind: 'net', msg: 'Немає інтернету', at: new Date().toISOString() } });
       let other = 0;
-      for (const item of list) if ((await pushOne(item, token, keepalive)) === 'foreign') other++;
+      let failed = null;
+      for (const item of list) {
+        try {
+          if ((await pushOne(item, token, keepalive)) === 'foreign') other++;
+        } catch (e) {
+          if (e.kind !== 'private') throw e;
+          failed = e; // публічна частина решти прогулянок не чекає на доступ
+        }
+      }
+      if (failed) throw failed;
       setState({
         at: new Date().toISOString(),
         error: other ? { kind: 'other', msg: 'Цю прогулянку вже записує інший пристрій, тут прогрес не відправлено', at: new Date().toISOString() } : null,

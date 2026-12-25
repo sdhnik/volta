@@ -1,10 +1,11 @@
 import { useState } from 'preact/hooks';
 import { updateWalk } from './store.js';
-import { heardItem, heardPart, syncSoon } from './sync.js';
+import { asksAnswer, heardItem, heardPart, replays, syncSoon } from './sync.js';
 import { Back, Book, Chat, Flag } from './icons.jsx';
 
 // Що питати в перевірці: слова й репліки з частин, які ти чув (без LT і подкастів)
 export function checkItems(s) {
+  const active = [];
   const words = [];
   const phrases = [];
   const exam = [];
@@ -13,7 +14,7 @@ export function checkItems(s) {
     if (!heardPart(s.walk?.parts?.[p.id])) continue;
     const st = s.walk?.parts?.[p.id];
     if (p.type === 'words' || p.type === 'review')
-      (p.items || []).forEach((it, i) => heardItem(st, i) && words.push({ key: `${p.id}:${i}`, part: p.id, i, el: it.el, uk: it.uk }));
+      (p.items || []).forEach((it, i) => heardItem(st, i) && (asksAnswer(s.walk, p, it, i) ? active : words).push({ key: `${p.id}:${i}`, part: p.id, i, el: it.el, uk: it.uk, again: replays(s.walk, p, i) }));
     if (p.type === 'dialogue')
       (p.lines || []).forEach((it, i) => heardItem(st, i) && phrases.push({ key: `${p.id}:${i}`, part: p.id, i, el: it.el, uk: it.uk }));
     // завдання іспиту: пункти, ключ яких уже прозвучав (відповідь уголос звіряєш із ключем)
@@ -23,14 +24,17 @@ export function checkItems(s) {
     if (p.type === 'questions')
       (p.items || []).forEach((it, i) => it.open && heardItem(st, i) && open.push({ key: `${p.id}:${i}`, part: p.id, i, el: it.el, uk: it.uk }));
   }
-  return { words, phrases, exam, open, total: words.length + phrases.length + exam.length + open.length };
+  return { active, words, phrases, exam, open, total: active.length + words.length + phrases.length + exam.length + open.length };
 }
 
 // Перевірка ще чекає: прогулянку завершено, а перевірки не було й не пропущено
 export const needsCheck = (s) => !!s?.walk?.finished && !s.walk.checked && !s.walk.checkSkipped && checkItems(s).total > 0;
 
+// Три відповіді для активних слів. Підказка — теж не самостійно.
+export const ANSWERS = [['self', 'Самостійно'], ['hint', 'З підказкою'], ['miss', 'Не згадав']];
+
 export function CheckScreen({ s }) {
-  const { words, phrases, exam, open } = checkItems(s);
+  const { active, words, phrases, exam, open } = checkItems(s);
   // помилки в завданнях іспиту й непідготовлені запитання без відповіді (окремо від «важко» карток)
   const [miss, setMiss] = useState(() => ({ ...(s.walk?.exam || {}) }));
   const flipMiss = (k) => setMiss((m) => {
@@ -40,13 +44,16 @@ export function CheckScreen({ s }) {
     return n;
   });
   const examWrong = exam.filter((x) => miss[x.key]).length;
-  const [hard, setHard] = useState(() => {
-    if (s.walk?.check) return { ...s.walk.check };
-    // позначене «назад» у дорозі вже відмічене
-    const h = {};
-    for (const x of s.walk?.hard || []) if (x.item !== undefined) h[`${x.part}:${x.item}`] = true;
-    return h;
+  const [hard, setHard] = useState(() => ({ ...(s.walk?.check || {}) }));
+  // «назад» у дорозі нічого тут не обирає: повторити можна й через шум
+  const [answers, setAnswers] = useState(() => ({ ...(s.walk?.answers || {}) }));
+  const answer = (k, v) => setAnswers((a) => {
+    const n = { ...a };
+    if (n[k] === v) delete n[k];
+    else n[k] = v;
+    return n;
   });
+  const left = active.filter((x) => !answers[x.key]).length;
   const flip = (k) => setHard((h) => {
     const n = { ...h };
     if (n[k]) delete n[k];
@@ -54,7 +61,7 @@ export function CheckScreen({ s }) {
     return n;
   });
   const count = (list) => list.filter((x) => hard[x.key]).length;
-  const total = count(words) + count(phrases);
+  const total = count(words) + count(phrases) + active.filter((x) => answers[x.key] && answers[x.key] !== 'self').length;
   const name = s.slot === 'am' ? 'ранку' : 'вечора';
 
   const save = (skip = false) => {
@@ -63,7 +70,9 @@ export function CheckScreen({ s }) {
       else {
         const keep = {};
         for (const x of [...words, ...phrases]) if (hard[x.key]) keep[x.key] = { el: x.el, uk: x.uk };
+        for (const x of active) if (answers[x.key] && answers[x.key] !== 'self') keep[x.key] = { el: x.el, uk: x.uk };
         w.check = keep;
+        w.answers = Object.fromEntries(active.filter((x) => answers[x.key]).map((x) => [x.key, answers[x.key]]));
         const m = {};
         for (const x of [...exam, ...open]) if (miss[x.key]) m[x.key] = true;
         w.exam = m;
@@ -85,11 +94,28 @@ export function CheckScreen({ s }) {
       <section class="np" aria-label="Перевірка" style="gap:8px">
         <h1 style="margin:0;font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-0.01em">Що не згадалося?</h1>
         <p style="margin:0;font-size:12px;line-height:1.45;font-weight:600;color:#3A3000">
-          Тапни слова й фрази, які не згадав або сплутав. Решта зарахується як «знаю».
-          {s.walk?.hard?.length ? ' Позначене «назад» у дорозі вже відмічено.' : ''}
+          {active.length ? 'Познач одну з трьох відповідей. Без відповіді слово лишиться неперевіреним. ' : ''}
+          {words.length + phrases.length ? `${active.length ? 'Далі тапни' : 'Тапни'} слова й фрази, які не згадав або сплутав. Решта зарахується як «знаю».` : ''}
+          {active.some((x) => x.again) ? ' Повторене в дорозі теж тут: повтор сам по собі нічого не означає.' : ''}
           {exam.length || open.length ? ' Нижче — завдання: познач, де відповідь не збіглася з ключем.' : ''}
         </p>
       </section>
+      {active.length > 0 && (
+        <section class="chk-sec" aria-label="Слова з відповіддю">
+          <div class="chk-h"><span class="ic2"><Book size={17} /></span><h2>Як згадалося{left ? ` · без відповіді ${left} з ${active.length}` : ''}</h2></div>
+          {active.map((x) => (
+            <div key={x.key} class="chk3">
+              <b lang="el">{x.el}</b>
+              <span class="chk-uk">{x.uk}{x.again ? ` · повторено ×${x.again}` : ''}</span>
+              <div class="chk3-row" role="group" aria-label={`Як згадалося: ${x.el}`}>
+                {ANSWERS.map(([v, label]) => (
+                  <button key={v} class={answers[x.key] === v ? 'on' : ''} aria-pressed={answers[x.key] === v ? 'true' : 'false'} onClick={() => answer(x.key, v)}>{label}</button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
       {words.length > 0 && (
         <section class="chk-sec" aria-label="Слова">
           <div class="chk-h"><span class="ic2"><Book size={17} /></span><h2>Слова · важких {count(words)} з {words.length}</h2></div>
@@ -151,7 +177,7 @@ export function CheckScreen({ s }) {
         </section>
       )}
       <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
-        <button class="btn" style="min-height:56px" onClick={() => save()}>{total ? `Готово · важких: ${total}` : words.length + phrases.length ? 'Готово · усе згадав' : 'Готово'}</button>
+        <button class="btn" style="min-height:56px" onClick={() => save()}>{total ? `Готово · важких: ${total}` : left ? `Готово · неперевірених: ${left}` : active.length + words.length + phrases.length ? 'Готово · усе згадав' : 'Готово'}</button>
         <button class="linkbtn" onClick={() => save(true)}>Пропустити перевірку</button>
         <span class="small" style="text-align:center">
           {s.slot === 'am' ? 'Збережеться в прогрес, о 13:00 вечір врахує це' : 'Збережеться в прогрес, о 3:00 ранок врахує це'}

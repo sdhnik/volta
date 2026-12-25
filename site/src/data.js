@@ -1,6 +1,8 @@
 // Дані з репо: уроки, каталог озвучки, список уроків LT.
 // Усі шляхи відносні до сайту (sdhnik.github.io/volta/).
 
+import { readPrivate } from './sync.js';
+
 export const WORD_VOICE = 'm'; // як у tools/tts.py: слова читає Nestoras
 
 // Дані беремо з мережі, а копію кладемо в кеш: без мережі віддаємо останню копію.
@@ -37,7 +39,21 @@ export const loadDesk = (date) =>
   json(`./lessons/${date}/desk.json`, { cache: 'no-cache' }).catch(() => null);
 export const loadTalkRules = () =>
   fetch('./sources/talk-rules.txt', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '')).catch(() => '');
-export const loadCards = () => json('./state/cards.json', { cache: 'no-cache' }).catch(() => null);
+// Стан карток складає щодня приватне ядро. Копія лишається на телефоні; без доступу — старий публічний файл.
+export async function loadCards() {
+  const fresh = await readPrivate('derived/volta-cards.json');
+  if (fresh?.cards) {
+    try {
+      localStorage.setItem('volta.cards', JSON.stringify(fresh));
+    } catch {}
+    return fresh;
+  }
+  try {
+    const kept = JSON.parse(localStorage.getItem('volta.cards'));
+    if (kept?.cards) return kept;
+  } catch {}
+  return json('./state/cards.json', { cache: 'no-cache' }).catch(() => null);
+}
 
 // Ідентифікатор фрази, як у tools/tts.py: sha1("<голос>|<темп>|<текст>")[:16]
 const idCache = new Map();

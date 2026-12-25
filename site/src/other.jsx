@@ -38,7 +38,7 @@ function TokenForm({ onDone }) {
     <div class="box" style="gap:12px">
       <ol class="steps">
         <li>Відкрий <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">новий fine-grained токен</a> на GitHub.</li>
-        <li>Expiration: до року. Repository access: <b>Only select repositories → sdhnik/volta і sdhnik/volta-media</b> (з volta-media грають треки).</li>
+        <li>Expiration: до року. Repository access: <b>Only select repositories → sdhnik/volta, sdhnik/volta-media і sdhnik/lexeis-data</b> (з volta-media грають треки, у приватний lexeis-data йдуть самооцінки).</li>
         <li>Permissions → Repository → <b>Contents: Read and write</b>. Більше нічого.</li>
         <li>Generate token, скопіюй і встав сюди.</li>
       </ol>
@@ -74,7 +74,7 @@ function SyncSection() {
       <div class="list">
         <div class="li"><span class="ic2" style="width:32px;height:32px"><Lock size={16} /></span><span class="lbl2">Токен GitHub</span>
           <span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700">{st.error?.kind !== 'token' && <Check size={14} />}{tokenVal}{days !== null && days <= 7 ? ` · ${Math.max(0, days)} дн.` : ''}</span></div>
-        <div class="li"><span class="ic2" style="width:32px;height:32px"><Book size={16} /></span><span class="lbl2">Репозиторій</span><span class="val">sdhnik/volta</span></div>
+        <div class="li"><span class="ic2" style="width:32px;height:32px"><Book size={16} /></span><span class="lbl2">Репозиторій</span><span class="val">volta · lexeis-data</span></div>
         <div class="li"><span class="ic2" style="width:32px;height:32px"><Check size={16} /></span><span class="lbl2">Остання синхронізація</span><span class="val">{fmtWhen(st.at)}</span></div>
         <div class="li"><span class="ic2" style="width:32px;height:32px"><Clock size={16} /></span><span class="lbl2">Чекає відправки</span><span class="val">{n ? `${n} прогул.` : 'нічого'}</span></div>
       </div>
