@@ -21,6 +21,7 @@
 | `tools/tts.py` | озвучка; персонаж діалогу завжди має один голос, навіть коли основний голос збоїть |
 | `tools/local_voice.py` | додаткові грецькі голоси персонажів: [Pocket TTS Greek](https://huggingface.co/myned-ai/pocket-tts-greek) (myned-ai, CC BY 4.0), перевірка розпізнавачем |
 | `tools/plan_day.py` | довідка на день для щоденного запуску; `duties` — календар редакції 2 (`program.json` → `calendar`) |
+| `tools/vocab.py` | черга слів на урок: правила `cards.py` або спільне ядро Λέξεις (`program.json` → `vocab_source`), з резервним режимом |
 | `tools/report.py` | звіт за фактичними результатами: `--load` (навантаження карток, 8 січня), `--review` (перегляд програми 29–31 січня) |
 | `sources/diagnostics.json` | дві діагностики однакової будови (30 грудня, 29 січня) |
 | `sources/talk-rules.txt` | правила розмови з Claude (ті самі, що в інструкціях проєкту «Volta · розмова») |
