@@ -397,14 +397,6 @@
   "fallback": false,
   "duration": 4.42
  },
- "18601d93a24d82f1": {
-  "file": "18601d93a24d82f1.mp3",
-  "voice": "el-GR-NestorasNeural",
-  "rate": "-25%",
-  "fallback": false,
-  "pace": 4.76,
-  "duration": 2.38
- },
  "18951d8192f9a5aa": {
   "file": "18951d8192f9a5aa.mp3",
   "voice": "el-GR-NestorasNeural",
@@ -1223,13 +1215,6 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 3.91
- },
- "38defd767d1a873c": {
-  "file": "38defd767d1a873c.mp3",
-  "voice": "uk-UA-PolinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 1.87
  },
  "3938e65f116d452c": {
   "file": "3938e65f116d452c.mp3",
@@ -2612,6 +2597,13 @@
   "pace": 4.55,
   "duration": 3.67
  },
+ "6fc5d8993b8b1f1d": {
+  "file": "6fc5d8993b8b1f1d.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 3.86
+ },
  "6fef2e261e0a57f5": {
   "file": "6fef2e261e0a57f5.mp3",
   "voice": "el-GR-AthinaNeural",
@@ -2639,13 +2631,6 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 8.11
- },
- "723543d18f3308e2": {
-  "file": "723543d18f3308e2.mp3",
-  "voice": "uk-UA-PolinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 3.55
  },
  "72536949831205a2": {
   "file": "72536949831205a2-calm.mp3",
@@ -2876,6 +2861,13 @@
   "fallback": false,
   "pace": 4.65,
   "duration": 2.4
+ },
+ "7bb0014dafb6dd71": {
+  "file": "7bb0014dafb6dd71.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 2.28
  },
  "7bb1d0cd21d5fc3d": {
   "file": "7bb1d0cd21d5fc3d-calm.mp3",
@@ -3473,14 +3465,6 @@
   "fallback": false,
   "duration": 2.23
  },
- "941243fb0b0733cd": {
-  "file": "941243fb0b0733cd.mp3",
-  "voice": "el-GR-NestorasNeural",
-  "rate": "-25%",
-  "fallback": false,
-  "pace": 3.33,
-  "duration": 2.45
- },
  "9438e09d5dd49b63": {
   "file": "9438e09d5dd49b63.mp3",
   "voice": "uk-UA-PolinaNeural",
@@ -3552,6 +3536,13 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 6.98
+ },
+ "97f2d1b0cfce4331": {
+  "file": "97f2d1b0cfce4331.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 6.89
  },
  "98c0f8c4702bca32": {
   "file": "98c0f8c4702bca32.mp3",
@@ -3929,6 +3920,13 @@
   "pace": 4.55,
   "duration": 3.65
  },
+ "a8b7fce3db40a64c": {
+  "file": "a8b7fce3db40a64c.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 6.43
+ },
  "a9325a845c5ec772": {
   "file": "a9325a845c5ec772.mp3",
   "voice": "el-GR-NestorasNeural",
@@ -4018,6 +4016,13 @@
   "pace": 4.55,
   "duration": 2.98
  },
+ "ac1fdf1d5f285715": {
+  "file": "ac1fdf1d5f285715.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 2.02
+ },
  "ad25002027ed085a": {
   "file": "ad25002027ed085a.mp3",
   "voice": "el-GR-AthinaNeural",
@@ -4052,6 +4057,13 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 1.9
+ },
+ "aea59fe02a775ece": {
+  "file": "aea59fe02a775ece.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 7.63
  },
  "aecd61880ef71f3c": {
   "file": "aecd61880ef71f3c.mp3",
@@ -4362,13 +4374,6 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 2.42
- },
- "b72aee7099d25e88": {
-  "file": "b72aee7099d25e88.mp3",
-  "voice": "uk-UA-PolinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 2.66
  },
  "b76d79383d93462e": {
   "file": "b76d79383d93462e.mp3",
@@ -4740,6 +4745,13 @@
   "pace": 4.55,
   "duration": 2.88
  },
+ "c52f6a018dcbe64c": {
+  "file": "c52f6a018dcbe64c.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 6.36
+ },
  "c5d43eeba278de75": {
   "file": "c5d43eeba278de75-calm.mp3",
   "voice": "el-GR-NestorasNeural",
@@ -4751,13 +4763,6 @@
  "c5ded5036b11d15d": {
   "file": "c5ded5036b11d15d.mp3",
   "voice": "uk-UA-PolinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 1.87
- },
- "c6143cb6ffcef9d9": {
-  "file": "c6143cb6ffcef9d9.mp3",
-  "voice": "el-GR-NestorasNeural",
   "rate": "+0%",
   "fallback": false,
   "duration": 1.87
@@ -4850,13 +4855,6 @@
   "fallback": false,
   "pace": 4.42,
   "duration": 3.94
- },
- "c976795f5dec9356": {
-  "file": "c976795f5dec9356.mp3",
-  "voice": "el-GR-NestorasNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 1.87
  },
  "ca7225c1edf7b76d": {
   "file": "ca7225c1edf7b76d.mp3",
@@ -6029,6 +6027,13 @@
   "rate": "+0%",
   "fallback": false,
   "duration": 1.94
+ },
+ "fad635b81d26db09": {
+  "file": "fad635b81d26db09.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 5.81
  },
  "fb3f50aa49e9e6f8": {
   "file": "fb3f50aa49e9e6f8.mp3",
