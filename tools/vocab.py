@@ -45,7 +45,7 @@ def reserve(date: str, slot="am", reason=None):
     if slot == "am":
         day0 = (dt.date.fromisoformat(date) - dt.timedelta(days=7)).isoformat()
         probe = [{"el": i["el"], "uk": i.get("uk", ""), "introduced": day0} for i in active_words(day0)][:ACTIVE]
-    asked = {x["el"] for x in probe}
+    asked = {x["el"] for x in probe} | {i["el"] for i in active_words(date)}  # активні слова дня питають окремою частиною
     rows = [{"el": el, "uk": c["uk"] or c.get("note", ""), "kind": c["kind"], "level": c["level"], "due": c["due"], "hard": c["hard"]}
             for el, c in rows if el not in asked]
     n = max(0, MORNING - len(probe)) if slot == "am" and len(rows) + len(probe) > MORNING_FROM else 0
@@ -54,7 +54,7 @@ def reserve(date: str, slot="am", reason=None):
     friday = dt.date.fromisoformat(date).weekday() == 4
     return {"schema": 1, "source": "cards", **({"fallback_reason": reason} if reason else {}), "date": date, "slot": slot, "probe": probe,
             "morning": rows[:n], "evening": rows[n:n + room], "later": later, "overload": later > 0,
-            "active_per_day": 0 if friday else ACTIVE, "focus": [], "targets": {},
+            "active_per_day": 0 if friday else max(1, ACTIVE - (later > 15) - (later > 30)), "focus": [], "targets": {},
             "limits": {"morning_cards": MORNING, "morning_minutes": 3, "evening_shows": EVENING, "evening_minutes": 10}}
 
 

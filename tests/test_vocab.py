@@ -131,6 +131,16 @@ class Reserve(Base):
         vocab.queue("2027-01-04", source="lexeis")
         self.assertEqual({p: p.read_bytes() for p in self.t.rglob("*") if p.is_file()}, before)
 
+    def test_new_active_word_is_not_asked_twice(self):
+        self.lesson("2026-12-29", parts=[{"type": "words", "items": [{"el": "ν", "uk": "", "target": "active"}]}])
+        self.walk("2026-12-29", "am", [{"el": "ν"}], kind="words", checked=False)
+        self.assertNotIn("ν", [i["el"] for i in vocab.reserve("2026-12-29", "pm")["evening"]])
+
+    def test_portion_shrinks_with_the_queue(self):
+        self.assertEqual(vocab.reserve("2026-12-29")["active_per_day"], 3)
+        self.walk("2026-12-28", "am", [{"el": f"w{i}", "check": "hard"} for i in range(80)], kind="words")
+        self.assertEqual(vocab.reserve("2026-12-29")["active_per_day"], 1)
+
     def test_friday(self):
         self.assertEqual(vocab.reserve("2027-01-08")["active_per_day"], 0)
 
