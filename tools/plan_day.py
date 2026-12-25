@@ -205,7 +205,7 @@ def used_media(before: str):
 
 
 def known_words(before: str):
-    words = set(json.loads((ROOT / "state" / "cards.json").read_text("utf-8")).get("cards", {}))
+    words = set(cardslib.build()["cards"])
     for d in lesson_dates():
         if d >= before:
             continue
@@ -218,14 +218,15 @@ def known_words(before: str):
 
 def morning(date: str):
     """Як пройшов ранок: важкі слова, пропущені частини (для вечора о 13:00)."""
-    p = read(PROGRESS / f"{date}-am.json")
+    p = cardslib.progress_file(f"{date}-am.json")
     if not p:
         return None
     return {
         "started": p.get("started"), "finished": p.get("finished"), "checked": p.get("checked"),
         "walked": walked(date),
         "parts": [{k: x.get(k) for k in ("id", "type", "status", "heard")} for x in p.get("parts", [])],
-        "hard": [{"el": i["el"], "uk": i.get("uk")} for i in p.get("items", []) if i.get("back") or i.get("check") == "hard"],
+        "hard": [{"el": i["el"], "uk": i.get("uk")} for i in p.get("items", []) if i.get("check") == "hard"],
+        "replayed": [{"el": i["el"], "uk": i.get("uk"), "times": i["back"]} for i in p.get("items", []) if i.get("back")],
     }
 
 
@@ -358,6 +359,7 @@ def main():
         "where": locate(n),
         "tomorrow": next_working(date, True),
         "words_per_day": state["pace"]["words_per_day"],
+        "answers_missing": cardslib.answers_missing(),
         "vocab": vocab.queue(date, "pm" if walked(date) else "am"),
         "morning": morning(date),
         "lessons_exist": {s: (LESSONS / date / f"{s}.json").exists() for s in ("am", "pm")},

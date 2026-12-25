@@ -23,3 +23,10 @@ assert.deepEqual(pick({ checked: 'x', check: { 'p2:2': {} }, answers: { 'p1:0': 
 assert.ok(pick({ checkSkipped: true }).every(([, c, a]) => c === undefined && a === undefined));
 // прогулянка, перевірена старим екраном
 assert.deepEqual(pick({ checked: 'x', check: { 'p1:0': {} } }).slice(0, 2), [['α', 'hard', undefined], ['β', 'ok', undefined]]);
+
+// «Назад» у дорозі: окремий лічильник, жодної самооцінки. Повторене слово теж чекає явної відповіді
+const again = { hard: [{ part: 'p1', item: 3, count: 2 }, { part: 'p2', item: 0 }] };
+const row = (w, el) => buildProgress('2027-01-04', 'am', { parts: done, ...again, ...w }, lesson).items.find((i) => i.el === el);
+assert.deepEqual([row({ checked: 'x', answers: {}, check: {} }, 'δ'), row({ checked: 'x', answers: {}, check: {} }, 'ε')].map((i) => [i.back, i.check, i.answer]), [[2, undefined, 'untested'], [1, undefined, 'untested']]);
+assert.deepEqual([row({ checkSkipped: true }, 'δ')].map((i) => [i.back, i.check, i.answer]), [[2, undefined, undefined]]);
+assert.deepEqual([row({ checked: 'x', answers: { 'p1:3': 'self' } }, 'δ')].map((i) => [i.back, i.check, i.answer]), [[2, 'ok', 'self']]);

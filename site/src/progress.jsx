@@ -15,7 +15,7 @@ function fmtDur(sec) {
   return `${Math.floor(m / 60)} год ${String(m % 60).padStart(2, '0')}`;
 }
 
-// Важкі слова й фрази: «назад» у дорозі + позначки в перевірці
+// Важкі слова й фрази: лише відповіді в перевірці. «Назад» у дорозі — не самооцінка
 function hardList(walks) {
   const map = new Map();
   const add = (el, uk, n, date) => {
@@ -26,7 +26,6 @@ function hardList(walks) {
     map.set(el, x);
   };
   for (const { date, walk } of walks) {
-    for (const h of walk.hard || []) if (h.el) add(h.el, h.uk, h.count || 1, date);
     for (const c of Object.values(walk.check || {})) if (c?.el) add(c.el, c.uk, 1, date);
   }
   return [...map.values()].sort((a, b) => b.n - a.n || (a.last < b.last ? 1 : -1));
@@ -42,7 +41,7 @@ function dueLabel(due, today) {
   return dayOf(due).toLocaleDateString('uk-UA', { day: 'numeric', month: 'numeric' });
 }
 
-// Картки з state/cards.json: скільки в повтореннях і коли наступне
+// Картки з приватного ядра (data.js, loadCards): скільки в повтореннях і коли наступне
 function cardStats(cards, today) {
   const list = Object.values(cards?.cards || {});
   const active = list.filter((c) => !c.learned);
@@ -131,7 +130,7 @@ export function Progress({ date, program, cards }) {
         </section>
         <section class="chk-sec" aria-label="Важкі зараз">
           <div class="chk-h"><span class="ic2"><Flag size={17} /></span><h2>Важкі зараз</h2><span class="small">за 2 тижні</span></div>
-          {!hard.length && <span class="small">Поки нічого. «Назад» на навушниках і перевірка після прогулянки додають сюди слова.</span>}
+          {!hard.length && <span class="small">Поки нічого. Сюди потрапляє те, що не згадалося в перевірці після прогулянки.</span>}
           {hard.slice(0, 12).map((x) => (
             <div class="hardrow" key={x.el}>
               <span class="f"><Flag size={18} color="#111111" /></span>

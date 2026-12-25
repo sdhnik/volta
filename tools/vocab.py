@@ -38,13 +38,46 @@ def active_words(date: str):
     return [i for _, x in lessons(date) for p in x.get("parts", []) if p.get("type") == "words" for i in p.get("items", []) if i.get("target") == "active"]
 
 
+def seven_days(date: str):
+    """Кому сьогодні належить перевірка через сім днів, за тими самими правилами, що й у ядрі (lexeis/probes.py).
+
+    Рахуємо від дня, коли слово справді вперше прозвучало (файл прогресу), а не від дати уроку: пропущений чи недослуханий
+    урок перевірки не створює. З неробочого дня перевірка переходить на наступний робочий; пропущену питаємо до десятого дня.
+    """
+    holidays, off = json.loads((ROOT / "program.json").read_text("utf-8")).get("holidays", {}), cardslib.off_days()
+    add = lambda d, n: (dt.date.fromisoformat(d) + dt.timedelta(days=n)).isoformat()
+    working = lambda d: dt.date.fromisoformat(d).weekday() < 5 and d not in holidays and d not in off
+    first, done = {}, set()
+    for prog in cardslib.load_progress():
+        if prog["date"] >= date or prog.get("slot") not in ("am", "pm"):
+            continue
+        f = ROOT / "lessons" / (prog.get("lesson") or prog["date"]) / f"{prog['slot']}.json"
+        parts = {p.get("id"): p for p in json.loads(f.read_text("utf-8")).get("parts", [])} if f.exists() else {}
+        kinds = {p["id"]: p["type"] for p in prog.get("parts", [])}
+        for i in prog.get("items", []):
+            el, part = i.get("el"), parts.get(i.get("part"), {})
+            src = next((x for n, x in enumerate(part.get("items", [])) if n == i.get("item") and x.get("el") == el), {})
+            if el not in first:
+                new = kinds.get(i.get("part")) == "words" and src.get("target") == "active"
+                first[el] = {"el": el, "uk": i.get("uk", ""), "introduced": prog["date"]} if new else None
+            if part.get("probe") == "d7" and (i.get("answer") or i.get("check") or "untested") != "untested":
+                done.add(el)
+    out = []
+    for el, x in first.items():
+        if not x or el in done:
+            continue
+        plan = add(x["introduced"], 7)
+        while not working(plan) and plan < add(x["introduced"], 30):
+            plan = add(plan, 1)
+        if plan <= date <= add(x["introduced"], 10):
+            out.append((plan, x))
+    return [x for _, x in sorted(out, key=lambda r: (r[0], r[1]["introduced"], r[1]["el"]))]
+
+
 def reserve(date: str, slot="am", reason=None):
-    """Черга з cards.py у тому самому вигляді, що й від ядра. Семиденні перевірки: активні слова уроку за 7 днів до дати."""
+    """Черга з cards.py у тому самому вигляді, що й від ядра."""
     rows = cardslib.due(cardslib.build(), date, 9999)
-    probe = []
-    if slot == "am":
-        day0 = (dt.date.fromisoformat(date) - dt.timedelta(days=7)).isoformat()
-        probe = [{"el": i["el"], "uk": i.get("uk", ""), "introduced": day0} for i in active_words(day0)][:ACTIVE]
+    probe = seven_days(date)[:MORNING] if slot == "am" else []
     asked = {x["el"] for x in probe} | {i["el"] for i in active_words(date)}  # активні слова дня питають окремою частиною
     rows = [{"el": el, "uk": c["uk"] or c.get("note", ""), "kind": c["kind"], "level": c["level"], "due": c["due"], "hard": c["hard"]}
             for el, c in rows if el not in asked]

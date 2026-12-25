@@ -220,7 +220,7 @@ function SmallSlot({ s, slot, date }) {
 }
 
 function hardLine(s) {
-  const n = s.walk?.hard?.length || 0;
+  const n = Object.keys(s.walk?.check || {}).length;
   if (!n) return 'Пройдено';
   return `Пройдено · важких: ${n}`;
 }
@@ -365,6 +365,10 @@ function SyncBanner() {
     title = 'Не вдалося зберегти прогрес';
     text = 'Токен GitHub недійсний або прострочений. Прогрес збережено на телефоні, він відправиться, щойно оновиш токен.';
     action = <a class="alert-btn" href="#/settings">Оновити токен</a>;
+  } else if (gh.token && st.error?.kind === 'private') {
+    title = 'Самооцінки чекають на телефоні';
+    text = 'Токен GitHub ще не має доступу до приватного lexeis-data. Додай цей репозиторій до токена, тоді відповіді відправляться самі.';
+    action = <a class="alert-btn" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Відкрити токени GitHub</a>;
   } else if (gh.token && st.error?.kind === 'other' && waiting.length) {
     title = 'Не вдалося зберегти прогрес';
     text = `${st.error.msg}. Прогрес збережено на телефоні.`;

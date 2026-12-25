@@ -286,9 +286,9 @@ export function Player({ session: s, dl }) {
         <section class="np" aria-label="Зараз грає">
           <div class="np-top">
             <span class="chip">{finished ? 'Плейлист завершено' : chip}</span>
-            <button class={`hard-btn${hardNow || flashing ? ' on' : ''}`} aria-label="Позначити як важке й повторити" onClick={() => engine.replayHard()}>
+            <button class={`hard-btn${hardNow || flashing ? ' on' : ''}`} aria-label="Повторити" onClick={() => engine.replayHard()}>
               <Flag size={16} color={hardNow || flashing ? '#FFFFFF' : '#111111'} />
-              {flashing ? 'Повторюю' : 'Важко'}
+              {flashing ? 'Повторюю' : 'Ще раз'}
             </button>
           </div>
           {finished ? (

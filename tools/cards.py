@@ -2,7 +2,9 @@
 
 Читає progress/<дата>-<am|pm>.json (файли з "_" на початку пробні, -off.json — вихідні;
 прогулянки, початі раніше за свою дату, теж пробні й не рахуються)
-і пише state/cards.json. Ключ картки — грецький текст (el).
+і рахує з нього стан карток. Рівні в публічний репозиторій не пишемо: файл для телефона складає щодня
+приватне ядро (lexeis-data, derived/volta-cards.json), а state/cards.json лишився таким, як був 25 грудня 2026.
+Самооцінки з 26 грудня 2026 телефон пише лише в приватний репозиторій (див. progress_file). Ключ картки — грецький текст (el).
 
 Розмова з Claude (progress/<дата>-talk.json): правильні фрази з errors і doubts з mine: true
 стають картками kind "talk" (одразу «важко»: повтор завтра); нові слова з words — картки kind "word".
@@ -10,8 +12,9 @@
 
 Правила (program.json → pace):
   * картка з'являється, коли слово чи репліку вперше почуто;
-  * «важко» («назад» у дорозі або позначка в перевірці) повертає рівень 0 і повтор на завтра;
-  * почуте без «важко» піднімає рівень на 1 (не частіше разу на день), якщо повтор уже настав
+  * «не згадав» у перевірці повертає рівень 0 і повтор на завтра;
+  * «назад» у дорозі (поле back) — окремий сигнал повторного прослуховування: рівня, дати й статистики не змінює;
+  * згадане в перевірці піднімає рівень на 1 (не частіше разу на день), якщо повтор уже настав
     або рівень 0; наступний повтор через intervals[рівень-1] днів: 1-2-4-8-16;
   * рівень 6 = вивчено: контрольний повтор через 32 дні;
   * пропущене не змінює нічого: картка лишається на свою дату;
@@ -25,11 +28,12 @@
 без перевірки не означає, що все легко (знизити темп можна й тоді).
 
 Запуск:
-  python tools/cards.py              перерахувати state/cards.json
+  python tools/cards.py              скільки карток і нових слів на день (нічого не записує)
   python tools/cards.py --due ДАТА   показати картки на повторення на дату (для вечірнього плейлиста)
 """
 import datetime as dt
 import json
+import os
 import re
 import pathlib
 import sys
@@ -37,7 +41,6 @@ from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROGRESS = ROOT / "progress"
-OUT = ROOT / "state" / "cards.json"
 PROGRAM = json.loads((ROOT / "program.json").read_text("utf-8"))
 PACE = PROGRAM["pace"]
 STRICT = True  # правила Λέξεις 0.2: ядро звіряє з ними свій перерахунок
@@ -53,12 +56,32 @@ def plus(s: str, n: int) -> str:
     return (day(s) + dt.timedelta(days=n)).isoformat()
 
 
+def private_progress() -> pathlib.Path:
+    """Повні файли прогулянок: самооцінки й результати лежать у приватному lexeis-data (поруч або за адресою LEXEIS_DIR)."""
+    return pathlib.Path(os.environ.get("LEXEIS_DIR") or ROOT.parent / "lexeis-data") / "data" / "volta" / "progress"
+
+
+def progress_file(name: str):
+    """Файл прогресу: приватна повна версія, інакше публічна (стара повна або нова без відповідей)."""
+    for p in (private_progress() / name, PROGRESS / name):
+        if p.exists():
+            return json.loads(p.read_text("utf-8"))
+    return None
+
+
+def answers_missing():
+    """Прогулянки, відповіді яких ще не видно: публічний файл посилається на приватний, а його немає."""
+    here = {p.name: p for p in PROGRESS.glob("20*.json")}
+    return sorted(n[:-5] for n, p in here.items() if not (private_progress() / n).exists() and json.loads(p.read_text("utf-8")).get("private"))
+
+
 def load_progress():
     files = []
-    for p in sorted(PROGRESS.glob("*.json")):
-        if p.name.startswith("_") or p.stem.endswith("-off"):
+    names = {p.name for d in (PROGRESS, private_progress()) for p in d.glob("*.json")}
+    for name in sorted(names):
+        if name.startswith("_") or name.endswith("-off.json"):
             continue
-        data = json.loads(p.read_text("utf-8"))
+        data = progress_file(name)
         # прогулянку почато раніше за день уроку — це перевірка наперед, не навчання (як walked() у plan_day)
         started = data.get("started") or ""
         if data.get("slot") in ("am", "pm") and started and started[:10] < data.get("date", ""):
@@ -126,11 +149,10 @@ def build():
             el = it.get("el")
             if not el:
                 continue
-            hard = bool(it.get("back")) or it.get("check") == "hard"
-            answer = it.get("answer")  # три відповіді для активних слів; решта — двійкова перевірка
-            tested = answer != "untested" and (hard or it.get("check") == "ok" or bool(answer))
-            if answer:  # власна відповідь важить більше за «назад» у дорозі
-                hard = answer in ("hint", "miss")
+            # «назад» у дорозі (back) — лише повторне прослуховування: причиною міг бути шум, а не памʼять
+            answer = it.get("answer")  # три відповіді для активних і повторених слів; решта — двійкова перевірка
+            hard = answer in ("hint", "miss") if answer else it.get("check") == "hard"
+            tested = answer != "untested" and bool(answer or it.get("check"))
             shadow = kinds.get(it.get("part")) == "dialogue"
             c = cards.get(el)
             if c is None:
@@ -225,7 +247,5 @@ if __name__ == "__main__":
         for el, c in due(state, date, PACE["evening_review_max"]):
             print(f"{c['due']}  р{c['level']}  {el}  —  {c['uk'] or '(переклад напиши сам) ' + c.get('note', '')}")
         sys.exit(0)
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", "utf-8")
     active = sum(1 for c in state["cards"].values() if not c.get("learned"))
     print(f"карток: {len(state['cards'])}, у повтореннях: {active}, слів на день: {state['pace']['words_per_day']}")

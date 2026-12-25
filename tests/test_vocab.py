@@ -19,6 +19,9 @@ class Base(unittest.TestCase):
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
         self.t = pathlib.Path(t.name)
+        env = mock.patch.dict(os.environ, {"LEXEIS_DIR": str(self.t / "ядро")})  # справжнє сховище поруч тестам не потрібне
+        env.start()
+        self.addCleanup(env.stop)
         for m, k, v in ((cards, "ROOT", self.t), (cards, "PROGRESS", self.t / "progress"), (vocab, "ROOT", self.t)):
             p = mock.patch.object(m, k, v)
             p.start()
@@ -58,9 +61,31 @@ class Rules(Base):
         self.walk("2026-12-29", "am", [{"el": "α", "check": "hard", "answer": "hint"}])
         self.assertEqual((self.card()["level"], self.card()["due"]), (1, "2026-12-30"))
 
-    def test_answer_beats_back_button(self):
-        self.walk("2026-12-28", "am", [{"el": "α", "back": 1, "check": "ok", "answer": "self"}])
-        self.assertEqual(self.card()["level"], 1)
+    def test_replay_is_not_an_answer(self):
+        """«Назад» без самооцінки не змінює рівня, дати й статистики; явна відповідь важить більше."""
+        self.walk("2026-12-28", "am", [{"el": "α", "check": "ok"}])
+        before = self.card()
+        self.walk("2026-12-29", "am", [{"el": "α", "back": 3}], checked=False)
+        self.assertEqual(self.card(), {**before, "seen": 2})
+        self.walk("2026-12-29", "am", [{"el": "α", "back": 3, "answer": "untested"}])
+        self.assertEqual(self.card(), {**before, "seen": 2})
+        for answer, check, level in (("self", "ok", 2), ("miss", "hard", 0), ("hint", "hard", 1)):
+            self.walk("2026-12-29", "am", [{"el": "α", "back": 1, "answer": answer, "check": check}])
+            self.assertEqual(self.card()["level"], level, answer)
+
+    def test_replay_does_not_change_the_pace(self):
+        self.walk("2026-12-21", "am", [{"el": f"w{i}", "back": 1} for i in range(30)], kind="words")
+        with mock.patch.dict(cards.PROGRAM, {"start": "2026-12-21"}):
+            self.assertEqual(cards.build()["pace"]["weeks"], [])
+
+    def test_answers_come_from_the_private_copy(self):
+        self.walk("2026-12-28", "am", [{"el": "α"}])
+        public = self.t / "progress/2026-12-28-am.json"
+        stub = {**json.loads(public.read_text("utf-8")), "private": True}
+        self.put("progress/2026-12-28-am.json", stub)
+        self.assertEqual((self.card()["level"], cards.answers_missing()), (0, ["2026-12-28-am"]))
+        self.put("ядро/data/volta/progress/2026-12-28-am.json", {**stub, "items": [{"part": "p1", "item": 0, "el": "α", "uk": "", "check": "ok", "answer": "self"}]})
+        self.assertEqual((self.card()["level"], cards.answers_missing()), (1, []))
 
     def test_shadowing_is_not_recall(self):
         self.walk("2026-12-28", "am", [{"el": "Καλημέρα σας.", "check": "ok"}], kind="dialogue")
@@ -83,7 +108,7 @@ class Reserve(Base):
         super().setUp()
         self.walk("2026-12-28", "am", [{"el": f"w{i}", "check": "hard"} for i in range(50)] + [{"el": "βήτα", "check": "hard"}], kind="words")
         self.walk("2026-12-28", "pm", [{"el": "Μια μεγάλη φράση.", "check": "hard"}], kind="dialogue")
-        self.lesson("2026-12-28", parts=[{"type": "words", "items": [{"el": "βήτα", "target": "passive"}, {"el": "w1", "uk": "перше", "target": "active"}]}])
+        self.lesson("2026-12-28", parts=[{"id": "p1", "type": "words", "items": [{"el": f"w{i}", "uk": "", **({"target": "active"} if i == 1 else {})} for i in range(50)] + [{"el": "βήτα", "target": "passive"}]}])
 
     def limits(self, q):
         els = [i["el"] for k in ("probe", "morning", "evening") for i in q[k]]
@@ -100,6 +125,39 @@ class Reserve(Base):
         self.assertIn("немає ядра", q["fallback_reason"])
         self.assertEqual([p["el"] for p in q["probe"]], ["w1"])
         self.limits(q)
+
+    look = ("w1", "ν", "ν1", "ν2")
+
+    def seven(self, date):
+        return [(x["el"], x["introduced"]) for x in vocab.seven_days(date) if x["el"] in self.look]
+
+    def test_missed_lesson_makes_no_seven_day_check(self):
+        """Урок є, але його не слухали або не дійшли до слова: перевіряти нічого."""
+        self.look = ("ν1", "ν2")
+        self.lesson("2026-12-29", parts=[{"id": "p1", "type": "words", "items": [{"el": "ν1", "uk": "", "target": "active"}, {"el": "ν2", "uk": "", "target": "active"}]}])
+        self.assertEqual(self.seven("2027-01-05"), [])
+        self.walk("2026-12-29", "am", [{"el": "ν1"}], kind="words")
+        self.assertEqual(self.seven("2027-01-05"), [("ν1", "2026-12-29")])
+
+    def test_seven_days_from_the_real_first_day(self):
+        """Урок за 29 грудня прозвучав 30-го: перевірка 6 січня, а не 5-го."""
+        self.look = ("ν",)
+        self.lesson("2026-12-29", parts=[{"id": "p1", "type": "words", "items": [{"el": "ν", "uk": "", "target": "active"}]}])
+        self.walk("2026-12-30", "am", [{"el": "ν"}], kind="words")
+        self.put("progress/2026-12-30-am.json", {**json.loads((self.t / "progress/2026-12-30-am.json").read_text("utf-8")), "lesson": "2026-12-29"})
+        self.assertEqual([self.seven(f"2027-01-0{d}") for d in (5, 6)], [[], [("ν", "2026-12-30")]])
+
+    def test_skipped_check_returns_until_day_ten(self):
+        self.assertEqual([self.seven(d) for d in ("2027-01-05", "2027-01-07", "2027-01-08")], [[("w1", "2026-12-28")]] * 2 + [[]])
+        self.lesson("2027-01-04", parts=[{"id": "p1", "type": "review", "probe": "d7", "items": [{"el": "w1", "uk": ""}]}])
+        self.walk("2027-01-04", "am", [{"el": "w1", "back": 2, "answer": "untested"}])
+        self.assertEqual(len(self.seven("2027-01-05")), 1)
+        self.walk("2027-01-04", "am", [{"el": "w1", "answer": "miss", "check": "hard"}])
+        self.assertEqual(self.seven("2027-01-05"), [])
+
+    def test_day_off_moves_the_check(self):
+        self.put("progress/2027-01-04-off.json", {"date": "2027-01-04", "off": True})
+        self.assertEqual([len(self.seven(d)) for d in ("2027-01-04", "2027-01-05")], [0, 1])
 
     def core(self, code):
         d = self.t / "core"
@@ -161,6 +219,13 @@ class Lesson(Base):
         self.assertIn("активних слів 4", self.errors({"type": "words", "items": [{"el": f"w{i}", "target": "active"} for i in range(4)]}))
         self.assertIn("пʼятницю", self.errors({"type": "words", "items": []}, date="2027-01-08"))
         self.assertEqual(self.errors({"type": "words", "items": []}, date="2027-01-08", repeat_of="2027-01-07"), "")
+
+
+class Sync(unittest.TestCase):
+    def test_two_repositories(self):
+        """Телефон: відповіді лише в приватному репозиторії, без доступу чекають, публічний файл не блокують."""
+        r = subprocess.run(["node", str(ROOT / "tests/sync.mjs")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
 
 class Screen(unittest.TestCase):

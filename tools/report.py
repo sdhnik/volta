@@ -1,6 +1,6 @@
 """Volta: звіт за фактичними результатами (редакція 2 програми).
 
-Читає progress/<дата>-<am|pm|talk>.json і state/cards.json (через tools/cards.py) і друкує Markdown.
+Читає прогулянки й картки через tools/cards.py (самооцінки — з приватного lexeis-data) і друкує Markdown.
 
   python tools/report.py --load   [ДО]   оцінка навантаження карток (8 січня): частка «важко» по тижнях,
                                          тривалість повторення, темп нових слів, прогулянки без перевірки
@@ -86,7 +86,9 @@ def load_section(walks, until):
             r["review_sec"] += rev
             r["review_walks"] += 1
         for it in w.get("items", []):
-            hard = bool(it.get("back")) or it.get("check") == "hard"
+            if not it.get("check"):  # не перевірено: ні «важко», ні «знаю»
+                continue
+            hard = it.get("check") == "hard"
             if kinds.get(it.get("part")) in ("words", "review"):
                 r["words"] += 1
                 r["hard"] += hard

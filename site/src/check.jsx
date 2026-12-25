@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { updateWalk } from './store.js';
-import { heardItem, heardPart, isActive, syncSoon } from './sync.js';
+import { asksAnswer, heardItem, heardPart, replays, syncSoon } from './sync.js';
 import { Back, Book, Chat, Flag } from './icons.jsx';
 
 // Що питати в перевірці: слова й репліки з частин, які ти чув (без LT і подкастів)
@@ -14,7 +14,7 @@ export function checkItems(s) {
     if (!heardPart(s.walk?.parts?.[p.id])) continue;
     const st = s.walk?.parts?.[p.id];
     if (p.type === 'words' || p.type === 'review')
-      (p.items || []).forEach((it, i) => heardItem(st, i) && (isActive(p, it) ? active : words).push({ key: `${p.id}:${i}`, part: p.id, i, el: it.el, uk: it.uk }));
+      (p.items || []).forEach((it, i) => heardItem(st, i) && (asksAnswer(s.walk, p, it, i) ? active : words).push({ key: `${p.id}:${i}`, part: p.id, i, el: it.el, uk: it.uk, again: replays(s.walk, p, i) }));
     if (p.type === 'dialogue')
       (p.lines || []).forEach((it, i) => heardItem(st, i) && phrases.push({ key: `${p.id}:${i}`, part: p.id, i, el: it.el, uk: it.uk }));
     // завдання іспиту: пункти, ключ яких уже прозвучав (відповідь уголос звіряєш із ключем)
@@ -44,20 +44,9 @@ export function CheckScreen({ s }) {
     return n;
   });
   const examWrong = exam.filter((x) => miss[x.key]).length;
-  const [hard, setHard] = useState(() => {
-    if (s.walk?.check) return { ...s.walk.check };
-    // позначене «назад» у дорозі вже відмічене
-    const h = {};
-    for (const x of s.walk?.hard || []) if (x.item !== undefined) h[`${x.part}:${x.item}`] = true;
-    return h;
-  });
-  // відповіді на активні слова; «назад» у дорозі одразу означає «не згадав», решта чекає вибору
-  const [answers, setAnswers] = useState(() => {
-    if (s.walk?.answers) return { ...s.walk.answers };
-    const a = {};
-    for (const x of active) if (hard[x.key]) a[x.key] = 'miss';
-    return a;
-  });
+  const [hard, setHard] = useState(() => ({ ...(s.walk?.check || {}) }));
+  // «назад» у дорозі нічого тут не обирає: повторити можна й через шум
+  const [answers, setAnswers] = useState(() => ({ ...(s.walk?.answers || {}) }));
   const answer = (k, v) => setAnswers((a) => {
     const n = { ...a };
     if (n[k] === v) delete n[k];
@@ -105,19 +94,19 @@ export function CheckScreen({ s }) {
       <section class="np" aria-label="Перевірка" style="gap:8px">
         <h1 style="margin:0;font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-0.01em">Що не згадалося?</h1>
         <p style="margin:0;font-size:12px;line-height:1.45;font-weight:600;color:#3A3000">
-          {active.length ? 'Активним словам познач одну з трьох відповідей. Без відповіді слово лишиться неперевіреним. ' : ''}
+          {active.length ? 'Познач одну з трьох відповідей. Без відповіді слово лишиться неперевіреним. ' : ''}
           {words.length + phrases.length ? `${active.length ? 'Далі тапни' : 'Тапни'} слова й фрази, які не згадав або сплутав. Решта зарахується як «знаю».` : ''}
-          {s.walk?.hard?.length ? ' Позначене «назад» у дорозі вже відмічено.' : ''}
+          {active.some((x) => x.again) ? ' Повторене в дорозі теж тут: повтор сам по собі нічого не означає.' : ''}
           {exam.length || open.length ? ' Нижче — завдання: познач, де відповідь не збіглася з ключем.' : ''}
         </p>
       </section>
       {active.length > 0 && (
-        <section class="chk-sec" aria-label="Активні слова">
-          <div class="chk-h"><span class="ic2"><Book size={17} /></span><h2>Активні слова{left ? ` · без відповіді ${left} з ${active.length}` : ''}</h2></div>
+        <section class="chk-sec" aria-label="Слова з відповіддю">
+          <div class="chk-h"><span class="ic2"><Book size={17} /></span><h2>Як згадалося{left ? ` · без відповіді ${left} з ${active.length}` : ''}</h2></div>
           {active.map((x) => (
             <div key={x.key} class="chk3">
               <b lang="el">{x.el}</b>
-              <span class="chk-uk">{x.uk}</span>
+              <span class="chk-uk">{x.uk}{x.again ? ` · повторено ×${x.again}` : ''}</span>
               <div class="chk3-row" role="group" aria-label={`Як згадалося: ${x.el}`}>
                 {ANSWERS.map(([v, label]) => (
                   <button key={v} class={answers[x.key] === v ? 'on' : ''} aria-pressed={answers[x.key] === v ? 'true' : 'false'} onClick={() => answer(x.key, v)}>{label}</button>
