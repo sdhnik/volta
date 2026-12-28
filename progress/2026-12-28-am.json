@@ -5,7 +5,7 @@
  "title": "Хто такий Сотос: шедоуінг",
  "started": "2026-12-28T07:48:47.044Z",
  "finished": "2026-12-28T08:21:59.787Z",
- "ended": null,
+ "ended": "2026-12-28T08:36:21.551Z",
  "checked": null,
  "parts": [
   {
@@ -124,8 +124,8 @@
    "type": "podcast",
    "bonus": true,
    "podcast": "super-easy-greek:14",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 341
   }
  ],
  "items": [
@@ -294,6 +294,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-28 · b3d3a92",
- "saved": "2026-12-28T08:30:37.335Z",
+ "saved": "2026-12-28T08:36:35.224Z",
  "private": true
 }
