@@ -29,7 +29,7 @@ VOICE_KEYS = "/".join(GREEK)
 TYPES = {"explain", "words", "review", "dialogue", "questions", "exam", "media", "podcast", "lt"}
 EXAM_TASKS = {"tf", "choice", "fill", "match"}
 CORE_MIN, CORE_MAX = 30 * 60, 35.5 * 60  # ядро прогулянки: 32–35 хв (рішення користувача 28 грудня 2026)
-TOTAL_MIN, TOTAL_MAX = 40 * 60, 45.5 * 60  # з бонусом: 40–45 хв, зайве знімаємо з бонусу
+TOTAL_MIN, TOTAL_MAX = 40 * 60, 45 * 60  # з бонусом: 40–45 хв, зайве знімаємо з бонусу
 REVIEW_MAX = {"am": 3 * 60, "pm": 10 * 60}  # погоджені межі повторення разом з перевірками активних слів
 PAUSE = dict(answer=5, slowToNormal=1, afterWord=2, afterIntro=1, dialogueLine=1, betweenSpeeds=2, question=8, afterAnswer=2,
              examRead=5, examAnswer=4, examPlays=2, open=15)

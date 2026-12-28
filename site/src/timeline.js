@@ -20,6 +20,8 @@ const SILENCE_DUR = { 5: 5.06, 2: 2.06, 1: 1.06, 0.5: 0.55 };
 export const PAUSE = {
   answer: 5, // на відповідь уголос після української підказки
   slowToNormal: 1,
+  beforeHint: 8, // проблемне слово: спершу згадай сам, потім коротка підказка
+  afterHint: 4, // і друга спроба
   afterWord: 2, // повторити за диктором
   afterIntro: 1,
   dialogueLine: 1,
@@ -69,6 +71,10 @@ async function clip(ctx, audioIndex, voice, speed, text, base) {
   return [{ ...base, kind: 'clip', src: `./audio/cards/${e.file}`, dur: e.duration || 2, voice, speed, text }];
 }
 
+// Підказки до проблемних слів (приватне ядро, derived/volta-cards.json → hints): лише у звичайному повторенні.
+// Перевірки (probe: перший вечір і через сім днів) завжди без підказок.
+const hintFor = (part, it, hints) => (part.type === 'review' && !part.probe ? hints?.[it.el] : null);
+
 export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) {
   const segs = [];
   const base = { part: pi, item: -1 };
@@ -84,7 +90,12 @@ export async function buildPart(part, pi, audioIndex, lt, ctx = { missing: 0 }) 
       const b = { part: pi, item: i };
       if (i > 0) segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });
       segs.push(...(await clip(ctx, audioIndex, 'uk', 'normal', it.uk, { ...b, role: 'uk' })));
-      segs.push(...gaps(part.pause ?? PAUSE.answer, { ...b, role: 'answer' }));
+      const hint = hintFor(part, it, ctx.hints);
+      if (hint) {
+        segs.push(...gaps(PAUSE.beforeHint, { ...b, role: 'answer' }));
+        segs.push({ ...b, kind: 'clip', role: 'hint', src: hint.src, dur: hint.dur });
+        segs.push(...gaps(PAUSE.afterHint, { ...b, role: 'answer', again: true }));
+      } else segs.push(...gaps(part.pause ?? PAUSE.answer, { ...b, role: 'answer' }));
       const c = await clip(ctx, audioIndex, voice, tempo('slow', it.el), it.el, { ...b, role: 'el' });
       segs.push(...c);
       // довгу фразу після читання шматками встигаєш повторити вголос
@@ -241,10 +252,10 @@ async function examSegs(ctx, audioIndex, part, pi) {
   return segs;
 }
 
-export async function buildPlaylist(lesson, audioIndex, lt) {
+export async function buildPlaylist(lesson, audioIndex, lt, hints = null) {
   const parts = [];
   for (const [pi, part] of lesson.parts.entries()) {
-    const ctx = { missing: 0 };
+    const ctx = { missing: 0, hints };
     const segs = await buildPart(part, pi, audioIndex, lt, ctx);
     let t = 0;
     for (const s of segs) {
@@ -277,6 +288,6 @@ export function examLines(part, cur, done) {
 
 export function urlsOf(parts) {
   const set = new Set(ALL_UI_URLS);
-  for (const p of parts) for (const s of p.segs) if (s.src) set.add(s.src);
+  for (const p of parts) for (const s of p.segs) if (s.src && !s.src.startsWith('data:')) set.add(s.src);
   return [...set];
 }
