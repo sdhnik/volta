@@ -259,8 +259,12 @@ def duties(date: str, working: bool):
     out = {"edition": PROGRAM.get("edition", {}).get("n"), "weekday": dow, "period": per and per["id"],
            "period_title": per and per["title"], "week_ab": ab, "evening_check": None, "full_listening_am": False,
            "diagnostic": None, "talk": None, "talk_brief_for_saturday": None, "desk": None,
+           "light_evening": date in cal.get("light_evenings", {}).get("dates", []), "light_recall": None,
            "new_cards": {}, "core_sources_max": None, "events": [], "notes": []}
     out["events"] = [e for e in cal.get("events", []) if e["date"] == date]
+    for r in (per or {}).get("recall", []):
+        if working and r["from"] <= date:
+            out["light_recall"] = {**r, "what": "лише слова, які вже виходили (рівень 1 і вище), без нових слів і перевірок"}
     if per and per.get("note"):
         out["notes"].append(per["note"])
     desk_week = bool(per and per.get("desk_pictures") == ab)

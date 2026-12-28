@@ -159,6 +159,29 @@ class Reserve(Base):
         self.put("progress/2027-01-04-off.json", {"date": "2027-01-04", "off": True})
         self.assertEqual([len(self.seven(d)) for d in ("2027-01-04", "2027-01-05")], [0, 1])
 
+    def test_checks_on_weekends_and_former_holidays(self):
+        """Слова 1 (Новий рік), 2, 3 січня й 1 березня перевіряємо рівно через сім днів: пт, сб, нд і 8 березня."""
+        self.put("program.json", {"daily_from": "2027-01-01", "exam": "2027-05-11", "holidays": {"2027-01-01": "Новий рік", "2027-03-08": "8 Березня"}})
+        self.look = ("д0101", "д0102", "д0103", "д0301")
+        for d in ("2027-01-01", "2027-01-02", "2027-01-03", "2027-03-01"):
+            el = "д" + d[5:7] + d[8:]
+            self.lesson(d, parts=[{"id": "p1", "type": "words", "items": [{"el": el, "uk": "", "target": "active"}]}])
+            self.walk(d, "am", [{"el": el}], kind="words")
+        for d, el in (("2027-01-08", "д0101"), ("2027-01-09", "д0102"), ("2027-01-10", "д0103"), ("2027-03-08", "д0301")):
+            self.assertIn(el, [x for x, _ in self.seven(d)], d)
+        self.assertNotIn("д0102", [x for x, _ in self.seven("2027-01-08")])
+        self.put("progress/2027-01-09-off.json", {"date": "2027-01-09", "off": True})
+        self.assertNotIn("д0102", [x for x, _ in self.seven("2027-01-09")])
+        self.assertIn("д0102", [x for x, _ in self.seven("2027-01-10")])
+
+    def test_after_a_break_checks_keep_the_limit(self):
+        items = [{"el": f"п{i}", "uk": "", "target": "active"} for i in range(12)]
+        self.lesson("2026-12-29", parts=[{"id": "p1", "type": "words", "items": items}])
+        self.walk("2026-12-29", "am", items, kind="words")
+        q = vocab.reserve("2027-01-05")
+        self.assertEqual(len(q["probe"]) + len(q["morning"]), 9)
+        self.assertFalse({i["el"] for i in q["evening"]} & {i["el"] for i in vocab.seven_days("2027-01-05")}, "решта чекає перевірки завтра")
+
     def core(self, code):
         d = self.t / "core"
         (d / "lexeis").mkdir(parents=True, exist_ok=True)
@@ -198,6 +221,8 @@ class Reserve(Base):
         self.assertEqual(vocab.reserve("2026-12-29")["active_per_day"], 3)
         self.walk("2026-12-28", "am", [{"el": f"w{i}", "check": "hard"} for i in range(80)], kind="words")
         self.assertEqual(vocab.reserve("2026-12-29")["active_per_day"], 1)
+        self.walk("2026-12-28", "am", [{"el": f"w{i}", "check": "hard"} for i in range(120)], kind="words")
+        self.assertEqual(vocab.reserve("2026-12-29")["active_per_day"], 0)
 
     def test_friday(self):
         self.assertEqual(vocab.reserve("2027-01-08")["active_per_day"], 0)

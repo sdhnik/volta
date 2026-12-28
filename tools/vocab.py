@@ -77,8 +77,9 @@ def seven_days(date: str):
 def reserve(date: str, slot="am", reason=None):
     """Черга з cards.py у тому самому вигляді, що й від ядра."""
     rows = cardslib.due(cardslib.build(), date, 9999)
-    probe = seven_days(date)[:MORNING] if slot == "am" else []
-    asked = {x["el"] for x in probe} | {i["el"] for i in active_words(date)}  # активні слова дня питають окремою частиною
+    waiting = seven_days(date)  # після перерви їх буває більше, ніж місць: решта чекає завтра, у звичайну чергу не йде
+    probe = waiting[:MORNING] if slot == "am" else []
+    asked = {x["el"] for x in (waiting if slot == "am" else [])} | {i["el"] for i in active_words(date)}  # активні слова дня питають окремою частиною
     rows = [{"el": el, "uk": c["uk"] or c.get("note", ""), "kind": c["kind"], "level": c["level"], "due": c["due"], "hard": c["hard"]}
             for el, c in rows if el not in asked]
     n = max(0, MORNING - len(probe)) if slot == "am" and len(rows) + len(probe) > MORNING_FROM else 0
@@ -87,7 +88,7 @@ def reserve(date: str, slot="am", reason=None):
     friday = dt.date.fromisoformat(date).weekday() == 4
     return {"schema": 1, "source": "cards", **({"fallback_reason": reason} if reason else {}), "date": date, "slot": slot, "probe": probe,
             "morning": rows[:n], "evening": rows[n:n + room], "later": later, "overload": later > 0,
-            "active_per_day": 0 if friday else max(1, ACTIVE - (later > 15) - (later > 30)), "focus": [], "targets": {},
+            "active_per_day": 0 if friday else max(0, ACTIVE - (later > 15) - (later > 30) - (later > 45)), "focus": [], "targets": {},
             "limits": {"morning_cards": MORNING, "morning_minutes": 3, "evening_shows": EVENING, "evening_minutes": 10}}
 
 

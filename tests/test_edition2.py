@@ -13,6 +13,7 @@ import check_lesson  # noqa: E402
 import plan_day  # noqa: E402
 import report  # noqa: E402
 
+PLAN = plan_day.PROGRAM["calendar"]
 DIAG = json.loads((ROOT / "sources" / "diagnostics.json").read_text("utf-8"))
 
 
@@ -121,6 +122,14 @@ class Daily(unittest.TestCase):
                 extra.append(d.isoformat())
             d += dt.timedelta(days=1)
         self.assertEqual(extra, ["2027-04-24"], "лише суботня розмова «Симуляцій», яка була й раніше")
+
+    def test_light_evenings_and_may_recall(self):
+        for d in PLAN["light_evenings"]["dates"]:
+            self.assertTrue(duty(d)["light_evening"], d)
+            self.assertEqual(duty(d)["weekday"], "Sun")
+        self.assertIsNone(duty("2027-04-30")["light_recall"])
+        self.assertEqual([duty(d)["light_recall"]["evening_cards"] for d in ("2027-05-01", "2027-05-07", "2027-05-08", "2027-05-10")], [15, 15, 9, 9])
+        self.assertTrue(all(duty(f"2027-05-{d:02}")["evening_check"] is None for d in range(1, 11)))
 
     def test_themes_end_with_review_and_leave_reserve(self):
         themes = plan_day.PROGRAM["themes"]
