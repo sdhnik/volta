@@ -1047,11 +1047,12 @@
   "duration": 2.47
  },
  "30aacbb9f4c2e733": {
-  "file": "61a05747692a67ca.mp3",
-  "voice": "pocket:athina",
+  "file": "30aacbb9f4c2e733-calm.mp3",
+  "voice": "el-GR-AthinaNeural",
   "rate": "-25%",
-  "fallback": true,
-  "duration": 2.09
+  "fallback": false,
+  "pace": 4.49,
+  "duration": 3.53
  },
  "30f7a8312bbed21d": {
   "file": "30f7a8312bbed21d.mp3",
@@ -6161,11 +6162,11 @@
   "duration": 1.87
  },
  "ffe878519691e44c": {
-  "file": "f5140ccc345b2e35.mp3",
-  "voice": "pocket:athina",
+  "file": "ffe878519691e44c.mp3",
+  "voice": "el-GR-AthinaNeural",
   "rate": "+0%",
-  "fallback": true,
-  "duration": 1.61
+  "fallback": false,
+  "duration": 2.18
  },
  "fff9b27a10b15931": {
   "file": "fff9b27a10b15931.mp3",
