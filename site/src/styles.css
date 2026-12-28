@@ -26,8 +26,8 @@ a { color: var(--yellow); }
 .logo { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--yellow); display: flex; align-items: center; justify-content: center; text-decoration: none; }
 
 /* тиждень */
-.week { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.pill { justify-content: center; min-height: 44px; border-radius: 999px; border: 1.5px solid var(--line); padding: 0 6px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--dim); }
+.week { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.pill { justify-content: center; min-height: 44px; border-radius: 999px; border: 1.5px solid var(--line); padding: 0 2px; display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: var(--dim); }
 .pill.done { color: var(--text); font-weight: 700; }
 .pill.today { background: var(--text); color: var(--ink); border-color: var(--text); font-weight: 800; }
 .pill.off { color: #6A6A6A; border-style: dashed; }
@@ -200,7 +200,7 @@ input.val { color-scheme: dark; min-height: 32px; }
 .tile b { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
 .tile span.s { font-size: 12px; font-weight: 600; color: var(--muted); }
 .chart { background: var(--card); border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
-.bars { height: 132px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; }
+.bars { height: 132px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; }
 .bars > div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .bars i { display: block; width: 30px; border-radius: 999px; background: var(--text); }
 .bars i.today { background: var(--yellow); }

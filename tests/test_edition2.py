@@ -13,6 +13,7 @@ import check_lesson  # noqa: E402
 import plan_day  # noqa: E402
 import report  # noqa: E402
 
+PLAN = plan_day.PROGRAM["calendar"]
 DIAG = json.loads((ROOT / "sources" / "diagnostics.json").read_text("utf-8"))
 
 
@@ -68,7 +69,8 @@ class Calendar(unittest.TestCase):
         for d in ("2027-01-04", "2027-01-06", "2027-01-08"):  # дні уроків з викладачем
             self.assertIsNone(duty(d)["talk"])
         self.assertTrue(duty("2027-04-24")["talk"]["saturday"])
-        self.assertEqual(duty("2027-04-23")["talk_brief_for_saturday"], "2027-04-24")
+        self.assertIsNone(duty("2027-04-23")["talk_brief_for_saturday"], "субота робоча: бриф пише її власний денний запуск")
+        self.assertIsNone(duty("2027-05-01")["talk"])
 
     def test_cards_and_core(self):
         fixed = duty("2027-01-04")["new_cards"]["fixed"]
@@ -89,6 +91,59 @@ class Calendar(unittest.TestCase):
         wp = plan_day.PROGRAM["pace"]["words_per_day"]
         self.assertEqual((wp["start"], wp["min"], wp["max"], wp["hard_low"], wp["hard_high"]), (8, 5, 15, 0.15, 0.33))
         self.assertEqual(plan_day.PROGRAM["pace"]["core_minutes"], 35)
+
+
+class Daily(unittest.TestCase):
+    """З 1 січня 2027 заняття щодня до екзамену (рішення користувача 28 грудня 2026)."""
+
+    def test_every_day_from_january_until_exam(self):
+        import datetime as dt
+        d, n = dt.date(2027, 1, 1), 0
+        while d < dt.date(2027, 5, 11):
+            self.assertTrue(plan_day.is_working(d.isoformat(), False), d)
+            self.assertIsNotNone(plan_day.period(d.isoformat()), f"{d} не належить жодному періоду")
+            d, n = d + dt.timedelta(days=1), n + 1
+        self.assertEqual(n, 130)
+        self.assertFalse(plan_day.is_working("2027-05-11"), "день іспиту")
+
+    def test_december_rules_unchanged(self):
+        self.assertEqual([plan_day.is_working(f"2026-12-{d}", False) for d in (24, 25, 26, 27, 28, 31)], [True, False, False, False, True, True])
+        self.assertEqual(plan_day.next_working("2026-12-24"), "2026-12-28")
+        self.assertEqual(plan_day.next_working("2027-01-01"), "2027-01-02")
+        self.assertEqual(plan_day.next_working("2027-05-10"), "2027-05-11", "за екзамен не заходимо")
+
+    def test_weekends_add_no_checks_or_talks(self):
+        import datetime as dt
+        d = dt.date(2027, 1, 1)
+        extra = []
+        while d < dt.date(2027, 5, 11):
+            r = duty(d.isoformat())
+            if d.weekday() >= 5 and (r["evening_check"] or r["diagnostic"] or r["talk"]):
+                extra.append(d.isoformat())
+            d += dt.timedelta(days=1)
+        self.assertEqual(extra, ["2027-04-24"], "лише суботня розмова «Симуляцій», яка була й раніше")
+
+    def test_light_evenings_and_may_recall(self):
+        for d in PLAN["light_evenings"]["dates"]:
+            self.assertTrue(duty(d)["light_evening"], d)
+            self.assertEqual(duty(d)["weekday"], "Sun")
+        self.assertIsNone(duty("2027-04-30")["light_recall"])
+        self.assertEqual([duty(d)["light_recall"]["evening_cards"] for d in ("2027-05-01", "2027-05-07", "2027-05-08", "2027-05-10")], [15, 15, 9, 9])
+        self.assertTrue(all(duty(f"2027-05-{d:02}")["evening_check"] is None for d in range(1, 11)))
+
+    def test_themes_end_with_review_and_leave_reserve(self):
+        themes = plan_day.PROGRAM["themes"]
+        self.assertTrue(all(t["days"] >= 6 for t in themes))
+        for a, b in zip(themes, themes[1:]):
+            self.assertEqual(plan_day.next_working(a["to"]), b["from"])
+        self.assertLess(themes[-1]["to"], "2027-04-12", "щонайменше тиждень запасу до «Симуляцій»")
+        self.assertEqual(plan_day.PROGRAM["buffer"]["sim_start"], "2027-04-19")
+
+    def test_app_and_tools_agree(self):
+        import datetime as dt
+        out = subprocess.run(["node", str(ROOT / "tests" / "daily.mjs")], check=True, capture_output=True, text=True, cwd=ROOT)
+        days = [(dt.date(2026, 12, 21) + dt.timedelta(days=i)).isoformat() for i in range(150)]
+        self.assertEqual(json.loads(out.stdout), [d for d in days if plan_day.is_working(d, False)])
 
 
 class Diagnostics(unittest.TestCase):

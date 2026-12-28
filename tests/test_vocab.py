@@ -159,6 +159,29 @@ class Reserve(Base):
         self.put("progress/2027-01-04-off.json", {"date": "2027-01-04", "off": True})
         self.assertEqual([len(self.seven(d)) for d in ("2027-01-04", "2027-01-05")], [0, 1])
 
+    def test_checks_on_weekends_and_former_holidays(self):
+        """Слова 1 (Новий рік), 2, 3 січня й 1 березня перевіряємо рівно через сім днів: пт, сб, нд і 8 березня."""
+        self.put("program.json", {"daily_from": "2027-01-01", "exam": "2027-05-11", "holidays": {"2027-01-01": "Новий рік", "2027-03-08": "8 Березня"}})
+        self.look = ("д0101", "д0102", "д0103", "д0301")
+        for d in ("2027-01-01", "2027-01-02", "2027-01-03", "2027-03-01"):
+            el = "д" + d[5:7] + d[8:]
+            self.lesson(d, parts=[{"id": "p1", "type": "words", "items": [{"el": el, "uk": "", "target": "active"}]}])
+            self.walk(d, "am", [{"el": el}], kind="words")
+        for d, el in (("2027-01-08", "д0101"), ("2027-01-09", "д0102"), ("2027-01-10", "д0103"), ("2027-03-08", "д0301")):
+            self.assertIn(el, [x for x, _ in self.seven(d)], d)
+        self.assertNotIn("д0102", [x for x, _ in self.seven("2027-01-08")])
+        self.put("progress/2027-01-09-off.json", {"date": "2027-01-09", "off": True})
+        self.assertNotIn("д0102", [x for x, _ in self.seven("2027-01-09")])
+        self.assertIn("д0102", [x for x, _ in self.seven("2027-01-10")])
+
+    def test_after_a_break_checks_keep_the_limit(self):
+        items = [{"el": f"п{i}", "uk": "", "target": "active"} for i in range(12)]
+        self.lesson("2026-12-29", parts=[{"id": "p1", "type": "words", "items": items}])
+        self.walk("2026-12-29", "am", items, kind="words")
+        q = vocab.reserve("2027-01-05")
+        self.assertEqual(len(q["probe"]) + len(q["morning"]), 9)
+        self.assertFalse({i["el"] for i in q["evening"]} & {i["el"] for i in vocab.seven_days("2027-01-05")}, "решта чекає перевірки завтра")
+
     def core(self, code):
         d = self.t / "core"
         (d / "lexeis").mkdir(parents=True, exist_ok=True)
@@ -198,6 +221,50 @@ class Reserve(Base):
         self.assertEqual(vocab.reserve("2026-12-29")["active_per_day"], 3)
         self.walk("2026-12-28", "am", [{"el": f"w{i}", "check": "hard"} for i in range(80)], kind="words")
         self.assertEqual(vocab.reserve("2026-12-29")["active_per_day"], 1)
+        self.walk("2026-12-28", "am", [{"el": f"w{i}", "check": "hard"} for i in range(120)], kind="words")
+        self.assertEqual(vocab.reserve("2026-12-29")["active_per_day"], 0)
+
+    def talk(self, date, *errors, words=()):
+        self.put(f"progress/{date}-talk.json", {"date": date, "slot": "talk", "errors": [{"right": e, "why": "артикль"} for e in errors], "words": [{"el": w, "uk": "нове"} for w in words]})
+
+    def daily(self):
+        self.put("program.json", {"daily_from": "2027-01-01"})
+        p = mock.patch.dict(cards.PROGRAM, {"daily_from": "2027-01-01"})
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_talk_phrases_share_the_portion(self):
+        self.daily()
+        self.walk("2026-12-29", "am", [{"el": "γάμα", "check": "ok"}], kind="words")
+        self.put("sources/exam-a2-2026.json", {"words": {"x": [{"el": "το διαμέρισμα"}]}})
+        self.talk("2026-12-30", "Παλιά φράση.")  # до щоденного режиму: як раніше, просто повтор завтра
+        self.talk("2027-01-05", "Θέλω ψάρι.", "Μένω σε διαμέρισμα.", "γάμα", words=["ξένη"])
+        self.talk("2027-01-07", "Θέλω ψάρι.")
+        state = cards.build()["cards"]
+        self.assertNotIn("waiting", state["Παλιά φράση."])
+        self.assertEqual((state["γάμα"].get("waiting"), state["γάμα"]["due"]), (None, "2027-01-06"))
+        q = vocab.reserve("2027-01-11")
+        self.assertEqual((q["active_per_day"], q["phrases_waiting"]), (3, 3))
+        self.assertEqual([x["el"] for x in q["phrases"]], ["Θέλω ψάρι.", "Μένω σε διαμέρισμα."])  # спершу двічі помилене
+        self.assertEqual([el for el, _ in vocab.phrases_waiting(cards.build(), "2027-01-11")], ["Θέλω ψάρι.", "Μένω σε διαμέρισμα.", "ξένη"])
+        self.assertFalse({"Θέλω ψάρι.", "ξένη"} & {x["el"] for k in ("morning", "evening") for x in q[k]})
+        self.assertEqual((vocab.reserve("2027-01-08")["phrases"], vocab.reserve("2027-01-11", "pm")["phrases"]), ([], []))
+        bad = vocab.check({"date": "2027-01-11", "slot": "am", "parts": [{"type": "review", "items": [{"el": "ξένη"}]}]})
+        self.assertIn("ще не введено", " ".join(bad))
+        self.walk("2027-01-11", "am", [{"el": "Θέλω ψάρι.", "uk": "Скажи: …", "answer": "self"}], kind="words")
+        c = self.card("Θέλω ψάρι.")
+        self.assertEqual((c.get("waiting"), c["level"], c["due"], c["uk"]), (None, 1, "2027-01-12", "Скажи: …"))
+        self.assertEqual(vocab.reserve("2027-01-12")["phrases_waiting"], 2)
+
+    def test_single_place_alternates(self):
+        self.assertEqual({vocab.phrase_share(1, "2027-01-04"), vocab.phrase_share(1, "2027-01-05")}, {0, 1})
+        self.assertEqual([vocab.phrase_share(n, "2027-01-05") for n in (3, 2, 0)], [2, 1, 0])
+
+    def test_oldest_get_a_third_of_the_evening(self):
+        rows = [{"el": i, "due": f"2027-01-{20 - i // 5:02}"} for i in range(60)]
+        now, later = vocab.fair(rows, 30)
+        self.assertEqual(([r["el"] for r in now[:20]], {r["due"] for r in now[20:]}), (list(range(20)), {"2027-01-09", "2027-01-10"}))
+        self.assertEqual((len(now), len(later), vocab.fair(rows[:9], 30)), (30, 30, (rows[:9], [])))
 
     def test_friday(self):
         self.assertEqual(vocab.reserve("2027-01-08")["active_per_day"], 0)

@@ -7,7 +7,8 @@
 Самооцінки з 26 грудня 2026 телефон пише лише в приватний репозиторій (див. progress_file). Ключ картки — грецький текст (el).
 
 Розмова з Claude (progress/<дата>-talk.json): правильні фрази з errors і doubts з mine: true
-стають картками kind "talk" (одразу «важко»: повтор завтра); нові слова з words — картки kind "word".
+стають картками kind "talk" (одразу «важко»); нові слова з words — картки kind "word". З program.daily_from нова картка з розмови
+чекає (waiting), доки урок не введе її в межах денної порції активних; картка, яка вже була в повтореннях, повторюється завтра.
 У talk-карток uk порожній, а note = пояснення помилки: переклад пише Claude, коли кладе їх у плейлист.
 
 Правила (program.json → pace):
@@ -93,6 +94,17 @@ def load_progress():
     return files
 
 
+def walk_day(program: dict, date: str) -> bool:
+    """Чи є цього дня прогулянки за програмою (без позначених вихідних).
+
+    З program.daily_from щодня до екзамену, також у вихідні й свята; раніше лише пн–пт без свят."""
+    if date >= program.get("exam", "9999"):
+        return False
+    if date >= program.get("daily_from", "9999"):
+        return True
+    return day(date).weekday() < 5 and date not in program.get("holidays", {})
+
+
 def off_days():
     out = set()
     for p in PROGRESS.glob("*-off.json"):
@@ -108,12 +120,14 @@ GREEK = re.compile("[\u0370-\u03ff\u1f00-\u1fff]")
 def talk_cards(cards, prog):
     """Картки з підсумку розмови: помилки (і сумнівні, позначені «моя помилка») та нові слова."""
     date = prog["date"]
+    wait = date >= PROGRAM.get("daily_from", "9999")
     phrases = [(e.get("right"), e.get("why", "")) for e in prog.get("errors", [])]
     phrases += [(d.get("maybe"), "") for d in prog.get("doubts", []) if d.get("mine")]
     for el, why in phrases:
         if not el or not GREEK.search(el):  # «maybe» буває поясненням, а не фразою
             continue
         c = cards.get(el)
+        fresh = c is None or c.get("waiting") or (c["kind"] == "phrase" and not c.get("queued"))
         if c is None:
             c = cards[el] = {"uk": "", "kind": "talk", "added": date, "level": 0, "due": date, "seen": 0, "hard": 0}
         if why:
@@ -123,10 +137,12 @@ def talk_cards(cards, prog):
         c["due"] = plus(date, 1)
         c["queued"] = True  # виправлена фраза стає в чергу, навіть якщо раніше була реплікою діалогу
         c.pop("learned", None)
+        if wait and fresh:
+            c["waiting"] = True
     for w in prog.get("words", []):
         el = w.get("el")
         if el and el not in cards:
-            cards[el] = {"uk": w.get("uk", ""), "kind": "word", "added": date, "level": 0, "due": plus(date, 1), "seen": 0, "hard": 0}
+            cards[el] = {"uk": w.get("uk", ""), "kind": "word", "added": date, "level": 0, "due": plus(date, 1), "seen": 0, "hard": 0, **({"waiting": True} if wait else {})}
 
 
 def build():
@@ -158,6 +174,9 @@ def build():
             if c is None:
                 kind = "phrase" if shadow else "word"
                 c = cards[el] = {"uk": it.get("uk", ""), "kind": kind, "added": date, "level": 0, "due": date, "seen": 0, "hard": 0}
+            c["uk"] = c["uk"] or it.get("uk", "")
+            if not shadow and c.pop("waiting", None):  # урок увів фразу з розмови: далі звичайна картка
+                c["due"] = date
             c["seen"] += 1
             if not tested:
                 continue
@@ -210,6 +229,7 @@ def build():
         },
         "pace": {"words_per_day": words, "weeks": history},
         "off": sorted(off_days()),
+        "waiting": sum(bool(c.get("waiting")) for c in cards.values()),
         "cards": dict(sorted(cards.items(), key=lambda kv: (kv[1]["added"], kv[0]))),
     }
 
@@ -233,7 +253,7 @@ def passive_words(date: str):
 def due(state: dict, date: str, limit: int):
     """Картки на повторення: спершу прострочені й важкі, потім за рівнем."""
     skip = passive_words(date)
-    cards = [(el, c) for el, c in state["cards"].items() if (c["kind"] != "phrase" or c.get("queued")) and el not in skip]
+    cards = [(el, c) for el, c in state["cards"].items() if (c["kind"] != "phrase" or c.get("queued")) and not c.get("waiting") and el not in skip]
     rows = [(el, c) for el, c in cards if c["due"] <= date and not c.get("learned")]
     rows += [(el, c) for el, c in cards if c.get("learned") and c["due"] <= date]
     rows.sort(key=lambda r: (r[1]["level"], r[1]["due"], -r[1]["hard"]))

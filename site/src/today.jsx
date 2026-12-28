@@ -1,7 +1,7 @@
 import { engine } from './engine.js';
 import { fmtMin, fmtTime, isoDate } from './data.js';
 import { getTimes, getWalk, isOff, minutesOf, partStatus, setOff } from './store.js';
-import { holiday } from './plan.js';
+import { DAY_NAMES, holiday, isRestDay, weekDates } from './plan.js';
 import { needsCheck } from './check.jsx';
 import { TalkCard } from './talk.jsx';
 import { DeskCard } from './desk.jsx';
@@ -9,7 +9,6 @@ import { StoryCard } from './story.jsx';
 import { getGh, pending, syncNow, syncSoon, syncState, tokenDaysLeft } from './sync.js';
 import { Bars, CheckList, Lock, Check, Chevron, Home, Logo, MapIcon, Moon, Pause, Play, Star, Sun, typeIcon } from './icons.jsx';
 
-const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
 const WEEKDAY = ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', "П'ятниця", 'Субота'];
 const MONTH = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
 export const SLOT = {
@@ -37,16 +36,11 @@ export function Header({ date }) {
 }
 
 export function Week({ date, program }) {
-  const d = dateOf(date);
-  const monday = new Date(d);
-  monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  const todayIso = isoDate(d);
+  const todayIso = isoDate(dateOf(date));
   return (
     <div class="week" aria-label="Прогулянки цього тижня">
-      {DAYS.map((name, i) => {
-        const day = new Date(monday);
-        day.setDate(monday.getDate() + i);
-        const iso = isoDate(day);
+      {weekDates(program, todayIso).map((iso, i) => {
+        const name = DAY_NAMES[i];
         const both = getWalk(iso, 'am')?.finished && getWalk(iso, 'pm')?.finished;
         const off = isOff(iso) || !!holiday(program, iso);
         const cls = iso === todayIso ? 'today' : both ? 'done' : off ? 'off' : iso < todayIso ? 'missed' : '';
@@ -282,7 +276,7 @@ function Weekend({ date }) {
 export function Today({ day, dl, open }) {
   const { am, pm } = day.sessions;
   const wd = dateOf(day.date).getDay();
-  const weekend = (wd === 0 || wd === 6) && !day.date.startsWith('_');
+  const weekend = (wd === 0 || wd === 6) && !day.date.startsWith('_') && isRestDay(day.program, day.date);
   const now = new Date();
   const times = getTimes();
   // велика картка: ранок до середини між виходами (9:00 і 19:00 → 14:00), поки не пройдений; потім вечір
@@ -344,13 +338,13 @@ export function Today({ day, dl, open }) {
   );
 }
 
-// Вихідний: прогулянок немає, програма продовжиться з наступного робочого дня
+// Вихідний: прогулянок немає, програма продовжиться з наступного дня занять
 function DayOff({ date, holiday }) {
   return (
     <section class="hero" style="gap:16px;min-height:0">
       <span style="font-size:16px;font-weight:600">{holiday ? `Сьогодні свято: ${holiday}` : 'Сьогодні вихідний'}</span>
       <span class="hero-title" style="padding-right:0">Прогулянок немає.<br />Відпочивай.</span>
-      <span style="font-size:16px;font-weight:500">{holiday ? 'Програма продовжиться з наступного робочого дня.' : 'Програма просто зсунеться: цей день продовжиться з наступного робочого.'}</span>
+      <span style="font-size:16px;font-weight:500">{holiday ? 'Програма продовжиться з наступного робочого дня.' : 'Програма просто зсунеться: цей день продовжиться наступного разу.'}</span>
       {!holiday && <button class="btn" style="background:#111111;color:#FFFFFF !important" onClick={() => { setOff(date, false); syncSoon(); }}>Скасувати вихідний</button>}
     </section>
   );

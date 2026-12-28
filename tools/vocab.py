@@ -44,9 +44,9 @@ def seven_days(date: str):
     Рахуємо від дня, коли слово справді вперше прозвучало (файл прогресу), а не від дати уроку: пропущений чи недослуханий
     урок перевірки не створює. З неробочого дня перевірка переходить на наступний робочий; пропущену питаємо до десятого дня.
     """
-    holidays, off = json.loads((ROOT / "program.json").read_text("utf-8")).get("holidays", {}), cardslib.off_days()
+    program, off = json.loads((ROOT / "program.json").read_text("utf-8")), cardslib.off_days()
     add = lambda d, n: (dt.date.fromisoformat(d) + dt.timedelta(days=n)).isoformat()
-    working = lambda d: dt.date.fromisoformat(d).weekday() < 5 and d not in holidays and d not in off
+    working = lambda d: cardslib.walk_day(program, d) and d not in off
     first, done = {}, set()
     for prog in cardslib.load_progress():
         if prog["date"] >= date or prog.get("slot") not in ("am", "pm"):
@@ -74,20 +74,63 @@ def seven_days(date: str):
     return [x for _, x in sorted(out, key=lambda r: (r[0], r[1]["introduced"], r[1]["el"]))]
 
 
+def stems(s):
+    return [w[:5] for w in plain(s) if len(w) >= 3]
+
+
+def phrases_waiting(state, date, skip=()):
+    """Фрази й слова з розмов, які ще не введено, у тому самому порядку, що в ядрі (lexeis/queue.py): скільки разів помилено,
+    чи користувач сам намагався це сказати, скільки слів фрази є в матеріалах іспиту A2. Не взяте сьогодні лишається в списку."""
+    f = ROOT / "sources/exam-a2-2026.json"
+    exam = json.loads(f.read_text("utf-8")) if f.exists() else {}
+    useful = {s for t in strings([exam.get("words") or "", exam.get("speaking") or ""]) for s in stems(t)}
+    skip = set(skip) | cardslib.passive_words(date)
+
+    def score(el, c):
+        own = stems(el)
+        return 10 * min(c["hard"], 3) + 10 * (c["kind"] == "talk") + (20 * sum(s in useful for s in own) // len(own) if own else 0)
+    rows = [(el, c) for el, c in state["cards"].items() if c.get("waiting") and el not in skip]
+    return sorted(rows, key=lambda r: (-score(*r), r[1]["added"], r[0]))
+
+
+def phrase_share(active, date):
+    """Скільки місць у порції можуть зайняти фрази, решта для нових слів теми: 3 → 2, 2 → 1. Єдине місце ділять через день."""
+    return dt.date.fromisoformat(date).toordinal() % 2 if active == 1 else (active + 1) // 2
+
+
+def fair(rows, room):
+    """Останню третину вечірніх місць віддає карткам, які чекають найдовше, хай який у них рівень."""
+    if len(rows) <= room:
+        return rows, []
+    first = rows[:room - room // 3]
+    rest = sorted(rows[len(first):], key=lambda r: r["due"])
+    return first + rest[:room - len(first)], rest[room - len(first):]
+
+
 def reserve(date: str, slot="am", reason=None):
     """Черга з cards.py у тому самому вигляді, що й від ядра."""
-    rows = cardslib.due(cardslib.build(), date, 9999)
-    probe = seven_days(date)[:MORNING] if slot == "am" else []
-    asked = {x["el"] for x in probe} | {i["el"] for i in active_words(date)}  # активні слова дня питають окремою частиною
+    state = cardslib.build()
+    rows = cardslib.due(state, date, 9999)
+    waiting = seven_days(date)  # після перерви їх буває більше, ніж місць: решта чекає завтра, у звичайну чергу не йде
+    probe = waiting[:MORNING] if slot == "am" else []
+    today = {i["el"] for i in active_words(date)}
+    asked = {x["el"] for x in (waiting if slot == "am" else [])} | today  # активні слова дня питають окремою частиною
     rows = [{"el": el, "uk": c["uk"] or c.get("note", ""), "kind": c["kind"], "level": c["level"], "due": c["due"], "hard": c["hard"]}
             for el, c in rows if el not in asked]
     n = max(0, MORNING - len(probe)) if slot == "am" and len(rows) + len(probe) > MORNING_FROM else 0
     room = EVENING - len(active_words(date))
-    later = len(rows[n + room:])
+    evening, rest = rows[n:n + room], rows[n + room:]
+    if date >= json.loads((ROOT / "program.json").read_text("utf-8")).get("daily_from", "9999"):
+        evening, rest = fair(rows[n:], room)
+    later = len(rest)
     friday = dt.date.fromisoformat(date).weekday() == 4
+    active = 0 if friday else max(0, ACTIVE - (later > 15) - (later > 30) - (later > 45))
+    pool = phrases_waiting(state, date, asked)
+    phrases = [{"el": el, "uk": c["uk"] or c.get("note", ""), "kind": c["kind"], "level": c["level"], "due": c["due"], "hard": c["hard"],
+                "said": c["kind"] == "talk", "since": c["added"]} for el, c in pool[:phrase_share(active, date)]] if slot == "am" else []
     return {"schema": 1, "source": "cards", **({"fallback_reason": reason} if reason else {}), "date": date, "slot": slot, "probe": probe,
-            "morning": rows[:n], "evening": rows[n:n + room], "later": later, "overload": later > 0,
-            "active_per_day": 0 if friday else max(1, ACTIVE - (later > 15) - (later > 30)), "focus": [], "targets": {},
+            "morning": rows[:n], "evening": evening, "later": later, "overload": later > 0,
+            "active_per_day": active, "phrases": phrases, "phrases_waiting": len(pool), "focus": [], "targets": {},
             "limits": {"morning_cards": MORNING, "morning_minutes": 3, "evening_shows": EVENING, "evening_minutes": 10}}
 
 
@@ -108,6 +151,9 @@ def problems(q, date: str, slot: str):
         bad.append("більше карток, ніж дозволено")
     if not isinstance(q.get("active_per_day"), int) or not 0 <= q["active_per_day"] <= ACTIVE:
         bad.append("неможлива кількість активних слів")
+    new = q.get("phrases", [])
+    if not isinstance(new, list) or any(not isinstance(i, dict) or not i.get("el") for i in new) or (not bad and len(new) > q["active_per_day"]):
+        bad.append("фраз із розмов більше, ніж дозволено нових активних")
     return bad
 
 
@@ -161,11 +207,14 @@ def check(lesson):
     if date < "2026-12-28":
         return []
     bad, state, passive = [], cardslib.build()["cards"], cardslib.passive_words(date)
+    introduced = {i["el"] for i in active_words(date)}
     review = [i for p in parts if p.get("type") == "review" for i in p.get("items", [])]
     for i in review:
         c = state.get(i.get("el"))
         if c and c["kind"] == "phrase" and not c.get("queued"):
             bad.append(f"репліка діалогу в повторенні: {i['el']}")
+        if c and c.get("waiting") and i.get("el") not in introduced:
+            bad.append(f"фразу з розмови ще не введено, спершу постав її в «Три головні слова»: {i['el']}")
         if i.get("el") in passive:
             bad.append(f"слово лише для розуміння в повторенні: {i['el']}")
     top = MORNING if slot == "am" else EVENING

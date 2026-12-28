@@ -3,10 +3,9 @@ import { useEffect, useState } from 'preact/hooks';
 import { isoDate, loadLesson } from './data.js';
 import { allWalks, getExam, getWalk, isOff } from './store.js';
 import { Nav } from './today.jsx';
-import { addDays, dayOf, fmtRange, holiday, programPercent, stageOf, weekInfo, weekNo, weekStart } from './plan.js';
+import { addDays, DAY_NAMES, dayOf, fmtRange, holiday, programPercent, stageOf, weekInfo, weekDates, weekNo, weekStart } from './plan.js';
 import { Book, Chat, Check, Chevron, Flag, Headphones, Logo, MapIcon, Play, Walk } from './icons.jsx';
 
-const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
 const MONTHS_SHORT = ['Січ', 'Лют', 'Бер', 'Кві', 'Тра', 'Чер', 'Лип', 'Сер', 'Вер', 'Жов', 'Лис', 'Гру'];
 
 // Уроки граматики (SpeakASAP) і нові слова з плейлистів дня
@@ -101,8 +100,7 @@ export function Program({ program, date }) {
   const before = real < program.start;
   const wk = weekInfo(program, n);
   const stage = stageOf(program, n);
-  const monday = weekStart(program, n);
-  const dates = DAYS.map((_, i) => addDays(monday, i));
+  const dates = weekDates(program, weekStart(program, n));
   const lessons = useWeekLessons(dates);
   const all = dates.flatMap((d) => lessons[d] || []);
   const work = dates.filter((d) => !holiday(program, d) && !isOff(d));
@@ -130,7 +128,7 @@ export function Program({ program, date }) {
         </div>
         <section class="wk" aria-label="Поточний тиждень">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-            <span class="wk-chip">Тиждень {n} · {fmtRange(dates[0], dates[4])}</span>
+            <span class="wk-chip">Тиждень {n} · {fmtRange(dates[0], dates.at(-1))}</span>
             <span style="font-size:12px;font-weight:800">{doneDays} / {work.length} днів</span>
           </div>
           <div style="display:flex;flex-direction:column;gap:6px">
@@ -161,7 +159,7 @@ export function Program({ program, date }) {
             const sub = hol ? 'Свято, прогулянок немає' : off ? 'Програма зсунулась на день' : am?.hint || '';
             return (
               <a key={d} class={`row${today ? ' now' : ''}`} href={am ? `?date=${d}` : undefined} style="text-decoration:none">
-                <span style={`width:22px;flex:none;font-size:12px;font-weight:700;color:${today ? '#FFFFFF' : '#B5B5B5'}`}>{DAYS[i]}</span>
+                <span style={`width:22px;flex:none;font-size:12px;font-weight:700;color:${today ? '#FFFFFF' : '#B5B5B5'}`}>{DAY_NAMES[i]}</span>
                 {both ? (
                   <span class="ic done"><Check size={17} width={2.6} /></span>
                 ) : today && !hol && !off ? (
@@ -185,7 +183,7 @@ export function Program({ program, date }) {
                 <span class="ic" style="font-size:12px;font-weight:800">{w.n}</span>
                 <span class="txt">
                   <span class="t1">{w.theme}</span>
-                  <span class="t2">{fmtRange(weekStart(program, w.n), addDays(weekStart(program, w.n), 4))}</span>
+                  <span class="t2">{fmtRange(weekStart(program, w.n), weekDates(program, weekStart(program, w.n)).at(-1))}</span>
                 </span>
               </div>
             ))}
