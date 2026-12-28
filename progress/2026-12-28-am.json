@@ -24,13 +24,13 @@
    "id": "p3",
    "type": "media",
    "media": "neohel-a2/cd/2.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 55
   },
   {
    "id": "p4",
    "type": "words",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -186,6 +186,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-28 · b3d3a92",
- "saved": "2026-12-28T07:52:13.682Z",
+ "saved": "2026-12-28T07:53:08.947Z",
  "private": true
 }
