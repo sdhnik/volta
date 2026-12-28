@@ -244,8 +244,8 @@ class Reserve(Base):
         self.assertNotIn("waiting", state["Παλιά φράση."])
         self.assertEqual((state["γάμα"].get("waiting"), state["γάμα"]["due"]), (None, "2027-01-06"))
         q = vocab.reserve("2027-01-11")
-        self.assertEqual((q["active_per_day"], q["phrases_waiting"]), (2, 3))
-        self.assertEqual([x["el"] for x in q["phrases"]], ["Θέλω ψάρι."])  # двічі помилено
+        self.assertEqual((q["active_per_day"], q["phrases_waiting"]), (3, 3))
+        self.assertEqual([x["el"] for x in q["phrases"]], ["Θέλω ψάρι.", "Μένω σε διαμέρισμα."])  # спершу двічі помилене
         self.assertEqual([el for el, _ in vocab.phrases_waiting(cards.build(), "2027-01-11")], ["Θέλω ψάρι.", "Μένω σε διαμέρισμα.", "ξένη"])
         self.assertFalse({"Θέλω ψάρι.", "ξένη"} & {x["el"] for k in ("morning", "evening") for x in q[k]})
         self.assertEqual((vocab.reserve("2027-01-08")["phrases"], vocab.reserve("2027-01-11", "pm")["phrases"]), ([], []))
