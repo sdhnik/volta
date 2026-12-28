@@ -33,7 +33,8 @@ def week_of(date: str) -> int:
 
 def week_range(n: int) -> str:
     a = START + dt.timedelta(days=7 * (n - 1))
-    b = a + dt.timedelta(days=4)
+    sunday = a + dt.timedelta(days=6)
+    b = sunday if sunday.isoformat() >= PROGRAM.get("daily_from", "9999") else a + dt.timedelta(days=4)
     return f"{a:%d.%m}–{b:%d.%m}"
 
 

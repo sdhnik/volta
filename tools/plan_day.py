@@ -4,7 +4,8 @@
   * у кожному уроці є "day" — номер дня програми (1, 2, 3…);
   * наступний робочий день бере day+1, якщо ранок попереднього уроку почато,
     інакше той самий day ще раз (повтор уроку; вихідний теж дає повтор);
-  * робочий день: пн–пт, не свято з program.json, не позначений вихідним (progress/<дата>-off.json).
+  * робочий день: з program.daily_from щодня до екзамену (раніше пн–пт без свят), якщо його не позначено вихідним
+    (progress/<дата>-off.json).
 День програми → тема (крок NeoHel) → текст теми → фаза (розбір / шедоуінг / переказ / повторення кроку).
 
 Запуск:
@@ -43,18 +44,18 @@ def is_off(date: str) -> bool:
 
 
 def is_working(date: str, check_off=True) -> bool:
-    d = dt.date.fromisoformat(date)
-    if d.weekday() >= 5 or date in PROGRAM["holidays"] or date < PROGRAM["start"]:
+    if date < PROGRAM["start"] or not cardslib.walk_day(PROGRAM, date):
         return False
     return not (check_off and is_off(date))
 
 
 def next_working(date: str, check_off=False) -> str:
     d = dt.date.fromisoformat(date)
-    while True:
+    while d.isoformat() < PROGRAM["exam"]:
         d += dt.timedelta(days=1)
         if is_working(d.isoformat(), check_off):
             return d.isoformat()
+    return PROGRAM["exam"]  # далі прогулянок немає
 
 
 def lesson_dates():
@@ -167,7 +168,7 @@ def locate(n: int):
 
 
 def update_dates(date: str, n: int):
-    """Перераховує from/to тем, вважаючи, що date — день програми n (далі лише вихідні й свята)."""
+    """Перераховує from/to тем, вважаючи, що date — день програми n (далі без пропусків, крім неробочих днів)."""
     d, k = date, n
     total = 0
     for theme in PROGRAM["themes"]:
@@ -247,8 +248,8 @@ def period(date: str):
 
 def duties(date: str, working: bool):
     """Що з календаря редакції 2 (program.json → calendar) припадає на дату: перевірка ввечері, діагностика,
-    розмова, картки, ядро, робота за столом, події. Плейлисти — лише в робочі дні; розмова в суботу
-    і робота за столом у неділю — поза ними (бриф суботньої розмови пише денний запуск пʼятниці)."""
+    розмова, картки, ядро, робота за столом, події. Бриф суботньої розмови пише денний запуск самої суботи,
+    а якщо субота неробоча — пʼятниці."""
     cal = PROGRAM.get("calendar")
     if not cal:
         return None
@@ -310,7 +311,7 @@ def duties(date: str, working: bool):
     if dow == "Fri" and per:
         sat = (d0 + dt.timedelta(days=1)).isoformat()
         sp = period(sat)
-        if sp and "Sat" in sp.get("talks", []):
+        if sp and "Sat" in sp.get("talks", []) and not is_working(sat):
             out["talk_brief_for_saturday"] = sat
     if working:
         fixed = cal.get("fixed_cards", {}).get(date)
@@ -347,7 +348,7 @@ def main():
         "date": date,
         "weekday": dt.date.fromisoformat(date).strftime("%a"),
         "working_day": working,
-        "why_not": None if working else ("вихідний (позначено)" if is_off(date) else "до старту програми" if date < PROGRAM["start"] else "субота/неділя чи свято"),
+        "why_not": None if working else ("вихідний (позначено)" if is_off(date) else "до старту програми" if date < PROGRAM["start"] else "іспит" if date >= PROGRAM["exam"] else "субота/неділя чи свято"),
         "day": n,
         "repeat_of": repeat_of,
         "shift_ahead": ahead,

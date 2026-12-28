@@ -1,10 +1,9 @@
 import { isoDate } from './data.js';
 import { allWalks, getExam, isOff } from './store.js';
-import { dayOf, holiday, programPercent, weekNo, stageOf } from './plan.js';
+import { DAY_NAMES, dayOf, holiday, programPercent, weekDates, weekNo, stageOf } from './plan.js';
 import { dateOf, Nav } from './today.jsx';
 import { Bars, Chat, Clock, Flag, Headphones, Logo as LogoMark, Walk } from './icons.jsx';
 
-const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
 const GOAL = 70; // хвилин на день: дві прогулянки по ~35
 
 const heardOf = (w) => Object.values(w.parts || {}).reduce((t, p) => t + (p.heard || 0), 0);
@@ -53,13 +52,7 @@ function cardStats(cards, today) {
 export function Progress({ date, program, cards }) {
   const real = /^\d{4}-/.test(date) ? date : isoDate(new Date());
   const d = dateOf(real);
-  const monday = new Date(d);
-  monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  const week = DAYS.map((_, i) => {
-    const x = new Date(monday);
-    x.setDate(monday.getDate() + i);
-    return isoDate(x);
-  });
+  const week = weekDates(program, real);
   const walks = allWalks().filter((x) => /^\d{4}-/.test(x.date));
   const thisWeek = walks.filter((x) => week.includes(x.date));
   const finished = thisWeek.filter((x) => x.walk.finished).length;
@@ -91,7 +84,7 @@ export function Progress({ date, program, cards }) {
         <header class="head">
           <div style="display:flex;flex-direction:column;gap:4px">
             <h1>Прогрес</h1>
-            <span class="sub">{stage ? `Тиждень ${wn} з ${program.weeks.length} · ${stage.name}` : `Цей тиждень · ${dateOf(week[0]).getDate()}–${dateOf(week[4]).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' })}`}</span>
+            <span class="sub">{stage ? `Тиждень ${wn} з ${program.weeks.length} · ${stage.name}` : `Цей тиждень · ${dateOf(week[0]).getDate()}–${dateOf(week.at(-1)).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' })}`}</span>
           </div>
           <a href="#/settings" class="logo" aria-label="Налаштування Volta"><LogoMark /></a>
         </header>
@@ -122,7 +115,7 @@ export function Progress({ date, program, cards }) {
                 <div key={iso}>
                   <span>{m ? `${m} хв` : ''}</span>
                   <i class={iso === real ? 'today' : m ? '' : 'none'} style={{ height: `${h}px` }} />
-                  <span style={iso === real ? 'color:#FFFFFF;font-weight:800' : 'font-weight:500'}>{DAYS[i]}</span>
+                  <span style={iso === real ? 'color:#FFFFFF;font-weight:800' : 'font-weight:500'}>{DAY_NAMES[i]}</span>
                 </div>
               );
             })}

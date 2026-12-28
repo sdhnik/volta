@@ -37,16 +37,25 @@ const isWeekday = (iso) => {
   const wd = dayOf(iso).getDay();
   return wd !== 0 && wd !== 6;
 };
-export const holiday = (program, iso) => program?.holidays?.[iso] || null;
-// Субота, неділя чи свято: прогулянок за програмою немає
-export const isRestDay = (program, iso) => !isWeekday(iso) || !!holiday(program, iso);
+// З program.daily_from заняття щодня, також у вихідні й свята (tools/cards.py → walk_day)
+const isDaily = (program, iso) => !!program?.daily_from && iso >= program.daily_from;
+export const holiday = (program, iso) => (!isDaily(program, iso) && program?.holidays?.[iso]) || null;
+// Прогулянок за програмою немає: субота, неділя чи свято до щоденного режиму
+export const isRestDay = (program, iso) => !isDaily(program, iso) && (!isWeekday(iso) || !!holiday(program, iso));
 
-// Робочі дні з прогулянками від старту до дня перед екзаменом (без свят і вихідних)
+export const DAY_NAMES = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+// Дні тижня, у якому лежить iso: пн–пт, а з щоденним режимом ще й субота з неділею
+export function weekDates(program, iso) {
+  const monday = addDays(iso, -((dayOf(iso).getDay() + 6) % 7));
+  return DAY_NAMES.map((_, i) => addDays(monday, i)).filter((d, i) => i < 5 || isDaily(program, d));
+}
+
+// Дні з прогулянками від старту до дня перед екзаменом
 export function walkingDays(program) {
   const out = [];
   if (!program?.start) return out;
   const end = getExam(program);
-  for (let d = program.start; d < end; d = addDays(d, 1)) if (isWeekday(d) && !holiday(program, d) && !isOff(d)) out.push(d);
+  for (let d = program.start; d < end; d = addDays(d, 1)) if (!isRestDay(program, d) && !isOff(d)) out.push(d);
   return out;
 }
 

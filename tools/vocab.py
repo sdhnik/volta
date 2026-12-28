@@ -44,9 +44,9 @@ def seven_days(date: str):
     Рахуємо від дня, коли слово справді вперше прозвучало (файл прогресу), а не від дати уроку: пропущений чи недослуханий
     урок перевірки не створює. З неробочого дня перевірка переходить на наступний робочий; пропущену питаємо до десятого дня.
     """
-    holidays, off = json.loads((ROOT / "program.json").read_text("utf-8")).get("holidays", {}), cardslib.off_days()
+    program, off = json.loads((ROOT / "program.json").read_text("utf-8")), cardslib.off_days()
     add = lambda d, n: (dt.date.fromisoformat(d) + dt.timedelta(days=n)).isoformat()
-    working = lambda d: dt.date.fromisoformat(d).weekday() < 5 and d not in holidays and d not in off
+    working = lambda d: cardslib.walk_day(program, d) and d not in off
     first, done = {}, set()
     for prog in cardslib.load_progress():
         if prog["date"] >= date or prog.get("slot") not in ("am", "pm"):

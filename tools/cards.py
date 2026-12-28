@@ -93,6 +93,17 @@ def load_progress():
     return files
 
 
+def walk_day(program: dict, date: str) -> bool:
+    """Чи є цього дня прогулянки за програмою (без позначених вихідних).
+
+    З program.daily_from щодня до екзамену, також у вихідні й свята; раніше лише пн–пт без свят."""
+    if date >= program.get("exam", "9999"):
+        return False
+    if date >= program.get("daily_from", "9999"):
+        return True
+    return day(date).weekday() < 5 and date not in program.get("holidays", {})
+
+
 def off_days():
     out = set()
     for p in PROGRESS.glob("*-off.json"):
