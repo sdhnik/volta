@@ -4,7 +4,7 @@
  "lesson": "2026-12-28",
  "title": "Хто такий Сотос: шедоуінг",
  "started": "2026-12-28T07:48:47.044Z",
- "finished": null,
+ "finished": "2026-12-28T08:21:59.787Z",
  "ended": null,
  "checked": null,
  "parts": [
@@ -94,14 +94,14 @@
    "media": [
     "neohel-a2/cd/13.mp3"
    ],
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 295
   },
   {
    "id": "p14",
    "type": "explain",
    "bonus": true,
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -294,6 +294,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-28 · b3d3a92",
- "saved": "2026-12-28T08:17:02.209Z",
+ "saved": "2026-12-28T08:21:59.879Z",
  "private": true
 }
