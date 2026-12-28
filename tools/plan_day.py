@@ -93,6 +93,8 @@ def program_day(date: str):
         return own["day"], own.get("repeat_of"), prev, False
     if not prev:
         return 1, None, None, False
+    if lesson.get("return_day"):  # день повернення програму не рухав: той самий день (чи повтор) іде тепер
+        return n, lesson.get("repeat_of"), prev, False
     if walked(prev):
         return n + 1, None, prev, False
     return n, lesson.get("repeat_of") or prev, prev, False
@@ -340,14 +342,19 @@ def main():
             return
         shift_ahead(date)
         return
+    back = None if ASSUME_WALKED or not working else vocab.return_day(date)
     if "--update-dates" in sys.argv:
-        update_dates(date if is_working(date, False) else next_working(date), n)
+        update_dates(date if is_working(date, False) and not back else next_working(date), n)
         print("дати тем оновлено від дня", n)
         return
     state = cardslib.build()
     d0 = dt.date.fromisoformat(PROGRAM["start"])
     week = (dt.date.fromisoformat(date) - d0).days // 7 + 1
     stage = next((w["stage"] for w in PROGRAM["weeks"] if w["n"] == week), None)
+    today = duties(date, working)
+    if back and today and today["evening_check"]:
+        today["evening_check"] = None
+        today["notes"].append("день повернення після перерви: перевірку з новим сюжетом сьогодні пропускаємо")
     out = {
         "date": date,
         "weekday": dt.date.fromisoformat(date).strftime("%a"),
@@ -355,6 +362,7 @@ def main():
         "why_not": None if working else ("вихідний (позначено)" if is_off(date) else "до старту програми" if date < PROGRAM["start"] else "іспит" if date >= PROGRAM["exam"] else "субота/неділя чи свято"),
         "day": n,
         "repeat_of": repeat_of,
+        "return_day": back,
         "shift_ahead": ahead,
         "previous_lesson": prev,
         "previous_walked": {"am": walked(prev), "pm": walked(prev, "pm")} if prev else None,
@@ -368,7 +376,7 @@ def main():
         "vocab": vocab.queue(date, "pm" if walked(date) else "am"),
         "morning": morning(date),
         "lessons_exist": {s: (LESSONS / date / f"{s}.json").exists() for s in ("am", "pm")},
-        "duties": duties(date, working),
+        "duties": today,
         "used_media": used_media(date),
         "known_words": known_words(date),
         "recent_words": word_echo.recent_words(date),

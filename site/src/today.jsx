@@ -302,7 +302,13 @@ export function Today({ day, dl, open }) {
         {s?.fallback && (
           <div class="notice">
             <b>{SLOT[focus].name}: новий плейлист не встиг</b>
-            <span>Нічний запуск не спрацював, тож граю плейлист від {s.sourceDate.slice(8)}.{s.sourceDate.slice(5, 7)} ще раз. Повторення з карток зʼявиться разом з етапом 5.</span>
+            <span>Нічний запуск не спрацював, тож граю плейлист від {s.sourceDate.slice(8)}.{s.sourceDate.slice(5, 7)} ще раз.</span>
+          </div>
+        )}
+        {s && s.lesson.return_day && !s.fallback && !s.walk?.finished && (
+          <div class="notice">
+            <b>З поверненням</b>
+            <span>Після перерви сьогодні лише повторення, без нових слів.</span>
           </div>
         )}
         {!s && weekend && <Weekend date={day.date} />}
