@@ -30,13 +30,13 @@
   {
    "id": "p4",
    "type": "words",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 55
   },
   {
    "id": "p5",
    "type": "words",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -182,10 +182,28 @@
    "item": 8,
    "el": "η υπογραφή",
    "uk": "підпис"
+  },
+  {
+   "part": "p4",
+   "item": 0,
+   "el": "οι γονείς",
+   "uk": "батьки"
+  },
+  {
+   "part": "p4",
+   "item": 1,
+   "el": "το παιδί",
+   "uk": "дитина"
+  },
+  {
+   "part": "p4",
+   "item": 2,
+   "el": "η μητρική γλώσσα",
+   "uk": "рідна мова"
   }
  ],
  "device": "ht38vl6e",
  "app": "2026-12-28 · b3d3a92",
- "saved": "2026-12-28T07:53:08.947Z",
+ "saved": "2026-12-28T07:54:03.240Z",
  "private": true
 }
