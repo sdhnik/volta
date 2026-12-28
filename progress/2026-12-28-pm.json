@@ -45,14 +45,14 @@
     "speakasap/lesson2_answer1.mp3",
     "speakasap/lesson2_answer2.mp3"
    ],
-   "status": "partial",
-   "heard": 96
+   "status": "done",
+   "heard": 263
   },
   {
    "id": "p7",
    "type": "media",
    "media": "neohel-a2/cd/9.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -383,6 +383,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-28 · 6fe5db5",
- "saved": "2026-12-28T18:00:01.624Z",
+ "saved": "2026-12-28T18:02:47.681Z",
  "private": true
 }
