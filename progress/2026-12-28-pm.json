@@ -69,14 +69,14 @@
    "id": "p9",
    "type": "media",
    "media": "youtube-a2/01-t01-znayomstvo.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 110
   },
   {
    "id": "p10",
    "type": "media",
    "media": "50languages/uk-el/UKEL022.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -383,6 +383,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-28 · 6fe5db5",
- "saved": "2026-12-28T18:10:00.388Z",
+ "saved": "2026-12-28T18:11:51.361Z",
  "private": true
 }
