@@ -36,13 +36,13 @@
   {
    "id": "p5",
    "type": "words",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 51
   },
   {
    "id": "p6",
    "type": "dialogue",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -200,10 +200,28 @@
    "item": 2,
    "el": "η μητρική γλώσσα",
    "uk": "рідна мова"
+  },
+  {
+   "part": "p5",
+   "item": 0,
+   "el": "η οδός",
+   "uk": "вулиця"
+  },
+  {
+   "part": "p5",
+   "item": 1,
+   "el": "ζω",
+   "uk": "живу, мешкаю"
+  },
+  {
+   "part": "p5",
+   "item": 2,
+   "el": "διδάσκω",
+   "uk": "я викладаю"
   }
  ],
  "device": "ht38vl6e",
  "app": "2026-12-28 · b3d3a92",
- "saved": "2026-12-28T07:54:03.240Z",
+ "saved": "2026-12-28T07:54:54.018Z",
  "private": true
 }
