@@ -1,0 +1,135 @@
+{
+ "date": "2026-12-28",
+ "slot": "pm",
+ "lesson": "2026-12-28",
+ "title": "Хто такий Сотос: повторення",
+ "started": "2026-12-28T17:44:38.359Z",
+ "finished": null,
+ "ended": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "review",
+   "status": "partial",
+   "heard": 0
+  },
+  {
+   "id": "p2",
+   "type": "review",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p3",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p5",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p6",
+   "type": "media",
+   "media": [
+    "speakasap/lesson2_answer1.mp3",
+    "speakasap/lesson2_answer2.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p7",
+   "type": "media",
+   "media": "neohel-a2/cd/9.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p8",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/11.mp3",
+    "neohel-a2/cd/12.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p9",
+   "type": "media",
+   "media": "youtube-a2/01-t01-znayomstvo.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p10",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL022.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p11",
+   "type": "media",
+   "media": "deltos/pes-to-ellinika/61.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p12",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/14.mp3",
+    "neohel-a2/cd/15.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p13",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p14",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:69",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p15",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p16",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:5",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [],
+ "device": "ht38vl6e",
+ "app": "2026-12-28 · 6fe5db5",
+ "saved": "2026-12-28T17:44:40.880Z",
+ "private": true
+}
