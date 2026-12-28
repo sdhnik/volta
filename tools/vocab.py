@@ -25,6 +25,7 @@ import cards as cardslib  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MORNING, MORNING_FROM, EVENING, ACTIVE = 9, 25, 30, 3
 TIMEOUT = 60
+BREAK_DAYS = 2  # стільки днів поспіль без прогулянок, щоб перший день після них був без нових слів
 
 
 def lessons(date: str):
@@ -72,6 +73,21 @@ def seven_days(date: str):
         if plan <= date <= add(x["introduced"], 10):
             out.append((plan, x))
     return [x for _, x in sorted(out, key=lambda r: (r[0], r[1]["introduced"], r[1]["el"]))]
+
+
+def return_day(date: str):
+    """День повернення: перед date щонайменше два дні поспіль без жодної прогулянки. Тоді {"missed", "last_walk"}, інакше None.
+
+    Рахуємо лише в щоденному режимі: до нього вихідні й свята були без прогулянок за планом.
+    """
+    if date < json.loads((ROOT / "program.json").read_text("utf-8")).get("daily_from", "9999"):
+        return None
+    walks = [p["date"] for p in cardslib.load_progress() if p["date"] < date and p.get("slot") in ("am", "pm") and (p.get("started") or "")[:10] >= p["date"]
+             and any(x.get("status") in ("done", "partial") or x.get("heard") for x in p.get("parts", []))]
+    if not walks:
+        return None
+    missed = (dt.date.fromisoformat(date) - dt.date.fromisoformat(max(walks))).days - 1
+    return {"missed": missed, "last_walk": max(walks)} if missed >= BREAK_DAYS else None
 
 
 def stems(s):
@@ -176,10 +192,10 @@ def core(date: str, slot="am"):
 
 def queue(date: str, slot="am", source=None):
     source = source or json.loads((ROOT / "program.json").read_text("utf-8")).get("vocab_source", "cards")
-    if source != "lexeis":
-        return reserve(date, slot)
-    q, reason = core(date, slot)
-    return q or reserve(date, slot, reason)
+    q, reason = core(date, slot) if source == "lexeis" else (None, None)
+    q = q or reserve(date, slot, reason)
+    # правило одне для обох джерел: після перерви спершу повторення, фрази з розмов чекають далі
+    return {**q, "active_per_day": 0, "phrases": []} if return_day(date) else q
 
 
 def plain(s):
@@ -227,6 +243,10 @@ def check(lesson):
         bad.append(f"активних слів {len(active)}, можна до {ACTIVE}")
     if dt.date.fromisoformat(date).weekday() == 4 and not lesson.get("repeat_of") and any(p.get("type") == "words" for p in parts):
         bad.append("у пʼятницю нових слів немає")
+    if (lesson.get("return_day") or return_day(date)) and any(p.get("type") == "words" for p in parts):
+        bad.append("день повернення після перерви: нових слів немає")
+    if return_day(date) and not lesson.get("return_day"):
+        bad.append('день повернення після перерви: постав у корінь уроку "return_day": true')
     for n, p in enumerate(parts):
         for i in p.get("items", []) if p.get("probe") else []:
             if says(i.get("uk", ""), i["el"]):

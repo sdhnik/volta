@@ -270,6 +270,66 @@ class Reserve(Base):
         self.assertEqual(vocab.reserve("2027-01-08")["active_per_day"], 0)
 
 
+class Return(Base):
+    """Перший день після двох і більше днів без прогулянок: без нових слів, програма не рухається."""
+    daily = Reserve.daily
+
+    def heard(self, date, slot="am"):
+        self.put(f"progress/{date}-{slot}.json", {"date": date, "slot": slot, "started": f"{date}T05:00:00Z", "parts": [{"id": "p1", "type": "review", "status": "done"}], "items": []})
+
+    def test_when(self):
+        self.daily()
+        self.heard("2027-01-04", "pm")
+        self.assertEqual([vocab.return_day(d) for d in ("2027-01-05", "2027-01-06")], [None, None])
+        self.assertEqual(vocab.return_day("2027-01-07"), {"missed": 2, "last_walk": "2027-01-04"})
+        self.put("progress/2027-01-06-am.json", {"date": "2027-01-06", "slot": "am", "started": "2027-01-06T05:00:00Z", "parts": [{"id": "p1", "status": "none"}]})
+        self.assertTrue(vocab.return_day("2027-01-07"))  # відкрито, але не слухано
+        self.heard("2027-01-07")
+        self.assertTrue(vocab.return_day("2027-01-07"))  # увечері того самого дня правило ще діє
+        self.assertIsNone(vocab.return_day("2027-01-08"))
+
+    def test_weekends_before_daily_do_not_count(self):
+        self.daily()
+        self.heard("2026-12-24")
+        self.assertIsNone(vocab.return_day("2026-12-28"))
+
+    def test_both_sources_stop_new_words(self):
+        self.daily()
+        self.heard("2027-01-03")
+        self.put("progress/2027-01-02-talk.json", {"date": "2027-01-02", "slot": "talk", "errors": [{"right": "Θέλω ψάρι.", "why": "x"}], "words": []})
+        core = {**vocab.reserve("2027-01-06"), "source": "lexeis"}
+        self.assertEqual((core["active_per_day"], len(core["phrases"])), (3, 1))
+        with mock.patch.object(vocab, "core", return_value=(core, None)):
+            for source in ("cards", "lexeis"):
+                q = vocab.queue("2027-01-06", source=source)
+                self.assertEqual((q["source"], q["active_per_day"], q["phrases"], q["phrases_waiting"]), (source, 0, [], 1))
+                self.assertEqual(vocab.problems(q, "2027-01-06", "am"), [])
+
+    def test_lesson(self):
+        self.daily()
+        self.heard("2027-01-03")
+        errors = lambda **kw: " ".join(vocab.check({"date": "2027-01-06", "slot": "am", "parts": [], **kw}))
+        self.assertIn("return_day", errors())
+        self.assertEqual(errors(return_day=True), "")
+        self.assertIn("нових слів немає", errors(return_day=True, parts=[{"type": "words", "items": []}]))
+
+    def test_programme_waits(self):
+        import plan_day
+        for k, v in (("LESSONS", self.t / "lessons"), ("PROGRESS", self.t / "progress")):
+            p = mock.patch.object(plan_day, k, v)
+            p.start()
+            self.addCleanup(p.stop)
+        self.lesson("2027-01-03", day=5)
+        self.heard("2027-01-03")
+        self.lesson("2027-01-06", day=6, return_day=True)  # два дні позначено вихідними, день 6 ще не звучав
+        self.heard("2027-01-06")
+        self.assertEqual(plan_day.program_day("2027-01-07")[:2], (6, None))
+        self.lesson("2027-01-07", day=6)
+        self.lesson("2027-01-10", day=6, return_day=True, repeat_of="2027-01-07")  # урок 7 січня пропущено
+        self.heard("2027-01-10")
+        self.assertEqual(plan_day.program_day("2027-01-11")[:2], (6, "2027-01-07"))
+
+
 class Lesson(Base):
     def errors(self, *parts, date="2027-01-04", slot="am", **kw):
         return " ".join(vocab.check({"date": date, "slot": slot, "parts": list(parts), **kw}))
