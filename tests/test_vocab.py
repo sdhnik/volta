@@ -224,6 +224,48 @@ class Reserve(Base):
         self.walk("2026-12-28", "am", [{"el": f"w{i}", "check": "hard"} for i in range(120)], kind="words")
         self.assertEqual(vocab.reserve("2026-12-29")["active_per_day"], 0)
 
+    def talk(self, date, *errors, words=()):
+        self.put(f"progress/{date}-talk.json", {"date": date, "slot": "talk", "errors": [{"right": e, "why": "артикль"} for e in errors], "words": [{"el": w, "uk": "нове"} for w in words]})
+
+    def daily(self):
+        self.put("program.json", {"daily_from": "2027-01-01"})
+        p = mock.patch.dict(cards.PROGRAM, {"daily_from": "2027-01-01"})
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_talk_phrases_share_the_portion(self):
+        self.daily()
+        self.walk("2026-12-29", "am", [{"el": "γάμα", "check": "ok"}], kind="words")
+        self.put("sources/exam-a2-2026.json", {"words": {"x": [{"el": "το διαμέρισμα"}]}})
+        self.talk("2026-12-30", "Παλιά φράση.")  # до щоденного режиму: як раніше, просто повтор завтра
+        self.talk("2027-01-05", "Θέλω ψάρι.", "Μένω σε διαμέρισμα.", "γάμα", words=["ξένη"])
+        self.talk("2027-01-07", "Θέλω ψάρι.")
+        state = cards.build()["cards"]
+        self.assertNotIn("waiting", state["Παλιά φράση."])
+        self.assertEqual((state["γάμα"].get("waiting"), state["γάμα"]["due"]), (None, "2027-01-06"))
+        q = vocab.reserve("2027-01-11")
+        self.assertEqual((q["active_per_day"], q["phrases_waiting"]), (2, 3))
+        self.assertEqual([x["el"] for x in q["phrases"]], ["Θέλω ψάρι."])  # двічі помилено
+        self.assertEqual([el for el, _ in vocab.phrases_waiting(cards.build(), "2027-01-11")], ["Θέλω ψάρι.", "Μένω σε διαμέρισμα.", "ξένη"])
+        self.assertFalse({"Θέλω ψάρι.", "ξένη"} & {x["el"] for k in ("morning", "evening") for x in q[k]})
+        self.assertEqual((vocab.reserve("2027-01-08")["phrases"], vocab.reserve("2027-01-11", "pm")["phrases"]), ([], []))
+        bad = vocab.check({"date": "2027-01-11", "slot": "am", "parts": [{"type": "review", "items": [{"el": "ξένη"}]}]})
+        self.assertIn("ще не введено", " ".join(bad))
+        self.walk("2027-01-11", "am", [{"el": "Θέλω ψάρι.", "uk": "Скажи: …", "answer": "self"}], kind="words")
+        c = self.card("Θέλω ψάρι.")
+        self.assertEqual((c.get("waiting"), c["level"], c["due"], c["uk"]), (None, 1, "2027-01-12", "Скажи: …"))
+        self.assertEqual(vocab.reserve("2027-01-12")["phrases_waiting"], 2)
+
+    def test_single_place_alternates(self):
+        self.assertEqual({vocab.phrase_share(1, "2027-01-04"), vocab.phrase_share(1, "2027-01-05")}, {0, 1})
+        self.assertEqual([vocab.phrase_share(n, "2027-01-05") for n in (3, 2, 0)], [2, 1, 0])
+
+    def test_oldest_get_a_third_of_the_evening(self):
+        rows = [{"el": i, "due": f"2027-01-{20 - i // 5:02}"} for i in range(60)]
+        now, later = vocab.fair(rows, 30)
+        self.assertEqual(([r["el"] for r in now[:20]], {r["due"] for r in now[20:]}), (list(range(20)), {"2027-01-09", "2027-01-10"}))
+        self.assertEqual((len(now), len(later), vocab.fair(rows[:9], 30)), (30, 30, (rows[:9], [])))
+
     def test_friday(self):
         self.assertEqual(vocab.reserve("2027-01-08")["active_per_day"], 0)
 

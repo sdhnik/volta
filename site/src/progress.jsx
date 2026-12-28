@@ -42,7 +42,7 @@ function dueLabel(due, today) {
 
 // Картки з приватного ядра (data.js, loadCards): скільки в повтореннях і коли наступне
 function cardStats(cards, today) {
-  const list = Object.values(cards?.cards || {});
+  const list = Object.values(cards?.cards || {}).filter((c) => !c.waiting); // фрази з розмов, які урок ще не ввів, у повтореннях не рахуємо
   const active = list.filter((c) => !c.learned);
   const dueToday = active.filter((c) => c.due <= today).length;
   const next = active.map((c) => c.due).filter((d) => d > today).sort()[0];
@@ -131,7 +131,7 @@ export function Progress({ date, program, cards }) {
                 <span lang="el" style="font-size:16px;font-weight:700">{x.el}</span>
                 <span class="small">{x.uk}{x.n > 1 ? ` · важко ×${x.n}` : ''}</span>
               </div>
-              {cards?.cards?.[x.el]?.due && <span class="due"><Clock size={14} width={2.2} />{dueLabel(cards.cards[x.el].due, real)}</span>}
+              {cards?.cards?.[x.el]?.due && !cards.cards[x.el].waiting && <span class="due"><Clock size={14} width={2.2} />{dueLabel(cards.cards[x.el].due, real)}</span>}
             </div>
           ))}
         </section>
