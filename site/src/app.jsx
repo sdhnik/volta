@@ -84,7 +84,7 @@ async function loadDay(date) {
     const found = await findLesson(date, slot, index, program);
     if (!found) continue;
     const lesson = pickLesson(date, slot, found.lesson);
-    const parts = await buildPlaylist(lesson, audioIndex, lt);
+    const parts = await buildPlaylist(lesson, audioIndex, lt, cards?.hints);
     const missing = parts.reduce((n, p) => n + (p.missing || 0), 0);
     // прогрес пишемо на сьогоднішню дату, навіть якщо плейлист запасний
     // грає лише сьогоднішній урок і пробний ?date=sample; інші дати тільки для перегляду

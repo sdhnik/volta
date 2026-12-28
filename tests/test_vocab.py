@@ -301,6 +301,11 @@ class Screen(unittest.TestCase):
         r = subprocess.run(["node", str(ROOT / "tests/vocab.mjs")], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_hints(self):
+        """Підказка звучить лише у звичайному повторенні, а слово з нею чекає явної відповіді."""
+        r = subprocess.run(["node", str(ROOT / "tests/hints.mjs")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

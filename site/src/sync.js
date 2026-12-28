@@ -140,8 +140,8 @@ const LISTS = { words: 'items', review: 'items', dialogue: 'lines' };
 export const isActive = (part, item) => (part.type === 'words' || part.type === 'review') && (item.target === 'active' || !!part.probe);
 // Скільки разів слово чи фразу повторено «назад». Це окремий сигнал, а не самооцінка: могло завадити що завгодно.
 export const replays = (w, part, i) => (w?.hard || []).filter((h) => h.part === part.id && h.item === i).reduce((t, h) => t + (h.count || 1), 0);
-// Три явні відповіді без жодної наперед обраної: активні слова й ті, які довелося повторити
-export const asksAnswer = (w, part, item, i) => isActive(part, item) || ((part.type === 'words' || part.type === 'review') && replays(w, part, i) > 0);
+// Три явні відповіді без жодної наперед обраної: активні слова, ті, які довелося повторити, і ті, до яких прозвучала підказка
+export const asksAnswer = (w, part, item, i) => isActive(part, item) || !!w?.hinted?.[`${part.id}:${i}`] || ((part.type === 'words' || part.type === 'review') && replays(w, part, i) > 0);
 
 export function buildProgress(date, slot, w, lesson) {
   if (slot === 'off') return { date, slot, off: !!w.off, changed: w.changed || null, app: BUILD, saved: new Date().toISOString() };

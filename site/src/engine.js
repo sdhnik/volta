@@ -218,6 +218,7 @@ class Engine {
     this.updateMetadata();
     this.savePosition();
     this.emit();
+    if (this.wantPlay && seg.role === 'hint') this.markHinted(seg);
     if (this.wantPlay) {
       try {
         await a.play();
@@ -542,6 +543,15 @@ class Engine {
     });
     this.flash = Date.now();
     this.emit();
+  }
+
+  // Підказка справді прозвучала: перевірка спитає про це слово трьома відповідями (sync.js, asksAnswer)
+  markHinted(seg) {
+    if (this.noWrite) return;
+    const s = this.session;
+    s.walk = updateWalk(s.date, s.slot, (w) => {
+      (w.hinted ||= {})[`${this.part.id}:${seg.item}`] = true;
+    });
   }
 
   isHard(item, pi = this.pi) {

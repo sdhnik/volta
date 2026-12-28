@@ -77,6 +77,7 @@ export async function clearAll() {
 // blob: URL звільняє той, хто його взяв (плеєр), коли файл уже не грає.
 export async function playableUrl(url) {
   if (!url) return null;
+  if (url.startsWith('data:')) return url; // підказка вже в памʼяті
   try {
     const c = await caches.open(AUDIO_CACHE);
     const hit = await c.match(abs(url));

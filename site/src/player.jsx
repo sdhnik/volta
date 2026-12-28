@@ -99,7 +99,7 @@ function Stage({ part, seg, lt }) {
   const g = gender(it.el);
   return (
     <div class="stage">
-      <span class="lbl">{seg.role === 'repeat' ? 'Повтори вголос' : 'Як сказати грецькою?'}</span>
+      <span class="lbl">{seg.role === 'repeat' ? 'Повтори вголос' : seg.role === 'hint' || seg.again ? 'Підказка: спробуй ще раз' : 'Як сказати грецькою?'}</span>
       <span class="uk">{it.uk}</span>
       <Down size={20} color="#6A6A6A" />
       <span class={`el${revealed ? '' : ' hidden'}`} lang="el">{revealed ? it.el : '…'}</span>
