@@ -61,14 +61,14 @@
   {
    "id": "p9",
    "type": "questions",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 97
   },
   {
    "id": "p10",
    "type": "media",
    "media": "speakasap/lesson2_part2.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -294,6 +294,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-28 · b3d3a92",
- "saved": "2026-12-28T07:58:34.080Z",
+ "saved": "2026-12-28T08:00:10.062Z",
  "private": true
 }
