@@ -36,14 +36,14 @@
   {
    "id": "p5",
    "type": "words",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 53
   },
   {
    "id": "p6",
    "type": "media",
    "media": "neohel-a2/cd/7.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -230,10 +230,28 @@
    "item": 2,
    "el": "ο ελεύθερος χρόνος",
    "uk": "вільний час"
+  },
+  {
+   "part": "p5",
+   "item": 0,
+   "el": "η κοπέλα",
+   "uk": "дівчина"
+  },
+  {
+   "part": "p5",
+   "item": 1,
+   "el": "σπουδάζω",
+   "uk": "я навчаюся, вивчаю (в університеті)"
+  },
+  {
+   "part": "p5",
+   "item": 2,
+   "el": "αγαπημένος",
+   "uk": "улюблений"
   }
  ],
  "device": "ht38vl6e",
  "app": "2026-12-29 · 5898e17",
- "saved": "2026-12-29T07:55:47.631Z",
+ "saved": "2026-12-29T07:56:40.794Z",
  "private": true
 }
