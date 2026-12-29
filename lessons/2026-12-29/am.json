@@ -500,21 +500,6 @@
   },
   {
    "id": "p18",
-   "type": "media",
-   "title": "Посвідчення особи",
-   "intro": "Ще трек NeoHel цього кроку. Просто слухай і лови знайомі слова.",
-   "subtitle": "NeoHel A2 · крок 1 · трек 3",
-   "media": {
-    "source": "neohel",
-    "n": 3,
-    "title": "3",
-    "src": "neohel-a2/cd/3.mp3",
-    "duration": 61.7,
-    "gain": 1.08
-   }
-  },
-  {
-   "id": "p19",
    "type": "explain",
    "title": "Про що історія",
    "lines": [
@@ -548,7 +533,7 @@
    "bonus": true
   },
   {
-   "id": "p20",
+   "id": "p19",
    "type": "podcast",
    "bonus": true,
    "title": "Καθημερινές συνήθειες",
@@ -563,7 +548,7 @@
    }
   },
   {
-   "id": "p21",
+   "id": "p20",
    "type": "explain",
    "title": "Про що історія",
    "lines": [
@@ -597,7 +582,7 @@
    "bonus": true
   },
   {
-   "id": "p22",
+   "id": "p21",
    "type": "podcast",
    "bonus": true,
    "title": "Μιλάμε για τα χρώματα",
