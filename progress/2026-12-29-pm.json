@@ -27,13 +27,13 @@
     "neohel-a2/cd/2.mp3",
     "neohel-a2/cd/7.mp3"
    ],
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 121
   },
   {
    "id": "p4",
    "type": "questions",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -309,6 +309,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-29 · 77e2b5b",
- "saved": "2026-12-29T17:41:11.560Z",
+ "saved": "2026-12-29T17:43:13.618Z",
  "private": true
 }
