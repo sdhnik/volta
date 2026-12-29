@@ -366,6 +366,11 @@ class Screen(unittest.TestCase):
         r = subprocess.run(["node", str(ROOT / "tests/hints.mjs")], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_words(self):
+        """Словник: сховане до перевірки через сім днів, пошук, підхід практики."""
+        r = subprocess.run(["node", str(ROOT / "tests/words.mjs")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

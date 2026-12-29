@@ -76,7 +76,7 @@ a { color: var(--yellow); }
 @media (prefers-reduced-motion: reduce) { .marquee > span { animation: none; } }
 
 /* нижнє меню */
-.nav { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid #222222; padding: 10px 24px calc(18px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.nav { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid #222222; padding: 10px 12px calc(18px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .nav a { min-height: 52px; text-decoration: none; color: var(--dim); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 600; }
 .nav a.on { color: var(--yellow); font-weight: 800; }
 
@@ -336,3 +336,41 @@ input.val { color-scheme: dark; min-height: 32px; }
 .desk-zoom-dots span { width: 6px; height: 6px; border-radius: 999px; background: var(--line); }
 .desk-zoom-dots span.on { width: 20px; background: var(--yellow); }
 .desk-zoom-bottom { padding: 0 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+
+/* «Слова»: словник і вільне повторення */
+.wsearch { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; background: var(--card); border-radius: 18px; }
+.wsearch:focus-within { box-shadow: 0 0 0 2px var(--text); }
+.wsearch input { flex: 1; min-width: 0; height: 52px; border: 0; outline: 0; background: transparent; color: var(--text); font: 600 16px 'Manrope', system-ui, sans-serif; }
+.wsearch input::placeholder { color: var(--muted); opacity: 1; }
+.wfilters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -10px; }
+.wfilters button { flex: 1 0 auto; min-height: 44px; padding: 0 11px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; color: var(--text); font-size: 13px; font-weight: 700; white-space: nowrap; }
+@media (max-width: 359px) { .wfilters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.wfilters button span { color: var(--muted); font-weight: 600; }
+.wfilters button.on { background: var(--text); border-color: var(--text); color: var(--ink); font-weight: 800; }
+.wfilters button.on span { color: #4A4A4A; }
+.wstart { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 16px 16px 16px 20px; border: 0; border-radius: 26px; background: var(--yellow); color: var(--ink); text-align: left; }
+.wstart-t { display: flex; flex-direction: column; gap: 4px; }
+.wstart-t b { font-size: 20px; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; }
+.wstart-t span { font-size: 12px; font-weight: 600; color: #3A3000; }
+.wstart-ic { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; }
+.wlist { display: flex; flex-direction: column; gap: 8px; }
+.wrow { min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; background: var(--card); border-radius: 18px; }
+.wtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.wtxt b { font-size: 17px; line-height: 1.25; font-weight: 800; }
+.wtxt > span { font-size: 13px; line-height: 1.35; font-weight: 500; color: var(--muted); }
+.wtxt > .wlock { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.wsay { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--card2); display: flex; align-items: center; justify-content: center; }
+.wpr { min-height: 100dvh; }
+.wbar { height: 6px; border-radius: 999px; background: var(--card2); overflow: hidden; }
+.wbar > div { height: 100%; background: var(--yellow); border-radius: 999px; }
+.wcard { flex: 1; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px 22px; border-radius: 26px; background: var(--card); text-align: center; overflow-wrap: anywhere; }
+.wcard-uk { font-size: 24px; line-height: 1.25; font-weight: 700; }
+.wcard b { font-size: 34px; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; color: var(--yellow); }
+.wcard b.long { font-size: 26px; }
+.wcard-say { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--card2); font-size: 13px; font-weight: 700; }
+.wcard.done { flex: none; min-height: 200px; }
+.wcard.done b { color: var(--text); font-size: 24px; }
+.wdone-ic { width: 60px; height: 60px; border-radius: 50%; background: var(--card2); display: flex; align-items: center; justify-content: center; }
+.wbtns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wbtns.col { grid-template-columns: minmax(0, 1fr); }
+.wpr .btn { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; }

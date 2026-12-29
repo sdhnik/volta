@@ -20,6 +20,7 @@ export const CheckList = (p) => <S {...p}><path d="M9 6h11M9 12h11M9 18h11" /><p
 export const Lock = (p) => <S {...p}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></S>;
 export const Clock = (p) => <S {...p}><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></S>;
 export const Walk = (p) => <S {...p}><circle cx="6" cy="18" r="2" /><circle cx="18" cy="6" r="2" /><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7" /></S>;
+export const Search = (p) => <S {...p}><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></S>;
 export const Home = (p) => <S {...p}><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z" /></S>;
 export const Bars = (p) => <S {...p}><path d="M5 20V12M12 20V5M19 20v-9" /></S>;
 export const MapIcon = (p) => <S {...p}><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z" /><path d="M9 4v14M15 6v14" /></S>;

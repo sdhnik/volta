@@ -17,6 +17,8 @@ import { TalkScreen } from './talk.jsx';
 import { DeskScreen } from './desk.jsx';
 import { buildDesk } from './desk.js';
 import { StoryScreen } from './story.jsx';
+import { buildWords, withAudio } from './words.js';
+import { WordsScreen } from './words.jsx';
 
 // ?date=2026-12-21 або ?date=sample: відкрити інший день (для перевірки)
 function currentDate() {
@@ -97,7 +99,8 @@ async function loadDay(date) {
   // за столом: вправа з фото (звук будуємо одразу, щоб підвантажити його разом з плейлистами)
   const deskData = await loadDesk(date);
   const desk = deskData ? { data: deskData, ...(await buildDesk(deskData, audioIndex)) } : null;
-  return { date, sessions, lt, program, cards, talk, talkRules, desk, built: index.built };
+  const words = await withAudio(buildWords(cards, sessions), audioIndex);
+  return { date, sessions, words, lt, program, cards, talk, talkRules, desk, built: index.built };
 }
 
 let lastDl = null;
@@ -150,7 +153,8 @@ export function App() {
   const download = async (d) => {
     const urls = Object.values(d.sessions).flatMap((s) => urlsOf(s.parts));
     if (d.desk) urls.push(...new Set(d.desk.segs.map((x) => x.src).filter((u) => !urls.includes(u))));
-    if (!urls.length) return;
+    const wordUrls = d.words.map((w) => w.src).filter((u) => u && !urls.includes(u));
+    if (!urls.length) return prefetch(wordUrls);
     persistStorage();
     // повторна перевірка при поверненні в застосунок: не мигати «завантажую», поки все вже є
     const quiet = lastDl === 'ready';
@@ -160,7 +164,9 @@ export function App() {
     setDl({ state: failed ? 'partial' : 'ready', done: urls.length - failed, total: urls.length, failed });
     // старі дні прибираємо завжди, коли є інтернет: аудіо поточних плейлистів лишається,
     // а один недоступний трек не тримає на телефоні десятки мегабайт минулих днів
-    if (navigator.onLine) cleanup(urls);
+    if (navigator.onLine) cleanup([...urls, ...wordUrls]);
+    // озвучка словника (до сотні коротких файлів) після плейлистів: на готовність прогулянки не впливає
+    await prefetch(wordUrls);
   };
 
   useEffect(() => {
@@ -210,6 +216,7 @@ export function App() {
     screen = <Player session={day.sessions[route[1]]} dl={dl} />;
   } else if (route[0] === 'settings') screen = <Settings day={day} reload={reload} />;
   else if (route[0] === 'check' && day.sessions[route[1]]) screen = <CheckScreen key={route[1]} s={day.sessions[route[1]]} />;
+  else if (route[0] === 'words') screen = <WordsScreen words={day.words} date={day.date} practice={route[1] === 'practice'} />;
   else if (route[0] === 'progress') screen = <Progress date={day.date} program={day.program} cards={day.cards} />;
   else if (route[0] === 'desk') screen = <DeskScreen desk={day.desk} date={day.date} />;
   else if (route[0] === 'story') screen = <StoryScreen date={day.date} />;
