@@ -7,7 +7,7 @@ import { TalkCard } from './talk.jsx';
 import { DeskCard } from './desk.jsx';
 import { StoryCard } from './story.jsx';
 import { getGh, pending, syncNow, syncSoon, syncState, tokenDaysLeft } from './sync.js';
-import { Bars, CheckList, Lock, Check, Chevron, Home, Logo, MapIcon, Moon, Pause, Play, Star, Sun, typeIcon } from './icons.jsx';
+import { Bars, Book, CheckList, Lock, Check, Chevron, Home, Logo, MapIcon, Moon, Pause, Play, Star, Sun, typeIcon } from './icons.jsx';
 
 const WEEKDAY = ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', "П'ятниця", 'Субота'];
 const MONTH = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
@@ -65,6 +65,7 @@ export function Nav({ tab }) {
   return (
     <nav class="nav" aria-label="Розділи">
       {item('today', '#/', 'Сьогодні', Home)}
+      {item('words', '#/words', 'Слова', Book)}
       {item('progress', '#/progress', 'Прогрес', Bars)}
       {item('program', '#/program', 'Програма', MapIcon)}
     </nav>
