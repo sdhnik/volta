@@ -1,0 +1,166 @@
+{
+ "date": "2026-12-29",
+ "slot": "am",
+ "lesson": "2026-12-29",
+ "title": "Хто такий Сотос: переказ",
+ "started": "2026-12-29T07:50:12.399Z",
+ "finished": null,
+ "ended": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "review",
+   "status": "partial",
+   "heard": 0
+  },
+  {
+   "id": "p2",
+   "type": "explain",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p3",
+   "type": "media",
+   "media": "neohel-a2/cd/2.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "words",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p5",
+   "type": "words",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p6",
+   "type": "media",
+   "media": "neohel-a2/cd/7.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p7",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p8",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p9",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p10",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p11",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p12",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/5.mp3",
+    "neohel-a2/cd/6.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p13",
+   "type": "media",
+   "media": "youtube-a2/33-t01-mii-den.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p14",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL066.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p15",
+   "type": "media",
+   "media": [
+    "deltos/pes-to-ellinika/54.mp3",
+    "deltos/pes-to-ellinika/56.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p16",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/14.mp3",
+    "neohel-a2/cd/15.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p17",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL055.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p18",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p19",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p20",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p21",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:21",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [],
+ "device": "ht38vl6e",
+ "app": "2026-12-29 · 5898e17",
+ "saved": "2026-12-29T07:50:14.718Z",
+ "private": true
+}
