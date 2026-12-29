@@ -30,13 +30,13 @@
   {
    "id": "p4",
    "type": "words",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 56
   },
   {
    "id": "p5",
    "type": "words",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -212,10 +212,28 @@
    "item": 8,
    "el": "η ταυτότητα",
    "uk": "посвідчення особи"
+  },
+  {
+   "part": "p4",
+   "item": 0,
+   "el": "η μητέρα",
+   "uk": "мати"
+  },
+  {
+   "part": "p4",
+   "item": 1,
+   "el": "αγαπάω",
+   "uk": "люблю"
+  },
+  {
+   "part": "p4",
+   "item": 2,
+   "el": "ο ελεύθερος χρόνος",
+   "uk": "вільний час"
   }
  ],
  "device": "ht38vl6e",
  "app": "2026-12-29 · 5898e17",
- "saved": "2026-12-29T07:54:52.129Z",
+ "saved": "2026-12-29T07:55:47.631Z",
  "private": true
 }
