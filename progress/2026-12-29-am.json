@@ -4,7 +4,7 @@
  "lesson": "2026-12-29",
  "title": "Хто такий Сотос: переказ",
  "started": "2026-12-29T07:50:12.399Z",
- "finished": null,
+ "finished": "2026-12-29T08:23:16.335Z",
  "ended": null,
  "checked": null,
  "parts": [
@@ -124,14 +124,14 @@
    "id": "p17",
    "type": "media",
    "media": "50languages/uk-el/UKEL055.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 217
   },
   {
    "id": "p18",
    "type": "explain",
    "bonus": true,
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -336,6 +336,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-29 · 5898e17",
- "saved": "2026-12-29T08:19:37.245Z",
+ "saved": "2026-12-29T08:23:16.408Z",
  "private": true
 }
