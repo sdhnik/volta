@@ -5508,13 +5508,6 @@
   "fallback": false,
   "duration": 1.87
  },
- "c0191b257af4ec3b": {
-  "file": "c0191b257af4ec3b.mp3",
-  "voice": "uk-UA-PolinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 5.88
- },
  "c149c0aa462dc3ed": {
   "file": "c149c0aa462dc3ed.mp3",
   "voice": "el-GR-NestorasNeural",
