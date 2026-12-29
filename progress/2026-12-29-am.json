@@ -97,8 +97,8 @@
    "id": "p14",
    "type": "media",
    "media": "50languages/uk-el/UKEL066.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 209
   },
   {
    "id": "p15",
@@ -107,7 +107,7 @@
     "deltos/pes-to-ellinika/54.mp3",
     "deltos/pes-to-ellinika/56.mp3"
    ],
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -336,6 +336,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-29 · 5898e17",
- "saved": "2026-12-29T08:11:00.506Z",
+ "saved": "2026-12-29T08:14:30.962Z",
  "private": true
 }
