@@ -11,8 +11,8 @@
   {
    "id": "p1",
    "type": "exam",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 220
   },
   {
    "id": "p2",
@@ -42,6 +42,6 @@
  "items": [],
  "device": "ht38vl6e",
  "app": "2026-12-30 · 9f090e5",
- "saved": "2026-12-30T19:02:38.698Z",
+ "saved": "2026-12-30T19:03:14.462Z",
  "private": true
 }
