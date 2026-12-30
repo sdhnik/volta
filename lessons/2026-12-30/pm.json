@@ -427,21 +427,6 @@
   },
   {
    "id": "p11",
-   "type": "media",
-   "title": "Вамвакаріс і його пісня",
-   "intro": "Історія пісні про дівчину із Сіросу ще раз. Лови знайомі слова.",
-   "subtitle": "NeoHel A2 · крок 1 · трек 18",
-   "media": {
-    "source": "neohel",
-    "n": 18,
-    "title": "18",
-    "src": "neohel-a2/cd/18.mp3",
-    "duration": 78.9,
-    "gain": 1.29
-   }
-  },
-  {
-   "id": "p12",
    "type": "explain",
    "title": "Про що історія",
    "lines": [
@@ -475,7 +460,7 @@
    "bonus": true
   },
   {
-   "id": "p13",
+   "id": "p12",
    "type": "podcast",
    "bonus": true,
    "title": "Πρωτοχρονιά στην Ελλάδα",
@@ -490,7 +475,7 @@
    }
   },
   {
-   "id": "p14",
+   "id": "p13",
    "type": "explain",
    "title": "Про що історія",
    "lines": [
@@ -524,7 +509,7 @@
    "bonus": true
   },
   {
-   "id": "p15",
+   "id": "p14",
    "type": "podcast",
    "bonus": true,
    "title": "Τι δουλειά κάνεις; Μέρος 2ο",
