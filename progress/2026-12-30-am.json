@@ -79,13 +79,13 @@
    "id": "p11",
    "type": "media",
    "media": "50languages/uk-el/UKEL023.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 231
   },
   {
    "id": "p12",
    "type": "explain",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -290,6 +290,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-30 · e5e3ea5",
- "saved": "2026-12-30T07:25:46.108Z",
+ "saved": "2026-12-30T07:29:38.777Z",
  "private": true
 }
