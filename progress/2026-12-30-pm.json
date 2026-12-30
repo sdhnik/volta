@@ -4,7 +4,7 @@
  "lesson": "2026-12-30",
  "title": "Хто це? Підсумок теми: повторення",
  "started": "2026-12-30T17:45:38.091Z",
- "finished": null,
+ "finished": "2026-12-30T18:19:10.946Z",
  "ended": null,
  "checked": null,
  "parts": [
@@ -77,14 +77,14 @@
    "id": "p10",
    "type": "media",
    "media": "50languages/uk-el/UKEL002.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 190
   },
   {
    "id": "p11",
    "type": "explain",
    "bonus": true,
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -295,6 +295,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-30 · dc3941a",
- "saved": "2026-12-30T18:15:59.805Z",
+ "saved": "2026-12-30T18:19:11.017Z",
  "private": true
 }
