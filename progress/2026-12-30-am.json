@@ -17,14 +17,14 @@
   {
    "id": "p2",
    "type": "explain",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 78
   },
   {
    "id": "p3",
    "type": "media",
    "media": "neohel-a2/cd/16.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -194,6 +194,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-30 · e5e3ea5",
- "saved": "2026-12-30T07:05:29.217Z",
+ "saved": "2026-12-30T07:06:46.644Z",
  "private": true
 }
