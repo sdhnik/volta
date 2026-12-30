@@ -5,7 +5,7 @@
  "title": "Хто це? Підсумок теми: повторення",
  "started": "2026-12-30T17:45:38.091Z",
  "finished": "2026-12-30T18:19:10.946Z",
- "ended": null,
+ "ended": "2026-12-30T18:29:42.724Z",
  "checked": null,
  "parts": [
   {
@@ -107,8 +107,8 @@
    "type": "podcast",
    "bonus": true,
    "podcast": "super-easy-greek:68",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 223
   }
  ],
  "items": [
@@ -295,6 +295,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-30 · dc3941a",
- "saved": "2026-12-30T18:25:57.083Z",
+ "saved": "2026-12-30T18:32:17.297Z",
  "private": true
 }
