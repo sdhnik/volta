@@ -326,29 +326,72 @@ async def google_save(text: str, lang: str, speed: str, path: pathlib.Path, trie
     return False
 
 
-async def pieces_save(text: str, voice: str, path: pathlib.Path, tries: int, rate: str | None = None) -> bool:
-    """Озвучує шматки фрази окремо (щоб у кожного була своя інтонація) і склеює з паузами."""
+def join(files: list, path: pathlib.Path, gap: float) -> bool:
+    """Склеює записи з паузою gap секунд."""
     import subprocess
 
+    # edge-tts додає понад секунду тиші в кінці: обрізаємо по краях і ставимо свою паузу
+    cut = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08"
+    chains = [f"[{i}:a]aresample=24000,{cut},areverse,{cut},areverse,apad=pad_dur={gap if i < len(files) - 1 else 0.3}[p{i}]"
+              for i in range(len(files))]
+    joined = "".join(f"[p{i}]" for i in range(len(files)))
+    graph = ";".join([*chains, f"{joined}concat=n={len(files)}:v=0:a=1[out]"])
+    inputs = [a for f in files for a in ("-i", str(f))]
+    res = subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", graph, "-map", "[out]",
+                          "-ac", "1", "-b:a", "48k", str(path)], capture_output=True, text=True)
+    if res.returncode:
+        print(f"  склеювання не вдалося: {res.stderr.strip()[:200]}")
+    return res.returncode == 0
+
+
+# Грецькі слова всередині українського речення. Поліна мовчки пропускає грецькі літери (користувач почув це
+# 30 грудня 2026), тож такі шматки читає Несторас, а все речення лишається одним файлом.
+GREEK_RUN = re.compile(r"-?[\u0370-\u03ff\u1f00-\u1fff]+(?:[ ,’'-]+[\u0370-\u03ff\u1f00-\u1fff]+)*")
+MIX_GAP = 0.2
+MIX = "-mix"  # інше імʼя файлу, бо телефон кешує аудіо за адресою
+
+
+def mixed_runs(text: str) -> list[tuple[str, str]]:
+    """Ділить українське речення на [("uk"|"el", шматок)]; без грецьких слів — один шматок."""
+    out, pos = [], 0
+    for m in GREEK_RUN.finditer(text):
+        out += [("uk", text[pos : m.start()]), ("el", m.group().lstrip("-"))]
+        pos = m.end()
+    out.append(("uk", text[pos:]))
+    out = [(lang, s.strip(" «»\"")) for lang, s in out]
+    return [(lang, s) for lang, s in out if re.search(r"\w", s)]
+
+
+def is_mixed(key: str, text: str) -> bool:
+    return split_voice(key)[0] == "uk" and bool(GREEK_RUN.search(text))
+
+
+async def mixed_save(engine: str, name: str, speed: str, text: str, path: pathlib.Path, tries: int) -> bool:
+    files, ok = [], True
+    for i, (lang, run) in enumerate(mixed_runs(text)):
+        files.append(path.with_name(f"{path.stem}.part{i}.mp3"))
+        if lang == "el":
+            run = {"ι": "ί"}.get(run, run)  # саму «ι» edge-tts не читає
+            ok = await synth("edge", VOICES[WORD_VOICE], "slow", run, files[-1], tries)
+        else:
+            ok = await synth(engine, name, speed, re.sub(r"^[\s»«.,:;—–-]+", "", run), files[-1], tries)
+        if not ok:
+            break
+    ok = ok and join(files, path, MIX_GAP)
+    for f in files:
+        f.unlink(missing_ok=True)
+    return ok
+
+
+async def pieces_save(text: str, voice: str, path: pathlib.Path, tries: int, rate: str | None = None) -> bool:
+    """Озвучує шматки фрази окремо (щоб у кожного була своя інтонація) і склеює з паузами."""
     files, ok = [], True
     for i, piece in enumerate(pieces(text)):
         files.append(path.with_name(f"{path.stem}.part{i}.mp3"))
         ok = await edge_save(piece, voice, "pieces", files[-1], tries, rate)
         if not ok:
             break
-    if ok:
-        # edge-tts додає понад секунду тиші в кінці: обрізаємо по краях і ставимо свою паузу
-        cut = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08"
-        chains = [f"[{i}:a]{cut},areverse,{cut},areverse,apad=pad_dur={PIECE_GAP if i < len(files) - 1 else 0.3}[p{i}]"
-                  for i in range(len(files))]
-        joined = "".join(f"[p{i}]" for i in range(len(files)))
-        graph = ";".join([*chains, f"{joined}concat=n={len(files)}:v=0:a=1[out]"])
-        inputs = [a for f in files for a in ("-i", str(f))]
-        res = subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", graph, "-map", "[out]",
-                              "-ac", "1", "-b:a", "48k", str(path)], capture_output=True, text=True)
-        ok = res.returncode == 0
-        if not ok:
-            print(f"  склеювання не вдалося: {res.stderr.strip()[:200]}")
+    ok = ok and join(files, path, PIECE_GAP)
     for f in files:
         f.unlink(missing_ok=True)
     return ok
@@ -394,7 +437,11 @@ async def render(engine, name, fx, speed, text, path, tries) -> bool:
     """Файл уже є або озвучено (з ефектом, якщо треба)."""
     if ready(path):
         return True  # ефект накладено, коли файл створювали
-    ok = await synth(engine, name, speed, text, path, tries) and (not fx or apply_fx(path, fx, text))
+    if path.stem.endswith(MIX):
+        ok = await mixed_save(engine, name, speed, text, path, tries)
+    else:
+        ok = await synth(engine, name, speed, text, path, tries)
+    ok = ok and (not fx or apply_fx(path, fx, text))
     if not ok:
         path.unlink(missing_ok=True)
     return ok
@@ -423,12 +470,13 @@ async def calm(engine, name, speed, text, path, now: float) -> pathlib.Path | No
 
 async def primary(key: str, speed: str, text: str, tries: int) -> dict | None:
     voice, fx = split_voice(key)
-    path = CARDS / f"{card_id(key, speed, text)}.mp3"
+    mix = is_mixed(key, text)
+    path = CARDS / f"{card_id(key, speed, text)}{MIX if mix else ''}.mp3"
     full = VOICES[voice]
     engine, name = full.split(":") if ":" in full else ("edge", full)
     if not await render(engine, name, fx, speed, text, path, tries):
         return None
-    entry = {"file": path.name, "voice": full, "rate": RATES[speed], "fallback": False}
+    entry = {"file": path.name, "voice": full, "rate": RATES[speed], "fallback": False} | ({"mixed": True} if mix else {})
     if needs_calm(key, speed, text):
         entry["pace"] = pace(path, text)
         if entry["pace"] > CALM_MAX and (slower := await calm(engine, name, speed, text, path, entry["pace"])):
@@ -437,12 +485,12 @@ async def primary(key: str, speed: str, text: str, tries: int) -> dict | None:
 
 
 async def backup(engine: str, name: str, key: str, speed: str, text: str) -> dict | None:
-    fx = split_voice(key)[1]
-    path = CARDS / f"{file_id(engine, f'{name}+{fx}' if fx else name, speed, text)}.mp3"
+    fx, mix = split_voice(key)[1], is_mixed(key, text)
+    path = CARDS / f"{file_id(engine, f'{name}+{fx}' if fx else name, speed, text)}{MIX if mix else ''}.mp3"
     if not await render(engine, name, fx, speed, text, path, tries=3):
         return None
     rate = speed if engine == "google" else RATES[speed]
-    entry = {"file": path.name, "voice": f"{engine}:{name}", "rate": rate, "fallback": True}
+    entry = {"file": path.name, "voice": f"{engine}:{name}", "rate": rate, "fallback": True} | ({"mixed": True} if mix else {})
     return entry | ({"fx": fx} if fx else {})
 
 
@@ -547,7 +595,8 @@ async def build_lessons() -> list:
     got = {}
     for cid, (voice, speed, text) in jobs.items():
         entry = index.get(cid)
-        if entry and not entry["fallback"] and ("pace" in entry or not needs_calm(voice, speed, text)):
+        if entry and not entry["fallback"] and ("pace" in entry or not needs_calm(voice, speed, text)) \
+                and ("mixed" in entry or not is_mixed(voice, text)):
             stats["ready"] += 1
             got[cid] = entry
             continue

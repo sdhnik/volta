@@ -83,5 +83,17 @@ class Voices(unittest.TestCase):
         self.assertFalse(local_voice.heard_ok("Θέλω ένα εισιτήριο για τη Λευκωσία.", "Θέλω ένα εισιτήριο."))
 
 
+class MixedText(unittest.TestCase):
+    """Поліна мовчки пропускає грецькі літери: їх читає Несторас у тому самому файлі."""
+
+    def test_runs(self):
+        self.assertEqual(tts.mixed_runs("Якщо це правда, кажи «Σωστό». Якщо неправда, кажи «Λάθος»."),
+                         [("uk", "Якщо це правда, кажи"), ("el", "Σωστό"), ("uk", ". Якщо неправда, кажи"), ("el", "Λάθος")])
+        self.assertEqual(tts.mixed_runs("Пастка: чути «αλάτι», але далі «αλλά όχι πολύ».")[-1], ("el", "αλλά όχι πολύ"))
+        self.assertTrue(tts.is_mixed("uk", "Στυλό — ручка."))
+        self.assertFalse(tts.is_mixed("uk", "Просто текст."))
+        self.assertFalse(tts.is_mixed("m", "Σωστό."))
+
+
 if __name__ == "__main__":
     unittest.main()
