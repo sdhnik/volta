@@ -11,7 +11,7 @@
   {
    "id": "p1",
    "type": "exam",
-   "status": "skipped",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -41,6 +41,7 @@
  ],
  "items": [],
  "device": "ht38vl6e",
- "app": "2026-12-20 · c5acefd",
- "saved": "2026-12-20T08:39:21.609Z"
+ "app": "2026-12-30 · 9f090e5",
+ "saved": "2026-12-30T19:00:04.293Z",
+ "private": true
 }
