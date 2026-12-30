@@ -203,7 +203,7 @@ export const mePause = (dur) => Math.max(12, Math.ceil(dur) + 8);
 export const fxVoice = (voice, fx) => (fx ? `${voice}+${fx}` : voice);
 
 // Завдання іспиту (task: tf | choice | fill | match). Порядок як на іспиті:
-// інструкція → завдання (місця для match, пункти, варіанти) → пауза «прочитати» → запис двічі →
+// інструкція → пояснення (guide) → завдання (місця для match, пункти, варіанти) → пауза «прочитати» → запис двічі →
 // відповіді: пункт → пауза → відповідь (жіночий голос) → чому (Поліна). Пункти мають item лише у відповідях,
 // тож «назад» повторює відповідь, а не читання завдання.
 async function examSegs(ctx, audioIndex, part, pi) {
@@ -212,6 +212,19 @@ async function examSegs(ctx, audioIndex, part, pi) {
   if (part.instruction) {
     segs.push(...(await clip(ctx, audioIndex, 'm', 'normal', part.instruction, { ...base, role: 'instruction' })));
     segs.push(...gaps(1, base));
+  }
+  // guide: українське пояснення, що робити, перед кожним кроком завдання (sources/exam-guides.json)
+  const guide = part.guide || {};
+  const say = async (uk) => {
+    if (!uk) return;
+    segs.push(...(await clip(ctx, audioIndex, 'uk', 'normal', uk, { ...base, role: 'guide', guide: { uk } })));
+    segs.push(...gaps(1, { ...base, role: 'guide', guide: { uk } }));
+  };
+  for (const line of guide.how || []) {
+    const b = { ...base, role: 'guide', guide: line };
+    if (line.uk) segs.push(...(await clip(ctx, audioIndex, 'uk', 'normal', line.uk, b)));
+    if (line.el) segs.push(...(await clip(ctx, audioIndex, 'm', 'slow', line.el, b)));
+    segs.push(...gaps(0.5, b));
   }
   for (const [oi, o] of (part.options || []).entries()) {
     segs.push({ ...base, kind: 'cue', role: 'tick', ...UI.tick });
@@ -227,8 +240,10 @@ async function examSegs(ctx, audioIndex, part, pi) {
     }
   }
   segs.push(...gaps(part.read_pause ?? PAUSE.examRead, { ...base, role: 'read' }));
+  await say(guide.play);
   const speed = part.speed || 'normal';
   for (let pass = 0; pass < (part.plays ?? PAUSE.examPlays); pass++) {
+    if (pass > 0) await say(guide.again);
     segs.push(...gaps(PAUSE.betweenSpeeds, { ...base, role: 'rec', pass }));
     for (const [li, line] of (part.recording || []).entries()) {
       const b = { ...base, role: 'rec', pass, line: li };
@@ -237,6 +252,7 @@ async function examSegs(ctx, audioIndex, part, pi) {
     }
   }
   segs.push(...gaps(PAUSE.betweenSpeeds, base));
+  await say(guide.answer);
   for (const [i, it] of (part.items || []).entries()) {
     const b = { part: pi, item: i };
     segs.push({ ...b, kind: 'cue', role: 'tick', ...UI.tick });

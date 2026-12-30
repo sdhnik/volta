@@ -35,6 +35,8 @@ PAUSE = dict(answer=5, slowToNormal=1, afterWord=2, afterIntro=1, dialogueLine=1
              examRead=5, examAnswer=4, examPlays=2, open=15)
 TICK, CHIME = 0.24, 1.51
 # Джерела, від яких користувач відмовився: тека у volta-media → останній день, коли вони ще могли звучати
+GUIDE_AFTER = "2026-12-30"  # після цієї дати завдання exam мають усне пояснення (needs_guide)
+GREEK_ONLY_FROM = json.loads((ROOT / "program.json").read_text("utf-8"))["calendar"]["greek_instructions_from"]
 RETIRED = {"learn-greek-with-katerina-dialogues/": "2026-12-22"}
 
 
@@ -104,6 +106,11 @@ def part_seconds(p, i):
     elif kind == "exam":
         if p.get("instruction"):
             t += clip("m", "normal", p["instruction"]) + 1
+        guide = p.get("guide") or {}
+        for line in guide.get("how", []):
+            t += (clip("uk", "normal", line["uk"]) if line.get("uk") else 0) + (clip("m", "slow", line["el"]) if line.get("el") else 0) + 0.5
+        again = guide.get("again") if p.get("plays", PAUSE["examPlays"]) > 1 else None
+        t += sum(clip("uk", "normal", x) + 1 for x in (guide.get("play"), again, guide.get("answer")) if x)
         for o in p.get("options", []):
             t += TICK + clip("m", "slow", o["el"]) + 0.5
         for it in p.get("items", []):
@@ -155,6 +162,22 @@ def known_before(date):
                 if p["type"] == "words":
                     words.update(i["el"] for i in p.get("items", []))
     return words
+
+
+def needs_guide(p, date):
+    """Чи потрібне завданню exam усне пояснення українською (guide). Причина або None.
+
+    30 грудня 2026 користувач не зрозумів, що робити в діагностиці: завдання без пояснення нічого не вимірює."""
+    if date <= GUIDE_AFTER or not date[:1].isdigit():
+        return None
+    if p.get("diagnostic"):
+        return "діагностика"
+    if date < GREEK_ONLY_FROM:
+        return f"до {GREEK_ONLY_FROM}"
+    seen = sum(q.get("task") == p.get("task") and bool(q.get("guide"))
+               for d in (ROOT / "lessons").iterdir() if d.name[:1].isdigit() and d.name < date
+               for f in d.glob("[ap]m.json") for q in json.loads(f.read_text("utf-8")).get("parts", []) if q["type"] == "exam")
+    return f"завдання {p.get('task')} з поясненням було лише {seen} з 2 разів" if seen < 2 else None
 
 
 def check(path: pathlib.Path, tracks, pods):
@@ -228,6 +251,10 @@ def check(path: pathlib.Path, tracks, pods):
                 errors.append(f"{tag}: task має бути одним з {sorted(EXAM_TASKS)}")
             if not p.get("recording") or not p.get("items"):
                 errors.append(f"{tag}: потрібні recording і items")
+            why = needs_guide(p, date)
+            guide = p.get("guide") or {}
+            if (why or guide) and not all(guide.get(k) for k in ("how", "play", "answer")):
+                errors.append(f"{tag}: потрібне guide з how, play, answer (sources/exam-guides.json → {task}): {why or 'неповне'}")
             for line in p.get("recording", []):
                 if not line.get("el") or line.get("voice") not in GREEK:
                     errors.append(f"{tag}: репліка запису без el або voice ({VOICE_KEYS}): {line}")

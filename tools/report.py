@@ -24,6 +24,8 @@ import cards as cardslib  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LESSONS = ROOT / "lessons"
 PROGRAM = json.loads((ROOT / "program.json").read_text("utf-8"))
+VOID = {n: d["void"] for n, d in json.loads((ROOT / "sources" / "diagnostics.json").read_text("utf-8")).items()
+        if isinstance(d, dict) and d.get("void")}  # діагностики, результату яких не можна довіряти
 START = dt.date.fromisoformat(PROGRAM["start"])
 
 
@@ -134,6 +136,7 @@ def exam_section(walks):
         out += ["| Дата | Діагностика | Завдання | Правильно |", "|---|---|---|---|"]
         for r in diag:
             out.append(f"| {r['date']} | {r['diagnostic']} | {r['task']} | {r['right']} з {r['heard']} |")
+        out += [""] + [f"Діагностика {n}: {VOID[n]}." for n in dict.fromkeys(str(r["diagnostic"]) for r in diag) if n in VOID]
     else:
         out.append("Результатів діагностик ще немає (або перевірку після прогулянки пропущено).")
     dopen = [o for o in opens if o.get("diagnostic")]

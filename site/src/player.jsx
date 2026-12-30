@@ -40,7 +40,7 @@ function Stage({ part, seg, lt }) {
       </div>
     );
   }
-  if (part.type === 'exam' && (item >= 0 || ['instruction', 'option', 'task', 'read', 'rec'].includes(seg?.role))) return <ExamStage part={part} seg={seg} />;
+  if (part.type === 'exam' && (item >= 0 || ['instruction', 'guide', 'option', 'task', 'read', 'rec'].includes(seg?.role))) return <ExamStage part={part} seg={seg} />;
   if (item < 0) {
     return (
       <div class="stage">
@@ -122,8 +122,10 @@ function ExamStage({ part, seg }) {
     const plays = part.plays ?? 2;
     return (
       <div class="stage">
-        <span class="lbl">{rec ? `Запис · ${(seg.pass ?? 0) + 1} з ${plays}` : seg?.role === 'read' ? 'Подумай, що треба почути' : `Завдання іспиту · ${task}`}</span>
+        <span class="lbl">{rec ? `Запис · ${(seg.pass ?? 0) + 1} з ${plays}` : seg?.role === 'guide' ? 'Що робити' : seg?.role === 'read' ? 'Подумай, що треба почути' : `Завдання іспиту · ${task}`}</span>
         {seg?.role === 'instruction' && <span class="el say" lang="el">{part.instruction}</span>}
+        {seg?.role === 'guide' && <span style="font-size:16px;font-weight:700;color:#FFFFFF;max-width:320px">{seg.guide.uk}</span>}
+        {seg?.role === 'guide' && seg.guide.el && <span class="el say" lang="el">{seg.guide.el}</span>}
         {seg?.role === 'option' && <span class="el say" lang="el">{part.options?.[seg.opt]?.el}</span>}
         {seg?.role === 'option' && <span class="lbl" style="font-size:16px">{part.options?.[seg.opt]?.uk}</span>}
         {q !== undefined && (

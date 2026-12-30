@@ -241,6 +241,15 @@ def jobs_for_lesson(lesson: dict):
             # завдання іспиту: як examSegs у site/src/timeline.js
             if part.get("instruction"):
                 out.append(("m", "normal", part["instruction"]))
+            guide = part.get("guide") or {}
+            for line in guide.get("how", []):
+                if line.get("uk"):
+                    out.append(("uk", "normal", line["uk"]))
+                if line.get("el"):
+                    out.append(("m", "slow", line["el"]))
+            for k in ("play", "again", "answer"):
+                if guide.get(k) and (k != "again" or part.get("plays", 2) > 1):
+                    out.append(("uk", "normal", guide[k]))
             for o in part.get("options", []):
                 out.append(("m", "slow", o["el"]))
             for item in part["items"]:

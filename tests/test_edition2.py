@@ -170,6 +170,34 @@ class Diagnostics(unittest.TestCase):
         self.assertEqual(shapes[0], ("tf", 6, 3, 5, 2))
 
 
+class Guides(unittest.TestCase):
+    """Завдання без усного пояснення користувач не зрозумів (30 грудня 2026)."""
+
+    def errors(self, date, **extra):
+        guides = json.loads((ROOT / "sources" / "exam-guides.json").read_text("utf-8"))
+        part = {"id": "p1", "type": "exam", "task": "tf", "title": "т", "instruction": "Ακούστε.", "recording": [{"voice": "f", "el": "α", "uk": "а"}],
+                "items": [{"el": "α", "answer": "Σωστό"}, {"el": "β", "answer": "Λάθος"}], **extra}
+        if part.get("guide"):
+            part["guide"] = guides[part["guide"]]
+        with tempfile.TemporaryDirectory() as tmp:
+            f = pathlib.Path(tmp) / date / "pm.json"
+            f.parent.mkdir()
+            f.write_text(json.dumps({"date": date, "slot": "pm", "title": "т", "hint": "т", "week": 1, "day": 1, "theme": {}, "parts": [part]}, ensure_ascii=False), "utf-8")
+            return [e for e in check_lesson.check(f, {}, {})[0] if "guide" in e]
+
+    def test_guide_required(self):
+        self.assertTrue(self.errors("2027-01-07"))
+        self.assertTrue(self.errors("2027-01-29", diagnostic=2))
+        self.assertTrue(self.errors("2027-03-10", task="match"), "новий вид завдання без пояснення")
+        self.assertEqual(self.errors("2027-01-07", guide="tf"), [])
+
+    def test_every_task_has_guide(self):
+        guides = json.loads((ROOT / "sources" / "exam-guides.json").read_text("utf-8"))
+        for task in check_lesson.EXAM_TASKS:
+            self.assertTrue(all(guides[task].get(k) for k in ("how", "play", "again", "answer")), task)
+        self.assertEqual(DIAG["2"]["parts"][0]["guide"], guides["tf"])
+
+
 class AppPieces(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
