@@ -1,0 +1,151 @@
+{
+ "date": "2026-12-30",
+ "slot": "am",
+ "lesson": "2026-12-30",
+ "title": "Хто це? Підсумок теми",
+ "started": "2026-12-30T07:02:51.006Z",
+ "finished": null,
+ "ended": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "review",
+   "status": "partial",
+   "heard": 13
+  },
+  {
+   "id": "p2",
+   "type": "explain",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p3",
+   "type": "media",
+   "media": "neohel-a2/cd/16.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "words",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p5",
+   "type": "words",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p6",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p7",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/1.mp3",
+    "neohel-a2/cd/2.mp3",
+    "neohel-a2/cd/7.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p8",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p9",
+   "type": "media",
+   "media": "neohel-a2/cd/13.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p10",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p11",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL023.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p12",
+   "type": "explain",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p13",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/17.mp3",
+    "neohel-a2/cd/18.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p14",
+   "type": "media",
+   "media": "neohel-a2/songs/1._ΜΑΡΚΟΣ_ΒΑΜΒΑΚΑΡΗΣ_ΦΡΑΓΚΟΣΥΡΙΑΝΗ_1932.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p15",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p16",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:37",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p17",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p18",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:68",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [
+  {
+   "part": "p1",
+   "item": 0,
+   "el": "το επάγγελμα",
+   "uk": "професія"
+  }
+ ],
+ "device": "ht38vl6e",
+ "app": "2026-12-30 · e5e3ea5",
+ "saved": "2026-12-30T07:03:11.125Z",
+ "private": true
+}
