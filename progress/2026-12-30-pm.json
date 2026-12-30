@@ -1,0 +1,119 @@
+{
+ "date": "2026-12-30",
+ "slot": "pm",
+ "lesson": "2026-12-30",
+ "title": "Хто це? Підсумок теми: повторення",
+ "started": "2026-12-30T17:45:38.091Z",
+ "finished": null,
+ "ended": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "review",
+   "status": "partial",
+   "heard": 0
+  },
+  {
+   "id": "p2",
+   "type": "review",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p3",
+   "type": "exam",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p5",
+   "type": "media",
+   "media": "neohel-a2/cd/16.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p6",
+   "type": "media",
+   "media": [
+    "speakasap/lesson2_answer1.mp3",
+    "speakasap/lesson2_answer2.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p7",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL062.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p8",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/8.mp3",
+    "neohel-a2/cd/9.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p9",
+   "type": "media",
+   "media": "deltos/pes-to-ellinika/61.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p10",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL002.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p11",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p12",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:63",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p13",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p14",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:68",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [],
+ "device": "ht38vl6e",
+ "app": "2026-12-30 · dc3941a",
+ "saved": "2026-12-30T17:45:40.582Z",
+ "private": true
+}
