@@ -4,7 +4,7 @@
  "lesson": "2026-12-30",
  "title": "Хто це? Підсумок теми",
  "started": "2026-12-30T07:02:51.006Z",
- "finished": null,
+ "finished": "2026-12-30T07:36:20.412Z",
  "ended": null,
  "checked": null,
  "parts": [
@@ -102,14 +102,14 @@
    "id": "p14",
    "type": "media",
    "media": "neohel-a2/songs/1._ΜΑΡΚΟΣ_ΒΑΜΒΑΚΑΡΗΣ_ΦΡΑΓΚΟΣΥΡΙΑΝΗ_1932.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 198
   },
   {
    "id": "p15",
    "type": "explain",
    "bonus": true,
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -290,6 +290,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-30 · e5e3ea5",
- "saved": "2026-12-30T07:33:01.349Z",
+ "saved": "2026-12-30T07:36:20.508Z",
  "private": true
 }
