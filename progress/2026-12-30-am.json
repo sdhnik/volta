@@ -30,13 +30,13 @@
   {
    "id": "p4",
    "type": "words",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 57
   },
   {
    "id": "p5",
    "type": "words",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -190,10 +190,28 @@
    "item": 8,
    "el": "παντρεμένος",
    "uk": "одружений"
+  },
+  {
+   "part": "p4",
+   "item": 0,
+   "el": "η οικογένεια",
+   "uk": "родина"
+  },
+  {
+   "part": "p4",
+   "item": 1,
+   "el": "μαθαίνω",
+   "uk": "вивчаю, вчу (мову)"
+  },
+  {
+   "part": "p4",
+   "item": 2,
+   "el": "η ξένη γλώσσα",
+   "uk": "іноземна мова"
   }
  ],
  "device": "ht38vl6e",
  "app": "2026-12-30 · e5e3ea5",
- "saved": "2026-12-30T07:08:50.977Z",
+ "saved": "2026-12-30T07:09:47.496Z",
  "private": true
 }
