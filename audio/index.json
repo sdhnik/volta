@@ -7615,13 +7615,6 @@
   "fallback": false,
   "duration": 1.97
  },
- "e8aea635f17bc4b4": {
-  "file": "e8aea635f17bc4b4.mp3",
-  "voice": "uk-UA-PolinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 5.9
- },
  "e8c2672f4d7068d2": {
   "file": "e8c2672f4d7068d2.mp3",
   "voice": "pocket:katerina",
