@@ -5,7 +5,7 @@
  "title": "Свідчення Данаї: повторення",
  "started": "2026-12-31T17:11:00.451Z",
  "finished": "2026-12-31T17:45:39.534Z",
- "ended": null,
+ "ended": "2026-12-31T17:54:30.103Z",
  "checked": null,
  "parts": [
   {
@@ -116,8 +116,8 @@
    "type": "podcast",
    "bonus": true,
    "podcast": "super-easy-greek:111",
-   "status": "partial",
-   "heard": 391
+   "status": "done",
+   "heard": 453
   }
  ],
  "items": [
@@ -418,6 +418,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-31 · c17102a",
- "saved": "2026-12-31T17:53:28.525Z",
+ "saved": "2026-12-31T17:54:30.110Z",
  "private": true
 }
