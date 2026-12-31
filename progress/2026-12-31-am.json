@@ -5,7 +5,7 @@
  "title": "Свідчення Данаї: розбір",
  "started": "2026-12-31T06:48:49.091Z",
  "finished": "2026-12-31T07:24:32.055Z",
- "ended": null,
+ "ended": "2026-12-31T07:41:03.424Z",
  "checked": null,
  "parts": [
   {
@@ -121,8 +121,8 @@
    "type": "podcast",
    "bonus": true,
    "podcast": "super-easy-greek:32",
-   "status": "partial",
-   "heard": 770
+   "status": "done",
+   "heard": 771
   }
  ],
  "items": [
@@ -333,6 +333,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-31 · e45d990",
- "saved": "2026-12-31T07:41:02.957Z",
+ "saved": "2026-12-31T07:41:08.418Z",
  "private": true
 }
