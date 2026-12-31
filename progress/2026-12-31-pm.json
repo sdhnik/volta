@@ -61,13 +61,13 @@
    "id": "p8",
    "type": "media",
    "media": "youtube-a2/06-t02-uchora-ranok-udoma.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 151
   },
   {
    "id": "p9",
    "type": "dialogue",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -340,6 +340,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-31 · c17102a",
- "saved": "2026-12-31T17:31:05.699Z",
+ "saved": "2026-12-31T17:33:37.490Z",
  "private": true
 }
