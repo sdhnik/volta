@@ -77,8 +77,8 @@
     "deltos/pes-to-ellinika/100.mp3",
     "deltos/pes-to-ellinika/101.mp3"
    ],
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 171
   },
   {
    "id": "p11",
@@ -87,7 +87,7 @@
     "neohel-a2/cd/32.mp3",
     "neohel-a2/cd/28.mp3"
    ],
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -418,6 +418,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-31 · c17102a",
- "saved": "2026-12-31T17:35:53.414Z",
+ "saved": "2026-12-31T17:38:45.221Z",
  "private": true
 }
