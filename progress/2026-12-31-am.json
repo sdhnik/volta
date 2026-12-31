@@ -36,13 +36,13 @@
   {
    "id": "p5",
    "type": "words",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 53
   },
   {
    "id": "p6",
    "type": "dialogue",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -197,10 +197,28 @@
    "item": 2,
    "el": "χτες το απόγευμα",
    "uk": "учора після обіду"
+  },
+  {
+   "part": "p5",
+   "item": 0,
+   "el": "το αυτοκίνητο",
+   "uk": "машина, автомобіль"
+  },
+  {
+   "part": "p5",
+   "item": 1,
+   "el": "ο δρόμος",
+   "uk": "дорога, вулиця"
+  },
+  {
+   "part": "p5",
+   "item": 2,
+   "el": "ξαφνικά",
+   "uk": "раптом"
   }
  ],
  "device": "ht38vl6e",
  "app": "2026-12-31 · e45d990",
- "saved": "2026-12-31T06:54:54.558Z",
+ "saved": "2026-12-31T06:55:48.585Z",
  "private": true
 }
