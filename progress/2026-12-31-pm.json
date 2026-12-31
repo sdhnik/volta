@@ -41,14 +41,14 @@
     "neohel-a2/cd/33.mp3",
     "neohel-a2/cd/34.mp3"
    ],
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 129
   },
   {
    "id": "p6",
    "type": "media",
    "media": "50languages/uk-el/UKEL081.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -304,6 +304,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-31 · c17102a",
- "saved": "2026-12-31T17:23:32.874Z",
+ "saved": "2026-12-31T17:25:41.394Z",
  "private": true
 }
