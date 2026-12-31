@@ -75,14 +75,14 @@
    "id": "p11",
    "type": "media",
    "media": "50languages/uk-el/UKEL010.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 221
   },
   {
    "id": "p12",
    "type": "media",
    "media": "50languages/uk-el/UKEL039.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -333,6 +333,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-31 · e45d990",
- "saved": "2026-12-31T07:11:15.742Z",
+ "saved": "2026-12-31T07:14:58.107Z",
  "private": true
 }
