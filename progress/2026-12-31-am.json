@@ -4,7 +4,7 @@
  "lesson": "2026-12-31",
  "title": "Свідчення Данаї: розбір",
  "started": "2026-12-31T06:48:49.091Z",
- "finished": null,
+ "finished": "2026-12-31T07:24:32.055Z",
  "ended": null,
  "checked": null,
  "parts": [
@@ -106,14 +106,14 @@
    "id": "p15",
    "type": "media",
    "media": "neohel-a2/cd/19.mp3",
-   "status": "partial",
-   "heard": 24
+   "status": "done",
+   "heard": 73
   },
   {
    "id": "p16",
    "type": "explain",
    "bonus": true,
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -333,6 +333,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2026-12-31 · e45d990",
- "saved": "2026-12-31T07:23:45.879Z",
+ "saved": "2026-12-31T07:24:32.137Z",
  "private": true
 }
