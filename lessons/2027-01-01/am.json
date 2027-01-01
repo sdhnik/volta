@@ -355,15 +355,15 @@
   {
    "id": "p12",
    "type": "media",
-   "title": "Речення: місяці",
+   "title": "Речення: минулий час 3",
    "intro": "Речення 50LANGUAGES. Після української фрази встигни сказати грецькою сам.",
    "subtitle": "50LANGUAGES · українська → грецька",
    "media": {
     "source": "50languages",
-    "n": 11,
-    "title": "Місяці",
-    "src": "50languages/uk-el/UKEL011.mp3",
-    "duration": 187.7
+    "n": 83,
+    "title": "Минулий час 3",
+    "src": "50languages/uk-el/UKEL083.mp3",
+    "duration": 158.3
    }
   },
   {
