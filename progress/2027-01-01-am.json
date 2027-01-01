@@ -4,7 +4,7 @@
  "lesson": "2027-01-01",
  "title": "Свідчення Данаї: шедоуінг",
  "started": "2027-01-01T09:08:28.081Z",
- "finished": null,
+ "finished": "2027-01-01T09:44:06.260Z",
  "ended": null,
  "checked": null,
  "parts": [
@@ -84,14 +84,14 @@
    "id": "p12",
    "type": "media",
    "media": "50languages/uk-el/UKEL083.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 167
   },
   {
    "id": "p13",
    "type": "explain",
    "bonus": true,
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -299,6 +299,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2027-01-01 · ed38400",
- "saved": "2027-01-01T09:41:18.263Z",
+ "saved": "2027-01-01T09:44:06.339Z",
  "private": true
 }
