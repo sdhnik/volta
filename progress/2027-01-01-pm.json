@@ -4,7 +4,7 @@
  "lesson": "2027-01-01",
  "title": "Свідчення Данаї: повторення",
  "started": "2027-01-01T16:50:37.227Z",
- "finished": null,
+ "finished": "2027-01-01T17:25:59.469Z",
  "ended": null,
  "checked": null,
  "parts": [
@@ -91,14 +91,14 @@
    "id": "p11",
    "type": "media",
    "media": "50languages/uk-el/UKEL086.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 191
   },
   {
    "id": "p12",
    "type": "explain",
    "bonus": true,
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -420,6 +420,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2027-01-01 · 01dbcf9",
- "saved": "2027-01-01T17:22:47.034Z",
+ "saved": "2027-01-01T17:25:59.565Z",
  "private": true
 }
