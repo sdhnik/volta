@@ -5,7 +5,7 @@
  "title": "Свідчення Данаї: шедоуінг",
  "started": "2027-01-01T09:08:28.081Z",
  "finished": "2027-01-01T09:44:06.260Z",
- "ended": null,
+ "ended": "2027-01-01T09:49:57.300Z",
  "checked": null,
  "parts": [
   {
@@ -99,8 +99,8 @@
    "type": "podcast",
    "bonus": true,
    "podcast": "super-easy-greek:64",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 276
   }
  ],
  "items": [
@@ -299,6 +299,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2027-01-01 · ed38400",
- "saved": "2027-01-01T09:45:19.221Z",
+ "saved": "2027-01-01T09:50:02.708Z",
  "private": true
 }
