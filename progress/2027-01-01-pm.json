@@ -1,0 +1,118 @@
+{
+ "date": "2027-01-01",
+ "slot": "pm",
+ "lesson": "2027-01-01",
+ "title": "Свідчення Данаї: повторення",
+ "started": "2027-01-01T16:50:37.227Z",
+ "finished": null,
+ "ended": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "review",
+   "status": "partial",
+   "heard": 1
+  },
+  {
+   "id": "p2",
+   "type": "media",
+   "media": "neohel-a2/cd/19.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p3",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p5",
+   "type": "media",
+   "media": [
+    "greek-vo-sne-a2/016_dialog.mp3",
+    "greek-vo-sne-a2/016_dialog.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p6",
+   "type": "media",
+   "media": [
+    "speakasap/lesson3_answer1.mp3",
+    "speakasap/lesson3_answer2.mp3",
+    "speakasap/lesson3_answer3.mp3",
+    "speakasap/lesson3_answer4.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p7",
+   "type": "media",
+   "media": "neohel-a2/cd/30.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p8",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL082.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p9",
+   "type": "media",
+   "media": "neohel-a2/cd/31.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p10",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/28.mp3",
+    "neohel-a2/cd/27.mp3",
+    "neohel-a2/cd/29.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p11",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL086.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p12",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p13",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:108",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [],
+ "device": "ht38vl6e",
+ "app": "2027-01-01 · 01dbcf9",
+ "saved": "2027-01-01T16:50:38.693Z",
+ "private": true
+}
