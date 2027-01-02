@@ -5,7 +5,7 @@
  "title": "Свідчення Данаї: переказ",
  "started": "2027-01-02T09:09:02.743Z",
  "finished": "2027-01-02T09:43:38.935Z",
- "ended": null,
+ "ended": "2027-01-02T09:51:12.396Z",
  "checked": null,
  "parts": [
   {
@@ -128,8 +128,8 @@
    "type": "podcast",
    "bonus": true,
    "podcast": "super-easy-greek:100",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 381
   }
  ],
  "items": [
@@ -418,6 +418,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2027-01-02 · 7ae6af2",
- "saved": "2027-01-02T09:44:47.465Z",
+ "saved": "2027-01-02T09:51:15.284Z",
  "private": true
 }
