@@ -59,14 +59,14 @@
    "id": "p8",
    "type": "media",
    "media": "youtube-a2/32-t02-uchora-supermarket.mp3",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 170
   },
   {
    "id": "p9",
    "type": "media",
    "media": "50languages/uk-el/UKEL087.mp3",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -429,6 +429,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2027-01-02 · 4f73005",
- "saved": "2027-01-02T18:52:08.312Z",
+ "saved": "2027-01-02T18:54:59.277Z",
  "private": true
 }
