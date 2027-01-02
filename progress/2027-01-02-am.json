@@ -36,13 +36,13 @@
   {
    "id": "p5",
    "type": "words",
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 54
   },
   {
    "id": "p6",
    "type": "dialogue",
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -204,10 +204,28 @@
    "item": 2,
    "el": "μετά από μισή ώρα",
    "uk": "через півгодини після цього"
+  },
+  {
+   "part": "p5",
+   "item": 0,
+   "el": "το ασθενοφόρο",
+   "uk": "швидка допомога"
+  },
+  {
+   "part": "p5",
+   "item": 1,
+   "el": "η αστυνομία",
+   "uk": "поліція"
+  },
+  {
+   "part": "p5",
+   "item": 2,
+   "el": "ο οδηγός",
+   "uk": "водій"
   }
  ],
  "device": "ht38vl6e",
  "app": "2027-01-02 · 7ae6af2",
- "saved": "2027-01-02T09:15:00.128Z",
+ "saved": "2027-01-02T09:15:53.665Z",
  "private": true
 }
