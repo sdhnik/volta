@@ -4,7 +4,7 @@
  "lesson": "2027-01-02",
  "title": "Свідчення Данаї: переказ",
  "started": "2027-01-02T09:09:02.743Z",
- "finished": null,
+ "finished": "2027-01-02T09:43:38.935Z",
  "ended": null,
  "checked": null,
  "parts": [
@@ -113,14 +113,14 @@
     "neohel-a2/cd/35.mp3",
     "neohel-a2/cd/36.mp3"
    ],
-   "status": "partial",
-   "heard": 0
+   "status": "done",
+   "heard": 179
   },
   {
    "id": "p17",
    "type": "explain",
    "bonus": true,
-   "status": "none",
+   "status": "partial",
    "heard": 0
   },
   {
@@ -418,6 +418,6 @@
  ],
  "device": "ht38vl6e",
  "app": "2027-01-02 · 7ae6af2",
- "saved": "2027-01-02T09:40:37.874Z",
+ "saved": "2027-01-02T09:43:39.006Z",
  "private": true
 }
