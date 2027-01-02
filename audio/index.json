@@ -2009,13 +2009,6 @@
   "fallback": false,
   "duration": 2.88
  },
- "308cf0daa9c0797c": {
-  "file": "308cf0daa9c0797c.mp3",
-  "voice": "uk-UA-PolinaNeural",
-  "rate": "+0%",
-  "fallback": false,
-  "duration": 5.14
- },
  "30a46867c44680c4": {
   "file": "30a46867c44680c4.mp3",
   "voice": "el-GR-NestorasNeural",
@@ -2568,6 +2561,13 @@
   "fallback": false,
   "pace": 4.47,
   "duration": 4.7
+ },
+ "3e8a13105778ca63": {
+  "file": "3e8a13105778ca63.mp3",
+  "voice": "uk-UA-PolinaNeural",
+  "rate": "+0%",
+  "fallback": false,
+  "duration": 6.89
  },
  "3e9284d145f909ea": {
   "file": "3e9284d145f909ea.mp3",
