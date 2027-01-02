@@ -1,0 +1,140 @@
+{
+ "date": "2027-01-02",
+ "slot": "am",
+ "lesson": "2027-01-02",
+ "title": "Свідчення Данаї: переказ",
+ "started": "2027-01-02T09:09:02.743Z",
+ "finished": null,
+ "ended": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "review",
+   "status": "partial",
+   "heard": 0
+  },
+  {
+   "id": "p2",
+   "type": "explain",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p3",
+   "type": "media",
+   "media": "neohel-a2/cd/19.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "words",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p5",
+   "type": "words",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p6",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p7",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p8",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p9",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p10",
+   "type": "media",
+   "media": "greek-vo-sne-a2/016_recall.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p11",
+   "type": "media",
+   "media": "neohel-a2/cd/25.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p12",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p13",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/30.mp3",
+    "neohel-a2/cd/31.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p14",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL084.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p15",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p16",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/35.mp3",
+    "neohel-a2/cd/36.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p17",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p18",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:100",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [],
+ "device": "ht38vl6e",
+ "app": "2027-01-02 · 7ae6af2",
+ "saved": "2027-01-02T09:09:04.720Z",
+ "private": true
+}
