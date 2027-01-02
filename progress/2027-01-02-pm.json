@@ -1,0 +1,139 @@
+{
+ "date": "2027-01-02",
+ "slot": "pm",
+ "lesson": "2027-01-02",
+ "title": "Свідчення Данаї: повторення",
+ "started": "2027-01-02T18:32:43.196Z",
+ "finished": null,
+ "ended": null,
+ "checked": null,
+ "parts": [
+  {
+   "id": "p1",
+   "type": "review",
+   "status": "partial",
+   "heard": 0
+  },
+  {
+   "id": "p2",
+   "type": "review",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p3",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/19.mp3",
+    "neohel-a2/cd/25.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p4",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p5",
+   "type": "dialogue",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p6",
+   "type": "questions",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p7",
+   "type": "media",
+   "media": "neohel-a2/cd/39.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p8",
+   "type": "media",
+   "media": "youtube-a2/32-t02-uchora-supermarket.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p9",
+   "type": "media",
+   "media": "50languages/uk-el/UKEL087.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p10",
+   "type": "media",
+   "media": "neohel-a2/cd/26.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p11",
+   "type": "media",
+   "media": "speakasap/lesson3_answer1.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p12",
+   "type": "media",
+   "media": "neohel-a2/cd/36.mp3",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p13",
+   "type": "media",
+   "media": [
+    "neohel-a2/cd/22.mp3",
+    "neohel-a2/cd/32.mp3"
+   ],
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p14",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p15",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:86",
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p16",
+   "type": "explain",
+   "bonus": true,
+   "status": "none",
+   "heard": 0
+  },
+  {
+   "id": "p17",
+   "type": "podcast",
+   "bonus": true,
+   "podcast": "super-easy-greek:68",
+   "status": "none",
+   "heard": 0
+  }
+ ],
+ "items": [],
+ "device": "ht38vl6e",
+ "app": "2027-01-02 · 4f73005",
+ "saved": "2027-01-02T18:32:45.529Z",
+ "private": true
+}
